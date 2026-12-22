@@ -1,0 +1,279 @@
+.header,
+.logo {
+  // The reference sits its logo and menu well in from the edges (about 8.4% of the width at each side).
+  --edge: clamp(20px, 8.4vw, 170px);
+}
+
+.header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  // 16px from the top; from the side, the same inset as the logo.
+  padding: 16px var(--edge);
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+}
+
+// Ink on light sections, paper on dark ones (the tone is sampled from the section underneath).
+.logo {
+  position: fixed;
+  top: 22px;
+  left: var(--edge);
+  z-index: 101;
+  color: var(--ink);
+  transition: color 0.3s var(--ease-out);
+
+  &[data-tone='light'] {
+    color: var(--paper);
+  }
+
+
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-logo);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.name {
+  position: relative;
+  display: inline-flex;
+}
+
+.word {
+  display: inline-block;
+  opacity: 1;
+  transition: opacity 0.12s ease;
+}
+
+// The author's AS mark, drawn in the exact box of the letters it replaces.
+.mark {
+  position: absolute;
+  // bottom edge on the baseline of the letters (0.835em from the line top), a touch taller than the capitals (0.686em), since the mark has no side bearings
+  left: 0;
+  top: 0.055em;
+  height: 0.78em;
+  width: auto;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+
+.name[data-closed] {
+  // the box is only as wide as the mark, so whatever hangs under the logo (the arrow on Wish) is centred under it
+  width: calc(0.78em * 155 / 146);
+
+  .word {
+    flex-shrink: 0;
+    opacity: 0;
+  }
+
+  .mark {
+    opacity: 1;
+  }
+}
+
+// On the Wish page the logo is only "AS", with an arrow centred under it: one button that leads back up to the landing page.
+.back {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  translate: -50% 0;
+  opacity: 0.6;
+  transition: opacity 0.3s var(--ease-out), transform 0.3s var(--ease-out);
+}
+
+.backLabel {
+  font-family: var(--font-body);
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.logo:hover .back {
+  opacity: 1;
+  transform: translateY(-3px);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.switch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 4px;
+  background: var(--paper);
+  border-radius: 8px;
+}
+
+// The cut fruit on its accent square: the one thing in the switch until it is clicked.
+.trigger {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  background: var(--accent);
+  cursor: pointer;
+}
+
+// The other fruits slide out to the left of the button on hover (or a tap), each one a button.
+.slide {
+  overflow: hidden;
+}
+
+.slideInner {
+  display: flex;
+  gap: 4px;
+  padding-right: 4px;
+}
+
+.fruitBtn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  box-sizing: border-box;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  // The same outlined look as the buttons beside it, instead of a pale tint of the fruit colour; it fills with the colour on hover.
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.35s var(--ease-out), border-color 0.35s var(--ease-out);
+
+  &:hover,
+  &:focus-visible {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+}
+
+.note {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 0;
+  z-index: 5;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+  pointer-events: none;
+
+  // A small tail pointing back up at the fruit.
+  &::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: 14px;
+    width: 10px;
+    height: 10px;
+    background: var(--ink);
+    transform: rotate(45deg);
+  }
+}
+
+.hideSm {
+  display: contents;
+}
+
+.short {
+  display: none;
+}
+
+@media (max-width: 1000px) {
+  .full {
+    display: none;
+  }
+
+  .short {
+    display: inline;
+  }
+}
+
+@media (max-width: 800px) {
+  .hideSm {
+    display: none;
+  }
+}
+
+// The language switch: three small buttons on one white plate, like the buttons beside it.
+.lang {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  background: var(--paper);
+  border-radius: 8px;
+}
+
+.langBtn {
+  height: 32px;
+  min-width: 34px;
+  padding: 0 7px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-family: var(--font-body);
+  font-size: var(--fs-btn);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--ink-2);
+  transition: color 0.3s var(--ease-out), border-color 0.3s var(--ease-out);
+
+  &:hover {
+    color: var(--ink);
+  }
+
+  &[aria-pressed='true'] {
+    color: var(--ink);
+    border-color: var(--ink);
+  }
+}
+
+.langCode {
+  font-family: var(--font-body);
+  font-size: var(--fs-btn);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+.langAlways {
+  background: transparent;
+  padding: 0;
+}
+
+@media (max-width: 600px) {
+  .langHeader {
+    display: none;
+  }
+}
+
+// French and Russian words are longer than "Wish": on a phone the Wish button keeps only its fruit icon, so the header still fits.
+@media (max-width: 480px) {
+  :global(html[lang='fr']) .wishText,
+  :global(html[lang='ru']) .wishText {
+    display: none;
+  }
+}

@@ -1,0 +1,218 @@
+.services {
+  position: relative;
+  z-index: 1;
+  padding: 80px 0 96px;
+  background: var(--paper);
+}
+
+.head {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 554px);
+  align-items: start;
+  gap: 48px;
+  padding: 0 var(--inset);
+  margin-bottom: 40px;
+}
+
+.heading {
+  font-size: var(--fs-lg);
+  letter-spacing: -0.03em;
+}
+
+.lede {
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  border-bottom: 1px solid var(--line);
+}
+
+// the box whose height opens and closes
+.fold {
+  overflow: hidden;
+}
+
+// The header of a row, always on screen. It holds the marquee (closed) and the solid title (open), one over the other.
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: clamp(96px, 12.5vw, 180px);
+  overflow: hidden;
+  text-align: left;
+  transition: min-height 0.45s cubic-bezier(0.32, 0.72, 0, 1);
+
+  // opened, the header shrinks to the title and the details follow right under it
+  &[data-open='true'] {
+    min-height: calc(var(--fs-xl) + 84px);
+  }
+}
+
+// the marquee fades out when the row opens, and comes back after the details have folded away
+.marquee {
+  display: block;
+  width: 100%;
+  opacity: 1;
+  transition: opacity 0.4s var(--ease-out) 0.12s;
+
+  &[data-open='true'] {
+    opacity: 0;
+    transition: opacity 0.2s var(--ease-out);
+  }
+}
+
+// Same speed as the reference: 60px per second, rows alternate direction. Duration is set from the measured width.
+.marquee[data-open='true'] .track {
+  animation-play-state: paused;
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  animation: slide var(--dur, 60s) linear infinite;
+  will-change: transform;
+
+  &[data-reverse='true'] {
+    animation-direction: reverse;
+  }
+}
+
+.group {
+  display: flex;
+  flex: none;
+}
+
+.unit {
+  display: flex;
+  align-items: center;
+  gap: 48px;
+  padding-right: 48px;
+}
+
+.text {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-service);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink);
+  -webkit-text-stroke: 1.5px var(--ink);
+  transition: color 0.3s var(--ease-out);
+}
+
+// Hover changes colour only: the fill goes to white, the outline stays. Speed does not change.
+.row:hover .text,
+.row:focus-visible .text {
+  color: var(--paper);
+}
+
+.slice {
+  flex: none;
+  width: clamp(56px, 8.34vw, 120px);
+  height: clamp(56px, 8.34vw, 120px);
+}
+
+@keyframes slide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+// Open row.
+.detail {
+  position: relative;
+  display: grid;
+  gap: 20px;
+  padding: 0 var(--inset) 40px;
+}
+
+// tags on the left, the button on the right, in one row
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 4px;
+}
+
+.openTitle {
+  position: absolute;
+  inset: 0 var(--inset);
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease-out);
+
+  &[data-open='true'] {
+    opacity: 1;
+    transition: opacity 0.45s var(--ease-out) 0.1s;
+  }
+
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-xl);
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.problem {
+  font-size: var(--fs-lead);
+  letter-spacing: -0.01em;
+}
+
+.desc {
+  max-width: 780px;
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    font-size: var(--fs-2xs);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+}
+
+@media (max-width: 800px) {
+  .head {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .row {
+    padding: 20px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    animation: none;
+  }
+}

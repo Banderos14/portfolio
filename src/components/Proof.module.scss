@@ -1,0 +1,275 @@
+.proof {
+  position: relative;
+  height: 311vh;
+  // the heading's first screen is half empty: pull it up under the end of About so the two are not so far apart
+  margin-top: -14vh;
+}
+
+.pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.title {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: max-content;
+  max-width: 90%;
+  text-align: center;
+  font-size: var(--fs-2xl);
+  color: inherit;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  // above the pinned heading, so the cards pass in front of it; clicks only land on the cards themselves
+  z-index: 1;
+  pointer-events: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  position: absolute;
+  top: var(--start);
+  pointer-events: auto;
+  // Sizes and places measured on the reference at 1440: 348, 384 and 348 wide, hugging the left edge, the right edge and the middle.
+  width: clamp(240px, 24.17vw, 348px);
+  perspective: 1200px;
+
+  &[data-slot='0'] {
+    left: 10%;
+  }
+
+  &[data-slot='1'] {
+    right: 11%;
+    width: clamp(260px, 26.67vw, 384px);
+  }
+
+  &[data-slot='2'] {
+    left: 24%;
+  }
+}
+
+.float {
+  perspective: 1200px;
+  animation: bob 7s ease-in-out infinite;
+
+  &[data-slot='0'] {
+    transform: rotate(-4deg);
+  }
+
+  &[data-slot='1'] {
+    transform: rotate(-4deg);
+    animation-delay: -2s;
+  }
+
+  &[data-slot='2'] {
+    transform: none;
+    animation-delay: -4s;
+  }
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 -12px;
+  }
+}
+
+.card {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 0.8 / 1;
+  text-align: left;
+  transform-style: preserve-3d;
+  transition: transform 0.9s var(--ease);
+}
+
+// Hover is read on the steady wrapper, not on the card that turns, so the card cannot flicker as it rotates under the pointer.
+@media (hover: hover) {
+  .float:hover .card {
+    transform: rotateY(180deg);
+  }
+}
+
+.card[data-flipped='true'] {
+  transform: rotateY(180deg);
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 12px;
+  padding: 8px 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 24px 40px -28px var(--shadow);
+}
+
+.quoteBox {
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--ink) 5%, var(--paper));
+  border-radius: 2px;
+}
+
+.item[data-slot='1'] .quoteBox {
+  background: color-mix(in srgb, var(--accent) 18%, var(--paper));
+}
+
+.item[data-slot='2'] .quoteBox {
+  background: var(--accent);
+}
+
+.quote {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-quote);
+  line-height: 0.8;
+  height: 0.5em;
+  padding-top: 0.32em;
+  animation: turn 6s linear infinite;
+  color: var(--ink);
+}
+
+.meta {
+  display: grid;
+  gap: 2px;
+  padding: 0 6px;
+}
+
+.name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-md);
+  letter-spacing: -0.02em;
+}
+
+.field {
+  font-size: var(--fs-2xs);
+  color: var(--ink-2);
+}
+
+.turn {
+  position: absolute;
+  right: 22px;
+  bottom: 12px;
+  font-size: var(--fs-2xs);
+  color: var(--ink-2);
+}
+
+// Folded corner: a dark triangle in the bottom-right.
+.fold {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 26px;
+  height: 26px;
+  background: linear-gradient(135deg, transparent 50%, var(--ink) 50%);
+  border-bottom-right-radius: 6px;
+}
+
+.back {
+  grid-template-rows: 1fr auto;
+  align-content: start;
+  padding: 22px;
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+  transform: rotateY(180deg);
+}
+
+.text {
+  font-size: var(--fs-sm);
+  line-height: 1.35;
+}
+
+// The name sits in a thin accent ring, as on the reference.
+.who {
+  display: grid;
+  place-items: center;
+  justify-self: start;
+  width: 68px;
+  height: 68px;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  font-size: var(--fs-2xs);
+  color: var(--ink-3);
+}
+
+@media (max-width: 900px) {
+  .proof {
+    height: auto;
+    margin-top: 0;
+    min-height: 0;
+    display: grid;
+    gap: 40px;
+  }
+
+  .pin {
+    position: static;
+    height: auto;
+    overflow: visible;
+  }
+
+  .title {
+    position: static;
+    translate: none;
+    width: auto;
+    text-align: left;
+  }
+
+  .stage {
+    position: static;
+    display: grid;
+    gap: 32px;
+    justify-items: center;
+  }
+
+  .item {
+    position: relative;
+    width: min(100%, 300px);
+
+    &[data-slot] {
+      inset: auto;
+    }
+  }
+}
+
+@keyframes turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quote {
+    animation: none;
+  }
+
+  .float {
+    animation: none;
+  }
+
+  .card {
+    transition: none;
+  }
+}

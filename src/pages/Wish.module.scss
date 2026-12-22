@@ -1,0 +1,105 @@
+.wish {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.hint {
+  position: absolute;
+  bottom: 38px;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  text-align: center;
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+  pointer-events: none;
+}
+
+.title {
+  // Centred on the navbar's row (AS on the left, the fruit switch on the right), set like the reference: 48px, 700, -0.03em.
+  position: absolute;
+  top: 12px;
+  left: 0;
+  right: 0;
+  z-index: 0;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(30px, 3.34vw, 48px);
+  line-height: 48px;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  // it slides away on the compositor, so a busy main thread cannot hold it back
+  transition: transform 1.7s cubic-bezier(0.45, 0, 0.2, 1);
+
+  &[data-released] {
+    transform: translateY(-120%);
+  }
+
+  .sticker,
+  .bar {
+    pointer-events: auto;
+  }
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+
+  canvas {
+    cursor: grab;
+  }
+}
+
+.sticker {
+  --size: clamp(72px, 9.6vw, 142px);
+
+  position: absolute;
+  z-index: 4;
+  width: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  touch-action: none;
+  cursor: grab;
+  filter: drop-shadow(0 8px 12px var(--shadow));
+
+  img {
+    width: 100%;
+    height: auto;
+    pointer-events: none;
+    user-select: none;
+  }
+}
+
+.bar {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  z-index: 5;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: max-content;
+  max-width: calc(100% - 2 * var(--pad));
+}
+
+@media (max-width: 700px) {
+  .bar {
+    bottom: 28px;
+  }
+}

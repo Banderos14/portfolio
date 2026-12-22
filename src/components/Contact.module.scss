@@ -1,0 +1,185 @@
+// Colours come from the stage around it: ink on the fruit colour, paper once the stage turns dark.
+.contact {
+  position: relative;
+  display: grid;
+  align-content: center;
+  // the same inset on both sides as About and the reference
+  padding: 30vh var(--inset) 96px;
+  color: inherit;
+}
+
+.title {
+  margin: 0;
+  // one line: "Send a link." never breaks onto a second row
+  white-space: nowrap;
+  // it has to fit its half of the row on one line: the full display size on wide screens, a little less on narrow ones
+  font-size: var(--fs-display-half);
+}
+
+.cols {
+  display: grid;
+  // As on the reference: the heading column and the form take half of the content each, and both start on the same line
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+
+.copy {
+  display: grid;
+  gap: 28px;
+  justify-items: start;
+  padding-right: 24px;
+}
+
+.lede {
+  max-width: 600px;
+  margin: 0;
+  font-size: var(--fs-sm);
+  opacity: 0.7;
+}
+
+.mail {
+  width: fit-content;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-lg);
+  letter-spacing: -0.03em;
+  border-bottom: 3px solid var(--accent);
+  transition: border-color 0.3s var(--ease-out);
+
+  &:hover {
+    border-color: currentColor;
+  }
+}
+
+.form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 36px 24px;
+  // the label of the first field sits level with the top of the heading
+  padding-top: 0.45em;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.field {
+  display: grid;
+  gap: 24px;
+
+  :global(.label) {
+    opacity: 0.7;
+  }
+
+  input,
+  textarea {
+    width: 100%;
+    height: 34px;
+    padding: 0 0 10px;
+    border: 0;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--fs-sm);
+    resize: none;
+    transition: border-color 0.3s var(--ease-out);
+
+    &::placeholder {
+      color: inherit;
+      opacity: 0.5;
+    }
+
+    &:focus-visible {
+      outline: none;
+      border-color: currentColor;
+    }
+  }
+
+  textarea {
+    height: 104px;
+  }
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: var(--fs-xs);
+  opacity: 0.8;
+
+  // a transparent box with a thin outline; it fills with the fruit colour and shows a tick once ticked
+  input {
+    flex: none;
+    appearance: none;
+    position: relative;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    border: 1px solid color-mix(in srgb, currentColor 60%, transparent);
+    border-radius: 4px;
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 0.3s var(--ease-out), border-color 0.3s var(--ease-out);
+
+    &:checked {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+
+    &:checked::after {
+      content: '';
+      position: absolute;
+      left: 6px;
+      top: 2px;
+      width: 5px;
+      height: 10px;
+      border: solid var(--ink);
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+
+.sent {
+  margin: 0;
+  font-size: var(--fs-xs);
+}
+
+@media (max-width: 900px) {
+  .cols {
+    grid-template-columns: 1fr;
+    gap: 56px;
+  }
+
+  .form {
+    padding-top: 0;
+  }
+
+  .copy {
+    padding-right: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .form {
+    grid-template-columns: 1fr;
+  }
+
+  .contact {
+    padding: 100px clamp(20px, 6vw, 48px) 80px;
+  }
+}

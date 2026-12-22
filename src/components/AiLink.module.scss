@@ -1,0 +1,50 @@
+// 32px square, radius 4. The name tile fades in over the icon on hover, like the reference.
+.link {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 4px;
+  color: var(--ink);
+  transition: transform 0.3s var(--ease-out);
+
+  &:hover,
+  &:focus-visible {
+    transform: translateY(-2px);
+  }
+}
+
+.icon {
+  transition: opacity 0.3s var(--ease-out);
+}
+
+.tile {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-width: max-content;
+  padding: 0 10px;
+  margin: 0 auto;
+  left: 50%;
+  translate: -50% 0;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: var(--fs-btn);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease-out);
+}
+
+.link:hover .tile,
+.link:focus-visible .tile {
+  opacity: 1;
+}

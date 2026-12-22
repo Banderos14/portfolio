@@ -1,0 +1,58 @@
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  pointer-events: none;
+}
+
+:global(body[data-native-cursor]) .root {
+  display: none;
+}
+
+.follow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+}
+
+.dot,
+.bubble {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  translate: -50% -50%;
+  filter: drop-shadow(0 2px 4px var(--shadow));
+}
+
+.dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--accent);
+  filter: none;
+  transition: background-color 0.4s var(--ease-out);
+}
+
+:global(body[data-cursor-ink]) .dot {
+  background: var(--ink);
+}
+
+.bubble {
+  // A circle that follows its text: the width is the word plus some air, the height is the same, so a long word (ОТКРЫТЬ, СМОТРЕТЬ)
+  // gets a bigger circle and never spills out, and a short one (OPEN) keeps about the usual 52px.
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 52px;
+  aspect-ratio: 1;
+  padding-inline: 12px;
+  white-space: nowrap;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--ink);
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  filter: none;
+}

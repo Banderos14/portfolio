@@ -1,0 +1,202 @@
+// Built like the reference buttons: 40px white plate (radius 8), 32px outlined label (radius 4), optional 32px arrow square.
+.btn {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 4px;
+  padding: 4px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--paper);
+  border-radius: 8px;
+  color: var(--ink);
+  white-space: nowrap;
+  transition: transform 0.3s var(--ease-out);
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+}
+
+.mask {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 1;
+  height: 32px;
+  padding: 0 11px;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  transition: border-color 0.35s var(--ease-out);
+}
+
+.label {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-body);
+  font-size: var(--fs-btn);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  transition: color 0.5s var(--ease-out);
+}
+
+.icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  margin-left: -4px;
+  transition: transform 0.7s var(--ease);
+}
+
+// The wipe, measured on the reference: a slab the size of the whole button, tilted 15deg and parked below it.
+// On hover it rises and straightens in about 0.35s; on leave it drops back in about 0.5s (expo ease-out).
+.wipe {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--ink);
+  transform: translateY(250%) rotate(15deg);
+  transition: transform 0.5s var(--ease-out);
+}
+
+.btn:hover,
+.btn:focus-visible {
+  // Once the slab has covered the plate, the plate takes its colour too, so no pale edge shows at the corners.
+  background-color: var(--ink);
+  transition: background-color 0s 0.3s, transform 0.3s var(--ease-out);
+}
+
+.btn:hover .wipe,
+.btn:focus-visible .wipe {
+  transform: translateY(0) rotate(0);
+  transition-duration: 0.35s;
+}
+
+.btn:hover .label,
+.btn:focus-visible .label {
+  color: var(--paper);
+}
+
+// Measured on the reference: while the dark slab is under it, the label's outline turns white.
+.btn:hover .mask,
+.btn:focus-visible .mask {
+  border-color: var(--paper);
+}
+
+.btn:hover .icon {
+  transform: rotate(180deg);
+}
+
+// Dark label button.
+.solid {
+  background: var(--ink);
+
+  .mask {
+    border-color: var(--paper);
+  }
+
+  .label {
+    color: var(--paper);
+  }
+
+  .wipe {
+    background: var(--accent);
+  }
+}
+
+.solid:hover,
+.solid:focus-visible {
+  background-color: var(--accent);
+}
+
+.solid:hover .label,
+.solid:focus-visible .label {
+  color: var(--ink);
+}
+
+.solid:hover .mask,
+.solid:focus-visible .mask {
+  border-color: var(--ink);
+}
+
+// Arrow square, in the fruit colour.
+.sq {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--accent);
+}
+
+.arrows {
+  position: relative;
+  display: grid;
+  width: 16px;
+  height: 16px;
+  overflow: hidden;
+}
+
+.arrowOut,
+.arrowIn {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  transition: transform 0.5s var(--ease);
+}
+
+.arrowIn {
+  transform: translateX(-200%);
+}
+
+.btn:hover .arrowOut,
+.btn:focus-visible .arrowOut {
+  transform: translateX(200%);
+}
+
+.btn:hover .arrowIn,
+.btn:focus-visible .arrowIn {
+  transform: translateX(0);
+}
+
+// Bare arrow square (the "Scroll" button): no white plate and no wipe, only the arrow slides.
+.accent {
+  gap: 0;
+  padding: 0;
+  background: transparent;
+
+  .wipe {
+    display: none;
+  }
+}
+
+.accent:hover,
+.accent:focus-visible {
+  background-color: transparent;
+}
+
+.iconOnly {
+  padding: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wipe,
+  .arrowIn,
+  .arrowOut,
+  .icon {
+    transition: none;
+    animation: none;
+  }
+}

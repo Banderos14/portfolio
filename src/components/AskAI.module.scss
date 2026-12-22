@@ -1,0 +1,206 @@
+.ask {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-content: start;
+  padding: 6vh var(--pad) 0;
+}
+
+.inner {
+  position: relative;
+  display: grid;
+  gap: 32px;
+  justify-items: center;
+  text-align: center;
+  width: 100%;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--fs-display);
+  // the whole line stays on one row
+  white-space: nowrap;
+}
+
+.word {
+  display: inline-block;
+  margin-right: 0.22em;
+
+  &:last-child {
+    margin-right: 0;
+  }
+}
+
+.lede {
+  max-width: 48ch;
+  margin: 0;
+  font-size: var(--fs-lead);
+}
+
+// The box, built like the reference: white, 1px line, radius 8, min 108px field, icon row at the bottom.
+.box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 1016px);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  text-align: left;
+}
+
+// A soft dot runs round the border (5s, linear), measured on the reference.
+.ring {
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: 8px;
+  overflow: hidden;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+}
+
+.box[data-typed='true'] .ring {
+  opacity: 0;
+}
+
+.trail {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--ink) 0%, transparent 70%);
+  offset-path: inset(0 round 8px);
+  offset-rotate: 0deg;
+  animation: run 5s linear infinite;
+}
+
+@keyframes run {
+  from {
+    offset-distance: 0%;
+  }
+
+  to {
+    offset-distance: 100%;
+  }
+}
+
+.field {
+  position: relative;
+  display: block;
+}
+
+.input {
+  display: block;
+  width: 100%;
+  min-height: 108px;
+  padding: 20px;
+  border: 0;
+  border-radius: 8px 8px 0 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-sm);
+  line-height: 24px;
+  resize: none;
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.hint {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  align-items: flex-start;
+  color: var(--ink-3);
+  font-size: var(--fs-sm);
+  line-height: 24px;
+  pointer-events: none;
+}
+
+.caret {
+  flex: none;
+  width: 2px;
+  height: 20px;
+  margin: 2px 0 0 2px;
+  background: var(--ink);
+  animation: blink 1.06s steps(1) infinite;
+}
+
+@keyframes blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px 12px 20px;
+}
+
+.icons {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.copy {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  font-size: var(--fs-btn);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: background 0.3s var(--ease-out), color 0.3s var(--ease-out);
+
+  &:hover,
+  &:focus-visible {
+    background: var(--ink);
+    color: var(--paper);
+  }
+}
+
+.note {
+  margin: 0;
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: inherit;
+}
+
+@media (max-width: 800px) {
+  .title {
+    white-space: normal;
+  }
+
+  .ask {
+    min-height: 0;
+    padding: 14vh var(--pad) 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trail,
+  .caret {
+    animation: none;
+  }
+}
