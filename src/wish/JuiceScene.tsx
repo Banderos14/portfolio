@@ -33,6 +33,7 @@ import {
   NotEqualStencilFunc,
   Object3D,
   Path,
+  PerspectiveCamera,
   Plane,
   PMREMGenerator,
   Quaternion,
@@ -44,17 +45,19 @@ import {
   SRGBColorSpace,
   Vector2,
   Vector3,
-  WebGLRenderTarget,
   type Material,
   type Texture,
 } from 'three';
 import * as CANNON from 'cannon-es';
 import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { wantsCalm } from '@/components/calm';
 import { asset } from '@/data/projects';
 import type { FruitId } from '@/theme/fruits';
 import type { FruitExport } from './FruitScene';
 import { modelUrl, prepareFruit } from './fruits/build';
+import { letGo, releasePose } from './release';
+import { trustShaders } from './renderer';
 import { makeShadowTexture } from './shadow';
 import { can, chalk, shelfNames } from './sceneText';
 
@@ -73,6 +76,8 @@ interface Props {
   accent: string;
   accentSoft: string;
   apiRef: MutableRefObject<JuiceApi | null>;
+  /** false while the film is only being got ready behind the page: nothing is shown and nothing moves until it turns true. */
+  go: boolean;
   onReady: () => void;
   /** Called once the first frame is drawn, so the page can let go of its own fruit. */
   onStart?: () => void;
@@ -110,6 +115,11 @@ const X_C = X_B + 2.7; // the can
 const FLOOR = -1.15; // the counter top
 const BOARD_TOP = FLOOR + 0.34;
 const CAN_TOP = FLOOR + 2.4;
+// Inside the can, in its own height: the juice climbs from low in the body to just under where the lid will sit.
+const CAN_LOW = 1.6;
+const CAN_FULL = 2.29;
+const CAN_BORE = 0.5; // the opening's radius
+const canLevel = (t: number) => MathUtils.lerp(CAN_LOW, CAN_FULL, Math.pow(seg(t, T_POUR0 + 1.6, T_POUR1 + 0.3), 0.6));
 
 // The blender model is 23.6 units tall; it is shown at this scale.
 const S_B = 0.2;
@@ -536,7 +546,7 @@ async function makeCanLabel(accent: string, accentSoft: string, wish: string, fr
     const gap = Math.min(520, W / Math.max(n, 1));
     const jitter = n > 1 ? gap * 0.16 : 0;
     const x = W / 2 + (i - (n - 1) / 2) * gap + (rnd(i, 41) - 0.5) * jitter * 2;
-    const y = n > 1 ? 190 + rnd(i, 42) * 250 : 280;
+    const y = n > 1 ? 210 + rnd(i, 42) * 150 : 275;
     const rot = ((rnd(i, 43) - 0.5) * (n > 1 ? 40 : 14) * Math.PI) / 180;
     [0, -W, W].forEach((dx) => {
       ctx.save();
@@ -546,11 +556,13 @@ async function makeCanLabel(accent: string, accentSoft: string, wish: string, fr
       ctx.restore();
     });
   });
-  // the wish, on a kraft-paper label across the bottom half, to be read as the can is turned
-  const lw = 1240;
-  const lh = 420;
+  // the wish, on a kraft-paper label across the bottom half. The whole skin is the full turn of the can, and only the part
+  // well inside its front half can be read at once: the words keep to 116 degrees of it, so the wish is read without turning.
+  const lw = 830;
+  const lh = 480;
+  const words = 660;
   const lx = W / 2 - lw / 2;
-  const ly = 560;
+  const ly = 512;
   const brown = '#3a2a1c';
   // the paper: warm kraft, with a little grain and soft edges
   ctx.save();
@@ -584,41 +596,41 @@ async function makeCanLabel(accent: string, accentSoft: string, wish: string, fr
   ctx.textAlign = 'center';
   ctx.fillStyle = brown;
   ctx.font = "italic 400 74px 'Snell Roundhand', 'Segoe Script', 'Brush Script MT', 'Apple Chancery', cursive";
-  ctx.fillText(can.title(), W / 2, ly + 100);
+  ctx.fillText(can.title(), W / 2, ly + 98);
   ctx.strokeStyle = 'rgba(58,42,28,0.55)';
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.moveTo(lx + 260, ly + 126);
-  ctx.quadraticCurveTo(W / 2, ly + 142, lx + lw - 260, ly + 126);
+  ctx.moveTo(W / 2 - 200, ly + 122);
+  ctx.quadraticCurveTo(W / 2, ly + 138, W / 2 + 200, ly + 122);
   ctx.stroke();
   let fs = 80;
   let lines: string[] = [];
   do {
     ctx.font = `800 ${fs}px 'Archivo', 'Arial Black', sans-serif`;
-    lines = wrapText(ctx, wish, lw - 200);
-    fs -= 4;
-  } while (lines.length * (fs + 20) > lh - 250 && fs > 30);
-  const lineH = fs + 20;
-  const top = ly + 152 + (lh - 240 - lines.length * lineH) / 2 + fs * 0.8;
+    lines = wrapText(ctx, wish, words);
+    fs -= 2;
+  } while (lines.length * (fs + 2) * 1.16 > lh - 226 && fs > 30);
+  const lineH = (fs + 2) * 1.16;
+  const top = ly + 148 + (lh - 226 - lines.length * lineH) / 2 + fs * 0.86;
   lines.forEach((l, i) => ctx.fillText(l, W / 2, top + i * lineH));
   // the small print: batch number, fruit and date
   const now = new Date();
   const dayOfYear = Math.floor((now.getTime() - new Date(now.getFullYear(), 0, 0).getTime()) / 86400000);
   ctx.fillStyle = 'rgba(58,42,28,0.8)';
-  ctx.font = "700 30px 'Schibsted Grotesk', Arial, sans-serif";
-  ctx.fillText(can.print(fruit, dayOfYear, now), W / 2, ly + lh - 46);
-  // a round stamp in the corner
+  ctx.font = "700 28px 'Schibsted Grotesk', Arial, sans-serif";
+  ctx.fillText(can.print(fruit, dayOfYear, now), W / 2, ly + lh - 48, words);
+  // a round stamp in the corner, seen as the can is turned
   ctx.save();
-  ctx.translate(lx + lw - 120, ly + 96);
+  ctx.translate(lx + lw - 92, ly + 88);
   ctx.rotate(-0.22);
   ctx.strokeStyle = accent;
   ctx.fillStyle = accent;
   ctx.globalAlpha = 0.8;
   ctx.lineWidth = 4;
   ctx.beginPath();
-  ctx.arc(0, 0, 54, 0, Math.PI * 2);
+  ctx.arc(0, 0, 48, 0, Math.PI * 2);
   ctx.stroke();
-  ctx.font = "900 17px 'Archivo', Arial, sans-serif";
+  ctx.font = "900 15px 'Archivo', Arial, sans-serif";
   const [stampTop, stampBottom] = can.stamp();
   ctx.fillText(stampTop, 0, -4);
   ctx.fillText(stampBottom, 0, 18);
@@ -658,10 +670,9 @@ function cloneModel(scene: Object3D): Object3D {
 }
 
 // ───────────────────────────── driver and camera ─────────────────────────────
-function Driver({ tRef, apiRef, onReady, onStart }: { tRef: MutableRefObject<number>; apiRef: MutableRefObject<JuiceApi | null>; onReady: () => void; onStart?: () => void }) {
+function Driver({ tRef, goRef, apiRef, onReady }: { tRef: MutableRefObject<number>; goRef: MutableRefObject<boolean>; apiRef: MutableRefObject<JuiceApi | null>; onReady: () => void }) {
   const { gl, scene, camera } = useThree();
   const fired = useRef(false);
-  const started = useRef(false);
   useEffect(() => {
     gl.localClippingEnabled = true;
     apiRef.current = {
@@ -677,49 +688,8 @@ function Driver({ tRef, apiRef, onReady, onStart }: { tRef: MutableRefObject<num
       apiRef.current = null;
     };
   }, [apiRef, camera, gl, scene, tRef]);
-  const warm = useRef(0);
-  const warmList = useRef<{ all: Object3D[]; meshes: Object3D[] } | null>(null);
   useFrame((_, dt) => {
-    if (!started.current) {
-      // Warm-up while the page's own fruit is still on screen: compile every shader and upload every texture of the whole film now,
-      // so nothing has to be prepared in the middle of the fall (that was the stutter).
-      // Done a few objects per frame, so the page's fruit keeps moving smoothly while it happens.
-      if (warm.current === 0) {
-        const all: Object3D[] = [];
-        const meshes: Object3D[] = [];
-        scene.traverse((o) => {
-          all.push(o);
-          if ((o as Mesh).isMesh || (o as InstancedMesh).isInstancedMesh) meshes.push(o);
-        });
-        warmList.current = { all, meshes };
-      }
-      const wl = warmList.current;
-      if (wl) {
-        const PER = 14;
-        const from = warm.current * PER;
-        const saved = wl.all.map((o) => o.visible);
-        wl.all.forEach((o) => {
-          o.visible = true;
-        });
-        wl.meshes.forEach((o, k) => {
-          o.visible = k >= from && k < from + PER;
-          const m = (o as Mesh).material as MeshStandardMaterial | MeshStandardMaterial[] | undefined;
-          if (o.visible) (Array.isArray(m) ? m : m ? [m] : []).forEach((mm) => mm.map && gl.initTexture(mm.map));
-        });
-        const rt = new WebGLRenderTarget(8, 8);
-        gl.setRenderTarget(rt);
-        gl.render(scene, camera);
-        gl.setRenderTarget(null);
-        rt.dispose();
-        wl.all.forEach((o, k) => {
-          o.visible = saved[k];
-        });
-        warm.current++;
-        if (from + PER < wl.meshes.length) return;
-      }
-      started.current = true;
-      onStart?.();
-    }
+    if (!goRef.current) return;
     // while developing, `window.__juice = { t: 4.2 }` freezes the film at that second
     const dev = import.meta.env.DEV ? (window as unknown as { __juice?: { t?: number } }).__juice : undefined;
     if (dev?.t !== undefined) {
@@ -735,11 +705,101 @@ function Driver({ tRef, apiRef, onReady, onStart }: { tRef: MutableRefObject<num
   return null;
 }
 
+/** Sits beside the models, inside their Suspense: it is mounted only once every one of them has loaded. */
+function Loaded({ flag }: { flag: MutableRefObject<boolean> }) {
+  useEffect(() => {
+    flag.current = true;
+    return () => {
+      flag.current = false;
+    };
+  }, [flag]);
+  return null;
+}
+
+/**
+ * Draws the film (it has taken the drawing over from the canvas, see its frame priority). Before the first picture it gets
+ * everything ready while the page's own fruit is still on screen, so nothing is prepared in the middle of the fall: the
+ * graphics card builds all the shaders side by side without stopping the page, then every object is drawn once into a single
+ * pixel, a few per frame, which sends its shape and textures to the card. All of this happens while the visitor is still
+ * putting stickers on, so the button has nothing left to wait for.
+ */
+function Painter({ go, goRef, loadedRef, skip, onPrimed, onStart }: { go: boolean; goRef: MutableRefObject<boolean>; loadedRef: MutableRefObject<boolean>; skip: () => void; onPrimed: () => void; onStart?: () => void }) {
+  const phase = useRef<'wait' | 'shaders' | 'objects' | 'primed' | 'run'>('wait');
+  const at = useRef(0);
+  const list = useRef<{ all: Object3D[]; drawn: Object3D[] }>({ all: [], drawn: [] });
+  const live = useRef(true);
+  useEffect(() => {
+    live.current = true;
+    return () => {
+      live.current = false;
+    };
+  }, []);
+
+  useFrame(({ gl, scene, camera }) => {
+    if (phase.current === 'run') return gl.render(scene, camera);
+    if (phase.current === 'primed') {
+      // ready and waiting for the button; then for the page's fruit to lose its shadow
+      if (!go || !letGo()) return;
+      phase.current = 'run';
+      goRef.current = true;
+      // less motion asked for: straight to the finished can
+      if (wantsCalm()) skip();
+      gl.render(scene, camera);
+      onStart?.();
+      return;
+    }
+    if (phase.current === 'wait') {
+      if (!loadedRef.current) return;
+      phase.current = 'shaders';
+      const next = () => {
+        if (!live.current) return;
+        scene.traverse((o) => {
+          list.current.all.push(o);
+          if ((o as Mesh).isMesh || (o as unknown as { isPoints?: boolean }).isPoints) list.current.drawn.push(o);
+        });
+        phase.current = 'objects';
+      };
+      gl.compileAsync(scene, camera).then(next, next);
+      return;
+    }
+    if (phase.current !== 'objects') return;
+
+    const PER_FRAME = 24;
+    const { all, drawn } = list.current;
+    const from = at.current;
+    const was = all.map((o) => [o.visible, o.frustumCulled] as const);
+    all.forEach((o) => {
+      o.visible = true;
+      o.frustumCulled = false;
+    });
+    drawn.forEach((o, k) => {
+      // hidden by layer, not by visibility, so that whatever hangs from it can still be drawn
+      if (k < from || k >= from + PER_FRAME) o.layers.disable(0);
+    });
+    gl.setScissorTest(true);
+    gl.setScissor(0, 0, 1, 1);
+    gl.render(scene, camera);
+    gl.setScissorTest(false);
+    drawn.forEach((o) => o.layers.enable(0));
+    all.forEach((o, k) => {
+      [o.visible, o.frustumCulled] = was[k];
+    });
+    at.current += PER_FRAME;
+    if (at.current < drawn.length) return;
+
+    list.current = { all: [], drawn: [] };
+    phase.current = 'primed';
+    onPrimed();
+  }, 1);
+  return null;
+}
+
 /** Filled by the board scene: how tall the fruit is, so the camera can start exactly where the page's camera was. */
 const START = { originY: 1.2 };
 
 function CameraRig({ tRef, narrow, pageScale }: { tRef: MutableRefObject<number>; narrow: boolean; pageScale: number }) {
-  const { camera } = useThree();
+  const camera = useThree((s) => s.camera) as PerspectiveCamera;
+  const size = useThree((s) => s.size);
   const look = useMemo(() => new Vector3(), []);
   useFrame(() => {
     const t = tRef.current;
@@ -749,9 +809,13 @@ function CameraRig({ tRef, narrow, pageScale }: { tRef: MutableRefObject<number>
     const x = X_B * toB + 1.4 * toCan + (X_C - X_B - 1.4) * toFinal;
     // pulled back and raised while the jug is tipped, so the lip, the stream and the can are all in frame
     const pour = easeInOut(seg(t, T_POUR0 - 0.4, T_POUR0 + 0.6)) * (1 - easeInOut(seg(t, T_POUR1, T_POUR1 + 0.9)));
-    const baseDist = ((narrow ? 11 : 8.2) * (1 + 0.24 * toB + 0.26 * pour)) / (1 + 0.14 * toFinal);
-    const baseY = 1.25 + 0.35 * toB;
-    const baseLook = 0.1 + 0.9 * toB + 0.6 * pour - 0.5 * toFinal;
+    // the wish is what all this was for: at the end the camera comes up to the can
+    const close = easeInOut(seg(t, T_STRAW + 0.3, T_END));
+    const baseDist = ((narrow ? 11 : 8.2) * (1 + 0.24 * toB + 0.26 * pour)) / (1 + 0.14 * toFinal) * (1 - 0.26 * close);
+    // it looks down into the can while it is filled and shut, then comes back level to read the wish
+    const above = 2.6 * easeInOut(seg(t, T_POUR0 + 0.3, T_POUR0 + 1.7)) * (1 - 0.25 * toFinal) * (1 - 0.72 * close);
+    const baseY = 1.25 + 0.35 * toB + above;
+    const baseLook = 0.1 + 0.9 * toB + 0.6 * pour - 0.5 * toFinal - 0.36 * close;
     // at the start the camera is on the fruit and falls with it, as if the page went on scrolling down; then it settles on the board
     const fall = t < T_HIT ? FALL_H * (1 - (t / T_HIT) * (t / T_HIT)) : 0;
     // the same picture as the page: its camera sat 5.2 away and 1.3 up, looking at the fruit, which stood at the page's scale
@@ -765,6 +829,14 @@ function CameraRig({ tRef, narrow, pageScale }: { tRef: MutableRefObject<number>
     camera.position.set(x + 0.3 * settle, y + knock, dist);
     look.set(x, ly, 0);
     camera.lookAt(look);
+    // the page's fruit was already shrinking and sinking when the film took over: go on along the same curve, and let it
+    // melt into the film's own framing as the fruit lands
+    const pose = settle < 1 ? releasePose() : { scale: 1, drop: 0 };
+    camera.zoom = MathUtils.lerp(pose.scale, 1, settle);
+    const drop = pose.drop * size.height * (1 - settle);
+    if (drop > 0.5) camera.setViewOffset(size.width, size.height, 0, -drop, size.width, size.height);
+    else camera.clearViewOffset();
+    camera.updateProjectionMatrix();
   });
   return null;
 }
@@ -1535,9 +1607,6 @@ function BoardScene({ fruit, data, tRef }: { fruit: FruitId; data: FruitExport; 
 
   const boardRef = useRef<Group>(null);
   const shadow = useRef<Mesh>(null);
-  // the shadow the page had under the fruit stays with it for the first moments and fades, instead of vanishing the instant the film takes over
-  const leave = useRef<Mesh>(null);
-  const leaveMat = useMemo(() => new MeshBasicMaterial({ map: makeShadowTexture(), transparent: true, depthWrite: false, opacity: 0 }), []);
   const origin = useMemo(() => new Vector3(0, BOARD_TOP + 0.18, 0), []);
   const spread = useMemo(() => new Vector3(4.4, 0, 2.6), []);
 
@@ -1566,14 +1635,6 @@ function BoardScene({ fruit, data, tRef }: { fruit: FruitId; data: FruitExport; 
       boardRef.current.rotation.z = -boardTilt(t);
       boardRef.current.position.y = FLOOR - (since > 0 ? 0.07 * phys.weight * Math.exp(-since * 8) * Math.abs(Math.cos(since * 12)) : 0);
     }
-    if (leave.current) {
-      const a = 1 - easeOut(seg(t, 0.05, 0.55));
-      leave.current.visible = live && a > 0.01;
-      leave.current.position.set(0, BOARD_TOP + fall - 0.02, 0);
-      const sl = (1.5 + sides.height * 0.5) * 1.0;
-      leave.current.scale.set(sl * 1.5, sl * 0.9, 1);
-      leaveMat.opacity = 0.85 * a;
-    }
     if (shadow.current) {
       shadow.current.visible = live;
       shadow.current.position.set(0, BOARD_TOP + 0.004, 0);
@@ -1597,9 +1658,6 @@ function BoardScene({ fruit, data, tRef }: { fruit: FruitId; data: FruitExport; 
           </group>
         </group>
       </group>
-      <mesh ref={leave} rotation={[-Math.PI / 2, 0, 0]} material={leaveMat} renderOrder={1} visible={false}>
-        <planeGeometry args={[1, 1]} />
-      </mesh>
       <mesh ref={shadow} rotation={[-Math.PI / 2, 0, 0]} material={shadowMat} renderOrder={1}>
         <planeGeometry args={[1, 1]} />
       </mesh>
@@ -1772,6 +1830,7 @@ function hullPoints(g: BufferGeometry) {
 const qa = new Quaternion();
 const qb = new Quaternion();
 const eu = new Euler();
+const vp = new Vector3();
 
 function Pieces({ fruit, tRef }: { fruit: FruitId; tRef: MutableRefObject<number> }) {
   const phys = PHYS[fruit];
@@ -1869,12 +1928,67 @@ function Pieces({ fruit, tRef }: { fruit: FruitId; tRef: MutableRefObject<number
     return out;
   }, [hulls, fruit, phys.pieces, phys.size, phys.e]);
 
+  // Every wedge has a shadow of its own on the board: an oval that follows the wedge's outline as it tumbles, wide and faint
+  // while the wedge is in the air, tight and dark once it lies down.
+  const shadows = useRef<Array<Mesh | null>>([]);
+  const shadowMats = useMemo(() => {
+    const map = makeShadowTexture();
+    return items.map(() => new MeshBasicMaterial({ map, transparent: true, depthWrite: false }));
+  }, [items]);
+  const outline = useMemo(() => hulls.map((h) => Array.from({ length: h.length / 3 }, (_, i) => new Vector3(h[i * 3], h[i * 3 + 1], h[i * 3 + 2]))), [hulls]);
+  const castShadow = (i: number, g: Group, sz: number) => {
+    const m = shadows.current[i];
+    if (!m) return;
+    const pts = outline[i % outline.length];
+    // the outline seen from above: its middle, its long direction and how far it reaches along and across it
+    let low = Infinity;
+    let mx = 0;
+    let mz = 0;
+    let xx = 0;
+    let zz = 0;
+    let xz = 0;
+    pts.forEach((p) => {
+      vp.copy(p).multiplyScalar(sz).applyQuaternion(g.quaternion);
+      low = Math.min(low, vp.y);
+      mx += vp.x;
+      mz += vp.z;
+      xx += vp.x * vp.x;
+      zz += vp.z * vp.z;
+      xz += vp.x * vp.z;
+    });
+    const n = pts.length;
+    mx /= n;
+    mz /= n;
+    xx = xx / n - mx * mx;
+    zz = zz / n - mz * mz;
+    xz = xz / n - mx * mz;
+    const turn = 0.5 * Math.atan2(2 * xz, xx - zz);
+    const mean = (xx + zz) / 2;
+    const off = Math.hypot((xx - zz) / 2, xz);
+    const long = Math.sqrt(mean + off) * 4.7;
+    const wide = Math.sqrt(Math.max(0.002, mean - off)) * 4.7;
+    const x = g.position.x + mx;
+    const z = g.position.z + mz;
+    const onBoard = Math.abs(x) < EDGE + 0.05 && Math.abs(z) < 2.1;
+    const ground = onBoard ? BOARD_TOP : FLOOR;
+    const high = Math.max(0, g.position.y + low - ground);
+    const soft = 1 + high * 0.7;
+    m.visible = true;
+    // the lamp hangs a little in front, so the shadow slips back as the wedge rises
+    m.position.set(x - high * 0.08, ground + 0.006 + i * 0.0004, z - high * 0.2 + 0.02);
+    m.rotation.set(-Math.PI / 2, 0, -turn);
+    m.scale.set(long * soft, wide * soft, 1);
+    shadowMats[i].opacity = 0.95 / (1 + high * high * 5 + high * 1.6);
+  };
+
   useFrame(() => {
     const t = tRef.current;
     const shake = seg(t, T_BLEND0, T_BLEND0 + 0.3) * (1 - seg(t, T_BLEND1 - 0.3, T_BLEND1));
     items.forEach((it, i) => {
       const g = refs.current[i];
       if (!g) return;
+      const sh = shadows.current[i];
+      if (sh) sh.visible = false;
       // blended: it is drawn round the blades, grinding smaller, until the juice has it
       const u = seg(t, T_BLEND0 + (it.ice ? 0.55 : 0.1) + (i % 7) * 0.09, T_BLEND1 - 0.2);
       if (t < (it.ice ? it.t0 : it.ts) || u >= 1) {
@@ -1896,6 +2010,7 @@ function Pieces({ fruit, tRef }: { fruit: FruitId; tRef: MutableRefObject<number
         qb.set(a[k1 * 7 + 3], a[k1 * 7 + 4], a[k1 * 7 + 5], a[k1 * 7 + 6]);
         g.quaternion.copy(qa).slerp(qb, f);
         g.scale.setScalar(sz);
+        castShadow(i, g, sz);
         return;
       }
       const restY = JUG_FLOOR + 0.06 + it.rest;
@@ -1944,6 +2059,7 @@ function Pieces({ fruit, tRef }: { fruit: FruitId; tRef: MutableRefObject<number
       // once it is inside the jug it is a smaller piece, so that nothing is wider than the jug itself
       const inside = it.ice ? seg(t, it.t0, it.t0 + DROP) : seg(t, it.t0 + FLY * 0.6, it.t0 + FLY + DROP * 0.5);
       g.scale.setScalar(Math.max(0.001, 1 - u * u) * sz * MathUtils.lerp(1, it.ice ? 0.45 : 1, inside));
+      if (!it.ice && fly < 0.75) castShadow(i, g, sz);
     });
   });
 
@@ -1961,6 +2077,22 @@ function Pieces({ fruit, tRef }: { fruit: FruitId; tRef: MutableRefObject<number
           <primitive object={(it.ice ? iceTemplate : templates[i % templates.length]).clone()} />
         </group>
       ))}
+      {items.map(
+        (it, i) =>
+          !it.ice && (
+            <mesh
+              key={`shadow-${i}`}
+              ref={(el) => {
+                shadows.current[i] = el;
+              }}
+              material={shadowMats[i]}
+              renderOrder={1}
+              visible={false}
+            >
+              <planeGeometry args={[1, 1]} />
+            </mesh>
+          ),
+      )}
     </>
   );
 }
@@ -2024,7 +2156,8 @@ function Stream({ tRef, juice, lip, flowRef }: { tRef: MutableRefObject<number>;
     flowRef.current = flow;
     m.visible = flow > 0.02;
     if (!m.visible) return;
-    const drop = Math.max(0.2, tmp.y - CAN_TOP);
+    // it falls past the rim and lands on the juice inside
+    const drop = Math.max(0.2, tmp.y - (FLOOR + canLevel(t)));
     const T = Math.sqrt((2 * drop) / G);
     const vx = Math.max(0, (X_C - tmp.x) / T);
     const r0 = 0.03 + 0.07 * flow;
@@ -2055,7 +2188,7 @@ function Stream({ tRef, juice, lip, flowRef }: { tRef: MutableRefObject<number>;
   );
 }
 
-/** What happens where the stream lands: a crown of drops thrown up from the mouth of the can. */
+/** What happens where the stream lands: a crown of drops thrown up from the juice in the can. */
 function Splash({ tRef, accent, flowRef }: { tRef: MutableRefObject<number>; accent: string; flowRef: MutableRefObject<number> }) {
   const refs = useRef<Array<Mesh | null>>([]);
   const drops = useMemo(() => Array.from({ length: 22 }, (_, i) => ({ a: rnd(i, 1) * 6.283, v: 0.7 + rnd(i, 2) * 1.1, up: 1.4 + rnd(i, 3) * 1.8, s: 0.018 + rnd(i, 4) * 0.03, p: rnd(i, 5) })), []);
@@ -2068,7 +2201,7 @@ function Splash({ tRef, accent, flowRef }: { tRef: MutableRefObject<number>; acc
       m.visible = on;
       if (!on) return;
       const tau = ((t * 1.7 + d.p) % 1) * 0.55;
-      m.position.set(X_C + Math.cos(d.a) * d.v * tau * 0.45, CAN_TOP + 0.04 + d.up * tau - 0.5 * G * tau * tau, Math.sin(d.a) * d.v * tau * 0.45);
+      m.position.set(X_C + Math.cos(d.a) * d.v * tau * 0.45, FLOOR + canLevel(t) + d.up * tau - 0.5 * G * tau * tau, Math.sin(d.a) * d.v * tau * 0.45);
       m.scale.set(d.s, d.s * 1.5, d.s);
     });
   });
@@ -2372,21 +2505,38 @@ function Blender({ tRef, accent }: { tRef: MutableRefObject<number>; accent: str
 }
 
 // ───────────────────────────── scene C: the can ─────────────────────────────
+/** The can's model comes shut, with its end sunk inside the rim. Take that end away, so there is a real opening to fill. */
+function openTop(source: BufferGeometry): BufferGeometry {
+  const g = source.clone();
+  const pos = g.getAttribute('position');
+  const index = g.getIndex();
+  if (!index) return g;
+  const inner = (i: number) => pos.getY(i) > 2.24 && Math.hypot(pos.getX(i), pos.getZ(i)) < 0.532;
+  const kept: number[] = [];
+  for (let i = 0; i < index.count; i += 3) {
+    const tri = [index.getX(i), index.getX(i + 1), index.getX(i + 2)];
+    if (!tri.every(inner)) kept.push(...tri);
+  }
+  g.setIndex(kept);
+  return g;
+}
+
+/** A turned shape from its outline: [radius, height] from the middle outwards. */
+const turned = (outline: Array<[number, number]>) => new LatheGeometry(outline.map(([x, y]) => new Vector2(x, y)), 96);
+
 function Can({ tRef, label, dragRef, accent }: { tRef: MutableRefObject<number>; label: Texture | null; dragRef: MutableRefObject<Drag>; accent: string }) {
   const gltf = useLoader(GLTFLoader, asset('models/can.glb'));
   const root = useRef<Group>(null);
   const spin = useRef<Group>(null);
   const straw = useRef<Group>(null);
-  const hole = useRef<Mesh>(null);
+  const faced = useRef(false);
+  const surface = useRef<Mesh>(null);
   const lidGroup = useRef<Group>(null);
   const tabRef = useRef<Group>(null);
   const slot = useRef<Mesh>(null);
   const shadow = useRef<Mesh>(null);
   const shadowMat = useFlatShadow();
-  const dark = useMemo(() => new Color('#130e0b'), []);
   const juice = useMemo(() => new Color(accent), [accent]);
-  const mix = useMemo(() => new Color(), []);
-  const white = useMemo(() => new Color('#fff3d6'), []);
   const strawGltf = useLoader(GLTFLoader, asset('models/juice/straw.glb'));
   const strawModel = useMemo(() => {
     const m = cloneModel(strawGltf.scene);
@@ -2408,6 +2558,14 @@ function Can({ tRef, label, dragRef, accent }: { tRef: MutableRefObject<number>;
     }
     return new LatheGeometry(pts, 144);
   }, []);
+  // the wall inside the opening, from the rim down into the dark
+  const bore = useMemo(() => turned([[CAN_BORE, 1], [CAN_BORE, 2.36], [0.51, 2.385], [0.532, 2.4]]), []);
+  // One solid lid, heights from the top of the rim: a flat panel a little below it, a groove round the panel, a wall that fits
+  // the opening, and a lip that closes over the rim. Nothing can be seen under it from any side.
+  const lidGeo = useMemo(
+    () => turned([[0, -0.05], [0.41, -0.05], [0.425, -0.056], [0.44, -0.078], [0.462, -0.082], [0.478, -0.07], [0.496, -0.015], [0.512, 0.008], [0.535, 0.014], [0.556, 0.006], [0.566, -0.012], [0.566, -0.04], [0.558, -0.052]]),
+    [],
+  );
   // The pull tab of a can: an oval with a finger hole, hinged on a rivet in the middle of the lid.
   const tabGeo = useMemo(() => {
     const x0 = -0.3;
@@ -2433,7 +2591,9 @@ function Can({ tRef, label, dragRef, accent }: { tRef: MutableRefObject<number>;
   const body = useMemo(() => {
     const g = gltf.scene.clone(true);
     g.traverse((o) => {
-      if (o instanceof Mesh) o.material = new MeshStandardMaterial({ color: '#d7dbe0', metalness: 0.92, roughness: 0.26 });
+      if (!(o instanceof Mesh)) return;
+      o.geometry = openTop(o.geometry);
+      o.material = new MeshStandardMaterial({ color: '#d7dbe0', metalness: 0.92, roughness: 0.26 });
     });
     return g;
   }, [gltf]);
@@ -2451,32 +2611,30 @@ function Can({ tRef, label, dragRef, accent }: { tRef: MutableRefObject<number>;
       shadow.current.position.set(X_C + (1 - up) * 15, FLOOR + 0.004, 0);
       (shadow.current.material as MeshBasicMaterial).opacity = 1;
     }
-    // the can stands open while it is filled: the dark mouth turns to juice as the level rises, and is shut when it is full
-    const fill = seg(t, T_POUR0 + 1.5, T_POUR1 + 0.3);
-    // the can stands open while it is filled; the lid (with its tab) goes on afterwards, and only then is the tab pulled
-    const back = easeOut(seg(t, T_SEAL, T_SEAL + 0.5));
-    const lidScale = t < T_SEAL ? 0 : back;
-    const lidY = 2.414 + (1 - back) * 0.4;
-    if (hole.current) {
-      // the can fills little by little: pale at first, and only at the very end the full colour of the juice
-      (hole.current.material as MeshStandardMaterial).color.lerpColors(dark, mix.copy(juice).lerp(white, 0.6 * (1 - fill)), Math.min(1, fill * 1.6));
-      (hole.current.material as MeshStandardMaterial).emissive.copy(juice).multiplyScalar(fill * fill * 0.35);
-      hole.current.visible = lidScale < 0.9;
+    // the can stands open while it is filled: the juice climbs inside it, trembling under the stream, and stops short of the rim
+    if (surface.current) {
+      const busy = seg(t, T_POUR0 + 1.6, T_POUR0 + 1.9) * (1 - seg(t, T_POUR1, T_POUR1 + 0.9));
+      surface.current.visible = t > T_POUR0 + 1.55 && t < T_SEAL + 0.6;
+      surface.current.position.y = canLevel(t) + Math.sin(t * 23) * 0.006 * busy;
+      surface.current.rotation.set(-Math.PI / 2 + Math.sin(t * 17) * 0.02 * busy, Math.cos(t * 13) * 0.02 * busy, 0);
     }
+    // the lid comes down from above, slows over the opening and is pressed home; only then is the tab pulled
     if (lidGroup.current) {
-      lidGroup.current.visible = lidScale > 0.001;
-      lidGroup.current.scale.setScalar(Math.max(0.001, lidScale));
-      lidGroup.current.position.y = lidY;
+      const down = easeInOut(seg(t, T_SEAL - 0.35, T_SEAL + 0.4));
+      lidGroup.current.visible = t > T_SEAL - 0.35;
+      lidGroup.current.scale.setScalar(Math.max(0.001, easeOut(seg(t, T_SEAL - 0.35, T_SEAL - 0.1))));
+      lidGroup.current.position.y = 2.4 + 0.9 * (1 - down);
     }
-    // the tab is pulled up by its ring, which breaks the scored opening, and stays open
-    const pull = easeOut(seg(t, T_SEAL + 0.7, T_SEAL + 1.15));
-    if (tabRef.current) tabRef.current.rotation.z = -0.95 * pull;
-    if (slot.current) slot.current.visible = false;
+    // the tab is lifted by its ring, which pushes the scored piece in, and is laid back down behind the hole
+    const lift = easeOut(seg(t, T_SEAL + 0.75, T_SEAL + 1.15));
+    const back = easeInOut(seg(t, T_SEAL + 1.3, T_SEAL + 1.75));
+    if (tabRef.current) tabRef.current.rotation.z = -0.95 * lift * (1 - 0.86 * back);
+    if (slot.current) slot.current.visible = lift > 0.55;
     if (straw.current) {
       // the straw drops into the opening next to the tab, and from then on belongs to the can
       const sd = easeOut(seg(t, T_STRAW, T_STRAW + 0.8));
       straw.current.visible = sd > 0;
-      straw.current.position.set(0.3, 1.3 + (1 - sd) * 1.6, 0.0);
+      straw.current.position.set(0.3, 1.3 + (1 - sd) * 1.6, 0);
     }
     // the whole can turns about its own axis, left and right only
     const d = dragRef.current;
@@ -2485,6 +2643,11 @@ function Can({ tRef, label, dragRef, accent }: { tRef: MutableRefObject<number>;
     if (t < T_END) {
       s.rotation.y = MathUtils.lerp(-1.1, 0, easeInOut(seg(t, T_SEAL + 1.5, T_END)));
       return;
+    }
+    // the film may have been skipped: whatever way the can was turned, it ends with the wish to the front
+    if (!faced.current) {
+      faced.current = true;
+      s.rotation.y = 0;
     }
     if (d.pending !== 0) {
       s.rotation.y += d.pending;
@@ -2513,16 +2676,20 @@ function Can({ tRef, label, dragRef, accent }: { tRef: MutableRefObject<number>;
               <meshStandardMaterial map={label} roughness={0.38} metalness={0.3} envMapIntensity={0.9} />
             </mesh>
           )}
-          {/* the opening: open while it is filled, then a lid closes it, the tab is pulled and the straw goes in. All of it turns with the can. */}
-          <mesh ref={hole} position={[0, 2.409, 0]} rotation={[-Math.PI / 2, 0, 0]} visible={false}>
-            <circleGeometry args={[0.47, 40]} />
-            <meshStandardMaterial color="#130e0b" roughness={0.3} />
+          {/* the opening and the juice in it; then a lid closes it, the tab is pulled and the straw goes in. All of it turns with the can. */}
+          <mesh geometry={bore}>
+            <meshStandardMaterial color="#8d9298" metalness={0.7} roughness={0.45} side={DoubleSide} />
           </mesh>
-          <group ref={lidGroup} position={[0, 2.414, 0]} visible={false}>
-            <mesh rotation={[-Math.PI / 2, 0, 0]}>
-              <circleGeometry args={[0.5, 48]} />
-              <meshStandardMaterial color="#b4b9bf" metalness={1} roughness={0.28} envMapIntensity={1.3} />
+          <mesh ref={surface} visible={false}>
+            <circleGeometry args={[CAN_BORE - 0.002, 56]} />
+            <meshPhysicalMaterial color={juice} roughness={0.12} clearcoat={1} emissive={juice} emissiveIntensity={0.25} />
+          </mesh>
+          <group ref={lidGroup} position={[0, 2.4, 0]} visible={false}>
+            <mesh geometry={lidGeo}>
+              <meshStandardMaterial color="#c3c8cd" metalness={0.95} roughness={0.3} envMapIntensity={1.2} side={DoubleSide} />
             </mesh>
+            {/* everything on the panel stands at the panel's height */}
+            <group position={[0, -0.05, 0]}>
             {/* the scored opening, to the right of the rivet */}
             <mesh geometry={scoreGeo} position={[0.3, 0.003, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[1.15, 0.85, 1]}>
               <meshStandardMaterial color="#51565c" metalness={0.6} roughness={0.5} />
@@ -2539,6 +2706,7 @@ function Can({ tRef, label, dragRef, accent }: { tRef: MutableRefObject<number>;
                 <cylinderGeometry args={[0.04, 0.04, 0.012, 20]} />
                 <meshStandardMaterial color="#8d939a" metalness={1} roughness={0.3} />
               </mesh>
+            </group>
             </group>
           </group>
           <group ref={straw} visible={false}>
@@ -2582,8 +2750,10 @@ function Lights({ tRef }: { tRef: MutableRefObject<number> }) {
 }
 
 // ───────────────────────────── the whole film ─────────────────────────────
-function Film({ fruit, data, stickerSrcs, wish, accent, accentSoft, apiRef, onReady, onStart }: Props) {
+function Film({ fruit, data, stickerSrcs, wish, accent, accentSoft, apiRef, go, onReady, onStart, onPrimed }: Props & { onPrimed: () => void }) {
   const tRef = useRef(0);
+  const goRef = useRef(false);
+  const loadedRef = useRef(false);
   const dragRef = useRef<Drag>({ active: false, x: 0, pending: 0, v: 0, idle: 0 });
   const { gl, size, scene } = useThree();
   const [label, setLabel] = useState<Texture | null>(null);
@@ -2648,7 +2818,8 @@ function Film({ fruit, data, stickerSrcs, wish, accent, accentSoft, apiRef, onRe
 
   return (
     <>
-      <Driver tRef={tRef} apiRef={apiRef} onReady={onReady} onStart={onStart} />
+      <Driver tRef={tRef} goRef={goRef} apiRef={apiRef} onReady={onReady} />
+      <Painter go={go} onPrimed={onPrimed} goRef={goRef} loadedRef={loadedRef} skip={() => (tRef.current = T_END)} onStart={onStart} />
       <CameraRig tRef={tRef} narrow={size.width < 700} pageScale={data.scale} />
       <Lights tRef={tRef} />
       <Suspense fallback={null}>
@@ -2656,6 +2827,7 @@ function Film({ fruit, data, stickerSrcs, wish, accent, accentSoft, apiRef, onRe
         <BoardScene fruit={fruit} data={data} tRef={tRef} />
         <Blender tRef={tRef} accent={accent} />
         <Can tRef={tRef} label={label} dragRef={dragRef} accent={accent} />
+        <Loaded flag={loadedRef} />
       </Suspense>
     </>
   );
@@ -2674,9 +2846,11 @@ export function preloadJuice(fruit: FruitId) {
 }
 
 export default function JuiceScene(props: Props) {
+  // once ready it stops drawing altogether until it is wanted
+  const [primed, setPrimed] = useState(false);
   return (
-    <Canvas camera={{ position: [2, 1.9, 8.2], fov: 35 }} dpr={[1, 2]} gl={{ alpha: true, antialias: true, stencil: true }} style={{ touchAction: 'none', cursor: 'grab' }}>
-      <Film {...props} />
+    <Canvas frameloop={props.go || !primed ? 'always' : 'never'} camera={{ position: [2, 1.9, 8.2], fov: 35 }} dpr={[1, 2]} gl={{ alpha: true, antialias: true, stencil: true }} onCreated={trustShaders} style={{ touchAction: 'none', cursor: 'grab' }}>
+      <Film {...props} onPrimed={() => setPrimed(true)} />
     </Canvas>
   );
 }

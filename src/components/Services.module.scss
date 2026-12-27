@@ -1,8 +1,9 @@
 .services {
+  // its own colour: inherited, the fade of the stage above would restyle every word of the rows in each frame, out of sight
+  color: var(--ink);
   position: relative;
   z-index: 1;
   padding: 80px 0 96px;
-  background: var(--paper);
 }
 
 .head {
@@ -70,7 +71,8 @@
 }
 
 // Same speed as the reference: 60px per second, rows alternate direction. Duration is set from the measured width.
-.marquee[data-open='true'] .track {
+.marquee[data-open='true'] .track,
+.list[data-off] .track {
   animation-play-state: paused;
 }
 
@@ -105,7 +107,7 @@
   line-height: 1;
   text-transform: uppercase;
   white-space: nowrap;
-  color: var(--ink);
+  color: inherit;
   -webkit-text-stroke: 1.5px var(--ink);
   transition: color 0.3s var(--ease-out);
 }

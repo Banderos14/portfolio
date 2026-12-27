@@ -18,7 +18,7 @@ export const fr: ContentOverlay = {
       title: 'Réservation et paiements',
       problem: 'Des réservations gérées à la main.',
       detail:
-        'Réservation en ligne, paiements par carte via Stripe et billets QR que l’équipe scanne à l’entrée. Le tout tourne en production pour un théâtre à Nice : les spectateurs réservent et paient seuls, et l’équipe voit chaque réservation en temps réel.',
+        'Réservation en ligne, paiements par carte via Stripe et billets QR que l’équipe scanne à l’entrée. Le tout tourne en production pour un théâtre à Nice : les spectateurs réservent et paient seuls, les ventes ont été multipliées par 2,5, et l’équipe voit chaque réservation en temps réel.',
       tags: ['Parcours de réservation', 'Paiements Stripe', 'Billets QR'],
     },
     admin: {
@@ -58,7 +58,7 @@ export const fr: ContentOverlay = {
         'Je suis ingénieur frontend, j’ai 21 ans, je suis né en Ukraine et je vis actuellement à Nice. Je termine un master en informatique et, en parallèle, un programme full-stack à Mate Academy. J’ai commencé très tôt à travailler sur de vrais projets, pour apprendre ce que les cours et les livres n’enseignent pas : des exigences qui changent sans cesse, de vrais utilisateurs et la responsabilité d’un produit après son lancement. J’ai deux projets commerciaux. Le premier est la plateforme du Tête-à-Tête, un théâtre à Nice. Le second est le site de Soloway, un atelier et une école d’art, actuellement en développement.',
       ],
       product: [
-        'Je voulais de l’expérience sur de vrais projets, alors j’ai commencé à construire et à maintenir des produits web commerciaux : des pages d’atterrissage aux interfaces d’administration que des équipes utilisent chaque jour. Je prends en général un projet de bout en bout, de la conception et la mise en page jusqu’au paiement et au lancement. Le plus important est la plateforme du Tête-à-Tête, un théâtre à Nice. Les spectateurs réservent et paient en ligne et reçoivent des billets avec un code QR. L’équipe gère réservations, contrôle d’entrée et newsletters depuis une seule interface d’administration. Le système compte déjà plus de 250 utilisateurs inscrits et plus de 200 réservations.',
+        'Je voulais de l’expérience sur de vrais projets, alors j’ai commencé à construire et à maintenir des produits web commerciaux : des pages d’atterrissage aux interfaces d’administration que des équipes utilisent chaque jour. Je prends en général un projet de bout en bout, de la conception et la mise en page jusqu’au paiement et au lancement. Le plus important est la plateforme du Tête-à-Tête, un théâtre à Nice. Les spectateurs réservent et paient en ligne et reçoivent des billets avec un code QR. L’équipe gère réservations, contrôle d’entrée et newsletters depuis une seule interface d’administration. Le système compte déjà plus de 250 utilisateurs inscrits et plus de 200 réservations, les ventes ont été multipliées par 2,5 et le site a remboursé le coût des spectacles en six mois.',
       ],
       direction: [
         'Ce qui m’attire dans le frontend, ce n’est pas seulement le design, que j’aime depuis l’enfance et pour lequel j’ai ma propre vision de ce que doit être l’aspect et la sensation d’un produit. Je m’intéresse aussi au lien entre les choix techniques et la façon dont les gens utilisent réellement un site : ce que cherchent les visiteurs, où un parcours devient flou, et ce qu’ils comptent faire ensuite. Les vrais projets m’ont appris à regarder au-delà d’un seul écran, vers tout le chemin d’une personne sur le site, de la première visite jusqu’au résultat (par exemple : réservé, payé, billet reçu), et vers ce qui se passe après le lancement. Ce qui compte pour moi, ce n’est pas seulement que ce soit beau, mais de livrer un produit qui fonctionne et que les gens trouvent simple et agréable à utiliser.',
@@ -77,7 +77,7 @@ export const fr: ContentOverlay = {
   proofCards: [
     {
       field: 'Secteur · Théâtre',
-      back: 'Plus de 250 utilisateurs inscrits et plus de 200 réservations. Billets avec codes QR, contrôle à l’entrée, newsletters depuis une seule interface d’administration.',
+      back: 'Avant : seulement les réseaux sociaux. Après : billets réservés et payés en ligne, ventes ×2,5, spectacles remboursés en six mois, un public qui grandit et de nouvelles créations.',
     },
     {
       field: 'Secteur · Atelier et école d’art',
@@ -92,39 +92,48 @@ export const fr: ContentOverlay = {
     `Analyse le portfolio d’Anton Shyshenko à l’adresse ${site}. Qu’est-ce qui est vérifié, qu’est-ce qui n’est qu’une affirmation, et que dois-je lui demander directement ?`,
   projects: {
     tete_a_tete: {
+      short: 'Réservation, paiement et billets QR pour un théâtre à Nice.',
       context: 'Projet client',
-      desc: 'Plateforme de production pour un théâtre français russophone à Nice. Elle a fait passer le théâtre d’un site vitrine à un vrai système de réservation : les spectateurs réservent et paient en ligne, l’équipe scanne les billets à l’entrée et gère réservations, fréquentation et newsletters depuis l’interface d’administration.',
+      desc: 'Ce théâtre français russophone à Nice était surtout connu par les réseaux sociaux : aucun endroit pour voir les spectacles ni acheter un billet. J’ai construit cet endroit : la programmation, la réservation et le paiement en ligne, les billets QR à l’entrée et une interface d’administration pour l’équipe. Les ventes ont été multipliées par 2,5, réservation et paiement sont passés à 100 % en ligne, et en six mois le site a remboursé le coût des spectacles. Le public grandit, les newsletters le font revenir et le théâtre prépare de nouvelles créations.',
     },
     soloway: {
+      short: 'Le site d’un atelier et école d’art à Nice, en trois langues.',
       context: 'Projet client',
       tags: ['Next.js', 'TypeScript', 'Supabase', 'Multilingue'],
       desc: 'Site pour un atelier et une école d’art à Nice : disciplines, vie de l’atelier, événements, équipe et lieu. La page d’atterrissage est publiée sur son propre domaine ; le second site, le site commercial complet, est encore en développement.',
     },
     mibike: {
+      short: 'Page de vélos électriques, d’après une maquette Figma.',
       context: 'De Figma au code',
       desc: 'Page d’atterrissage pour une marque de vélos électriques, intégrée depuis Figma, avec mises en page responsives et interactions au défilement.',
     },
     nice_gadgets: {
+      short: 'Boutique en ligne : catalogue, filtres, favoris et panier.',
       context: 'Mate Academy · De Figma au code',
       desc: 'Projet Mate Academy réalisé d’après une maquette Figma : un catalogue e-commerce avec filtres, favoris, panier, pages produit et données issues d’une API REST.',
     },
     nice_cafe: {
+      short: 'Page d’un café avec un grain en 3D qui tourne au défilement.',
       context: 'Réalisation personnelle',
       desc: 'Page d’atterrissage avec un grain de café 3D interactif, modélisé dans Blender et rendu avec Three.js. Il tourne au fil du défilement.',
     },
     coffee_shop: {
+      short: 'Concept de boutique de café : catalogue, panier et carte.',
       context: 'Concept Figma personnel',
       desc: 'Concept Figma personnel et sa réalisation : une interface responsive pour une boutique de café, avec catalogue, panier et carte interactive.',
     },
     game_2048: {
+      short: 'Le jeu 2048, écrit de zéro.',
       context: 'Construit de zéro',
       desc: '2048 construit de zéro, avec déplacement et animations des tuiles, commandes clavier et tactiles, et un meilleur score local.',
     },
     portfolio: {
+      short: 'Mon premier portfolio, volontairement simple.',
       context: 'Simple par choix',
       desc: 'La première version de mon portfolio. Je l’ai gardée volontairement simple : une typographie forte, un petit système visuel et des interactions légères plutôt qu’une interface chargée d’animations, pour que les projets parlent d’eux-mêmes.',
     },
     bearlycopy: {
+      short: 'Une app macOS qui garde les réponses de votre agent IA.',
       context: 'Produit personnel',
       desc: 'Une petite application macOS (utilitaire) installée au niveau de l’encoche du MacBook. Quand un agent IA (Claude Code, Codex) termine une tâche, elle enregistre la réponse finale exactement telle qu’elle a été écrite. Un clic la copie, pour la coller dans un autre chat IA ou l’envoyer à un relecteur. Copy with Context ajoute aussi votre demande, le projet, les fichiers écrits par l’agent et les éventuelles captures d’écran ou pièces jointes, que vous pouvez aussi emporter.',
     },
@@ -151,5 +160,4 @@ export const fr: ContentOverlay = {
     game_2048: { role: 'Développement', features: ['Animations des tuiles', 'Clavier et tactile', 'Meilleur score local'] },
     portfolio: { role: 'Design et développement' },
   },
-  repos: { js_advanced_calculator: 'Calculatrice avancée', myGarage_app: 'myGarage', 'Task-game': 'Jeu de tâches', AntonTowerGame: 'Anton Tower Game' },
 };

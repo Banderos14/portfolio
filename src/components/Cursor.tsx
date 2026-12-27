@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useMotionValue } from 'motion/react';
+import { useLocation } from 'react-router-dom';
 import { useT } from '@/i18n';
 import type { UiKey } from '@/i18n/ui';
 import styles from './Cursor.module.scss';
@@ -20,6 +21,7 @@ export function Cursor() {
   const x = useMotionValue(-100);
   const y = useMotionValue(-100);
   const last = useRef<{ x: number; y: number } | null>(null);
+  const { pathname } = useLocation();
 
   useEffect(() => {
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -42,8 +44,7 @@ export function Cursor() {
       y.set(e.clientY);
       tint();
     };
-    const over = (e: PointerEvent) => {
-      const t = e.target as HTMLElement | null;
+    const read = (t: Element | null) => {
       const tagged = t?.closest<HTMLElement>('[data-cursor]');
       const kind = tagged?.dataset.cursor;
       if (kind && kind !== 'hover') {
@@ -52,18 +53,25 @@ export function Cursor() {
       }
       setMode(kind === 'hover' || t?.closest('a, button, input, textarea, label') ? 'hover' : 'idle');
     };
+    const over = (e: PointerEvent) => read(e.target as Element | null);
+    // the page can move under a still pointer (scroll, another page): look again at what is there now
+    const scrolled = () => {
+      tint();
+      const p = last.current;
+      if (p) read(document.elementFromPoint(p.x, p.y));
+    };
     const dn = () => setDown(true);
     const up = () => setDown(false);
 
     window.addEventListener('pointermove', move);
-    window.addEventListener('scroll', tint, { passive: true });
+    window.addEventListener('scroll', scrolled, { passive: true });
     window.addEventListener('pointerover', over);
     window.addEventListener('pointerdown', dn);
     window.addEventListener('pointerup', up);
     return () => {
       document.body.classList.remove('has-cursor');
       window.removeEventListener('pointermove', move);
-      window.removeEventListener('scroll', tint);
+      window.removeEventListener('scroll', scrolled);
       document.body.removeAttribute('data-cursor-ink');
       document.body.removeAttribute('data-native-cursor');
       window.removeEventListener('pointerover', over);
@@ -71,6 +79,9 @@ export function Cursor() {
       window.removeEventListener('pointerup', up);
     };
   }, [x, y]);
+
+  // a bubble from the page just left ("drag" on Wish) must not follow onto the next one
+  useEffect(() => setMode('idle'), [pathname]);
 
   if (!enabled) return null;
 
@@ -82,6 +93,7 @@ export function Cursor() {
             <motion.div
               key="label"
               className={styles.bubble}
+              data-kind={label}
               initial={{ scale: 0.2, opacity: 0 }}
               animate={{ scale: down ? 0.9 : 1, opacity: 1 }}
               exit={{ scale: 0.2, opacity: 0 }}

@@ -4,19 +4,19 @@
 
 :root,
 [data-fruit='orange'] {
-  --accent: #ec7a12;
+  --accent: #ff7a00;
   --accent-soft: #f4d9bd;
   --pop: #0b3d91;
 }
 
 [data-fruit='watermelon'] {
-  --accent: #d12a3c;
+  --accent: #f0435a;
   --accent-soft: #efc4c6;
   --pop: #0f6b3a;
 }
 
 [data-fruit='kiwi'] {
-  --accent: #4a8f2a;
+  --accent: #55a825;
   --accent-soft: #cfe3bd;
   --pop: #5a1f8a;
 }
@@ -36,8 +36,8 @@
   --newsprint-edge: #d9d7cc;
 
   --font-mono: 'Courier New', Courier, monospace;
-  --font-display: 'Archivo', 'Arial Black', sans-serif;
-  --font-body: 'Schibsted Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Archivo', 'Golos Text', 'Arial Black', sans-serif;
+  --font-body: 'Schibsted Grotesk', 'Golos Text', 'Helvetica Neue', Arial, sans-serif;
 
   // Text.
   --fs-btn: 12px;
@@ -50,21 +50,28 @@
   --fs-lg: clamp(22px, 2.23vw, 32px);
   --fs-card: clamp(20px, 1.67vw, 24px);
   --fs-case: clamp(28px, 2.78vw, 40px);
+  --fs-case-lead: clamp(32px, 4vw, 64px);
   --fs-intro: clamp(22px, 2.1vw, 30px);
   --fs-stat: clamp(72px, 9.4vw, 150px);
   --fs-hero: clamp(30px, 3.34vw, 48px);
+  // on a phone or an upright tablet
+  --fs-hero-tall: clamp(24px, min(8.4vw, 4svh), 60px);
   --fs-xl: clamp(32px, 4.45vw, 64px);
   --fs-2xl: clamp(48px, 8.34vw, 120px);
   --fs-display: clamp(48px, 8.34vw, 120px);
   // the display size for a heading that has to fit in half of the row
   --fs-display-half: clamp(40px, 7.6vw, 120px);
+  // a display heading that never outgrows the column it sits in
+  --fs-column-title: min(var(--fs-display-half), 18cqi);
   --fs-reel-word: 20.5vw;
   --status-live: #5cc46a;
   --fs-work-title: clamp(36px, 6.3vw, 150px);
   --fs-service: clamp(48px, 7.78vw, 112px);
   --fs-manifesto: clamp(29px, 7.2vw, 104px);
   --fs-manifesto-sm: max(26px, 5.8vw);
-  --fs-talk: clamp(56px, 17vw, 340px);
+  // the closing word fills its row whatever the language: the row's width over the length of the word in ems
+  --fs-talk: min(calc((100vw - 64px) / var(--talk-length)), 340px);
+  --talk-length: 5.5;
   --fs-nav-big: clamp(24px, 2.23vw, 32px);
   --fs-quote: 140px;
 
@@ -76,4 +83,14 @@
   --fs-lead: clamp(16px, 1.25vw, 18px);
   --ease: cubic-bezier(0.76, 0, 0.24, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root[lang='fr'],
+:root[lang='ru'] {
+  --talk-length: 6.5;
+}
+
+// Russian words are long: a little smaller on upright screens, so the headline keeps to three lines
+:root[lang='ru'] {
+  --fs-hero-tall: calc((clamp(24px, min(8.4vw, 4svh), 60px)) * 0.86);
 }

@@ -19,7 +19,9 @@ export function Finale({ children }: { children: ReactNode }) {
       const vh = window.innerHeight;
       const box = document.getElementById('ask-box')?.getBoundingClientRect();
       const consent = document.getElementById('contact-consent')?.getBoundingClientRect();
-      if (consent && consent.top < vh * 1.1) setTone('dark');
+      // on a phone the form is taller than the screen: there it is dark as soon as the form itself has arrived
+      const contact = document.getElementById('contact-title')?.getBoundingClientRect();
+      if ((consent && consent.top < vh * 1.1) || (contact && contact.top < vh * 0.4)) setTone('dark');
       else if (box && box.top < vh * 0.95) setTone('accent');
       else setTone('paper');
     };

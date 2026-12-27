@@ -1,6 +1,7 @@
 .hero {
-  // Cards on the reference are a little smaller than the first draft.
-  --k: 0.88;
+  // what one unit of a card's width is worth (see Hero.tsx)
+  // full size from 1440 by 900 up; on a smaller window the cards shrink with it and stay clear of the headline
+  --unit: min(0.88px, 0.0611vw, 0.0978svh);
   position: sticky;
   top: 0;
   z-index: 0;
@@ -10,6 +11,11 @@
   background: var(--paper);
   display: grid;
   place-items: center;
+
+  &[data-covered] .desk,
+  &[data-covered] .copy {
+    visibility: hidden;
+  }
 }
 
 .desk {
@@ -72,18 +78,13 @@
   justify-items: center;
   isolation: isolate;
 
-  // A soft blur behind the headline: cards that drift under the text go out of focus there, and the edge of the
-  // blurred area fades out, so no outline of it can be seen.
+  // A soft patch of paper behind the headline: a card dragged under the text fades out there, with no edge to be seen.
   &::before {
     content: '';
     position: absolute;
     z-index: -1;
     inset: -70px -9%;
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--paper) 55%, transparent), transparent);
-    -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent 100%);
-    mask-image: radial-gradient(closest-side, #000 45%, transparent 100%);
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--paper) 90%, transparent) 45%, transparent);
     pointer-events: none;
   }
 }
@@ -125,6 +126,13 @@
   text-wrap: balance;
 }
 
+.actions {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  pointer-events: auto;
+}
+
 .scroll {
   position: absolute;
   right: var(--pad);
@@ -145,19 +153,28 @@
 
 @media (max-width: 900px) {
   .hero {
-    --k: 0.6;
+    // held back by the height too, so on a short screen the cards stay clear of the text
+    --unit: min(1vw, 0.46svh);
   }
 
   .title {
-    font-size: var(--fs-hero-sm);
+    font-size: var(--fs-hero-tall);
   }
 
-  .sub {
-    font-size: var(--fs-sm);
+  .copy {
+    top: 2svh; // the cards above reach lower than the ones below reach up
   }
 
-  .card {
-    opacity: 0.92;
+}
+
+@media (max-height: 720px) {
+  .copy {
+    top: 3.5svh;
+    gap: 12px;
+  }
+
+  .actions {
+    gap: 8px;
   }
 }
 

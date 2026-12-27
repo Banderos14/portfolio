@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { motion, useMotionValueEvent, useScroll, useTransform, type MotionStyle, type MotionValue } from 'motion/react';
+import { useRef } from 'react';
+import { motion, useScroll, useTransform, type MotionStyle, type MotionValue } from 'motion/react';
 import { asset } from '@/data/projects';
 import { useContent } from '@/i18n/content';
 import styles from './Manifesto.module.scss';
@@ -25,7 +25,7 @@ const ROWS: Item[][] = [
     { kind: 'word', text: 'ABOUT' },
     { kind: 'word', text: 'A' },
     { kind: 'word', text: 'PRODUCT' },
-    { kind: 'pic', src: '/img/portrait.webp', alt: 'Anton, cropped at the eyes', y: '24%', tall: true },
+    { kind: 'pic', src: '/img/portrait-sm.webp', alt: 'Anton, cropped at the eyes', y: '24%', tall: true },
   ],
   [
     { kind: 'pic', src: '/img/art/wheat-hd.webp', alt: 'Ears of wheat in warm light', y: '30%' },
@@ -33,13 +33,14 @@ const ROWS: Item[][] = [
   ],
 ];
 
-const STEP = 0.05;
+// how far into its row's scroll each next piece of that row starts
+const STEP = 0.18;
 
 function Piece({ item, index, p }: { item: Item; index: number; p: MotionValue<number> }) {
-  const start = 0.04 + index * STEP;
-  const opacity = useTransform(p, [start, start + 0.08], [0.12, 1]);
-  const y = useTransform(p, [start, start + 0.08], [24, 0]);
-  const reveal = useTransform(p, [start, start + 0.12], ['inset(0% 100% 0% 0% round 0.14em)', 'inset(0% 0% 0% 0% round 0.14em)']);
+  const start = index * STEP;
+  const opacity = useTransform(p, [start, start + 0.45], [0.12, 1]);
+  const y = useTransform(p, [start, start + 0.45], [24, 0]);
+  const reveal = useTransform(p, [start, start + 0.6], ['inset(0% 100% 0% 0% round 0.14em)', 'inset(0% 0% 0% 0% round 0.14em)']);
 
   if (item.kind === 'word') {
     return (
@@ -53,17 +54,11 @@ function Piece({ item, index, p }: { item: Item; index: number; p: MotionValue<n
       className={`${styles.pic} ${item.tall ? styles.tall : ''}`}
       style={{ clipPath: reveal, WebkitClipPath: reveal, '--pic-y': item.y ?? '50%', '--pic-zoom': item.zoom ?? 1 } as MotionStyle}
     >
-      <img src={asset(item.src)} alt={item.alt} draggable={false} />
+      <img src={asset(item.src)} alt={item.alt} draggable={false} loading="lazy" decoding="async" />
     </motion.span>
   );
 }
 
-/**
- * The bridge from dark to light. The section scrolls like any other, nothing is pinned. Two things happen, each in its own way:
- * the words light up one by one and the photographs open to the edge of their row as the page scrolls, while the colour change is
- * a timed fade (0.9 s, like the one before "Ask your AI"): as soon as "A DECISION" is in full view the dark turns to white by
- * itself, together with the projects section above it (which watches the same threshold), and back when scrolled up past it.
- */
 /** The rows with the current language's words: each row keeps its photographs and on which side of the words they sit. */
 function rowsFor(words: string[][] | null): Item[][] {
   if (!words) return ROWS;
@@ -74,27 +69,33 @@ function rowsFor(words: string[][] | null): Item[][] {
   });
 }
 
+/** One row builds itself as it comes up the screen, tied straight to the scroll. */
+function Row({ items }: { items: Item[] }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start 95%', 'start 60%'] });
+  return (
+    <span ref={ref} className={styles.row}>
+      {items.map((item, i) => (
+        <Piece key={i} item={item} index={i} p={p} />
+      ))}
+    </span>
+  );
+}
+
+/**
+ * The bridge from dark to light. Nothing is held or pinned: the section moves with the page, and each row lights up and opens
+ * its photograph the moment it is seen. The colour change belongs to WorkStage, which also holds the projects above.
+ */
 export function Manifesto() {
   const { manifesto } = useContent();
   const rows = rowsFor(manifesto);
   const sentence = rows.map((row) => row.filter((i) => i.kind === 'word').map((i) => (i.kind === 'word' ? i.text : '')).join(' ')).join(' ');
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start 65%', 'end 70%'] });
-  const [light, setLight] = useState(() => p.get() > 0);
-  useMotionValueEvent(p, 'change', (v) => setLight(v > 0));
-
-  let counter = 0;
   return (
-    <div ref={ref} id="manifesto" className={styles.wrap} data-tone={light ? 'paper' : 'dark'} aria-label={sentence}>
+    <div id="manifesto" className={styles.wrap} aria-label={sentence}>
       <div className={styles.pad}>
         <p className={styles.text}>
           {rows.map((row, r) => (
-            <span key={r} className={styles.row}>
-              {row.map((item) => {
-                const i = counter++;
-                return <Piece key={i} item={item} index={i} p={p} />;
-              })}
-            </span>
+            <Row key={r} items={row} />
           ))}
         </p>
       </div>

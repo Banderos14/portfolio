@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import type { FocusEvent } from 'react';
 import { AiLink } from './AiLink';
 import { askTargets, EMAIL, socials } from '@/data/content';
 import { useContent } from '@/i18n/content';
@@ -6,6 +6,7 @@ import { useT } from '@/i18n';
 import type { UiKey } from '@/i18n/ui';
 import { asset } from '@/data/projects';
 import { BRAND } from './brandIcons';
+import { scrollStyle } from './calm';
 import { useNav } from './Juice';
 import { LangSwitch } from './Header';
 import styles from './Footer.module.scss';
@@ -26,30 +27,17 @@ export function Footer() {
   const t = useT();
   const { askPrompt } = useContent();
   const q = encodeURIComponent(askPrompt);
-  const inner = useRef<HTMLDivElement>(null);
-  const [h, setH] = useState<number>();
-  const [fits, setFits] = useState(false);
-  // The panel is fixed to the bottom of the screen and only revealed as the contact section scrolls away; the outer box takes its height.
-  useEffect(() => {
-    const el = inner.current;
-    if (!el) return;
-    const measure = () => {
-      setH(el.offsetHeight);
-      setFits(window.innerWidth > 900 && el.offsetHeight <= window.innerHeight);
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    window.addEventListener('resize', measure);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener('resize', measure);
-    };
-  }, []);
+  // The panel waits behind the form and is uncovered as the form scrolls away (see the styles). A control reached with the
+  // keyboard must not stay covered: bring the form's edge above it.
+  const uncover = (e: FocusEvent<HTMLElement>) => {
+    if (!e.target.matches(':focus-visible')) return;
+    const formEnd = e.currentTarget.getBoundingClientRect().top + window.innerHeight;
+    if (formEnd > e.target.getBoundingClientRect().top - 16) window.scrollBy({ top: formEnd, behavior: scrollStyle() });
+  };
 
   return (
-    <footer className={styles.footer} data-fixed={fits} style={{ '--fh': h ? `${h}px` : undefined } as CSSProperties}>
-      <div ref={inner} className={styles.panel}>
+    <footer className={styles.footer} onFocus={uncover}>
+      <div className={styles.panel}>
       <p className={styles.talk}>{t('footer.talk')}</p>
 
       <div className={styles.cols}>
@@ -93,13 +81,13 @@ export function Footer() {
           <p className={styles.muted}>{t('footer.reply')}</p>
           <p className={styles.muted}>{t('footer.noPay')}</p>
           <p className={styles.line}>{t('footer.role')}</p>
-          <LangSwitch always />
+          <LangSwitch />
           <p className={styles.muted}>
             {t('footer.kinds1')}
             <br />
             {t('footer.kinds2')}
           </p>
-          <img className={styles.photo} src={asset('/img/portrait.webp')} alt={t('about.portrait')} loading="lazy" />
+          <img className={styles.photo} src={asset('/img/portrait-sm.webp')} alt={t('about.portrait')} loading="lazy" />
         </div>
       </div>
 

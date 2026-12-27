@@ -1,24 +1,66 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
-import { HashRouter, useLocation } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { MotionConfig } from 'motion/react';
+import { HashRouter, useLocation, useNavigationType } from 'react-router-dom';
 import { Cursor } from '@/components/Cursor';
+import { Failed } from '@/components/Failed';
+import { Guard } from '@/components/Guard';
 import { Header } from '@/components/Header';
 import { JuiceProvider } from '@/components/Juice';
 import { Preloader } from '@/components/Preloader';
 import { ReadyProvider } from '@/components/Ready';
-import { LangProvider } from '@/i18n';
-import { FruitProvider, useFruit } from '@/theme/FruitContext';
-import { warmWish, warmWishWhenIdle } from '@/wish/warm';
+import { LangProvider, useT } from '@/i18n';
+import { useContent } from '@/i18n/content';
+import { FruitProvider } from '@/theme/FruitContext';
+import { onWishWanted, wishWanted } from '@/wish/warm';
 import Home from '@/pages/Home';
 
 // Three.js is only needed on the Wish page, so it loads on demand.
 const Works = lazy(() => import('@/pages/Works'));
 const Wish = lazy(() => import('@/pages/Wish'));
 
-/** Fetch the Wish page's code and the current fruit's model in the background while the visitor is on another page. */
-function WarmWish() {
-  const { fruit } = useFruit();
-  useEffect(() => warmWishWhenIdle(fruit), [fruit]);
-  return null;
+/**
+ * The pages share one window scroll, so each visit's place is remembered here: a new page opens at its top, Back and Forward
+ * return to where the visitor was. The tab gets the page's own name, and the focus goes to its heading, so a screen reader
+ * says where it is and the keyboard carries on from there.
+ */
+function useArrival() {
+  const { key, pathname, state } = useLocation();
+  const open = !!(state as { open?: string } | null)?.open;
+  const how = useNavigationType();
+  const places = useRef(new Map<string, number>());
+  const here = useRef<string | null>(null);
+  const was = useRef({ pathname, open });
+
+  useEffect(() => {
+    const keep = () => {
+      if (here.current) places.current.set(here.current, window.scrollY);
+    };
+    window.addEventListener('scroll', keep, { passive: true });
+    return () => window.removeEventListener('scroll', keep);
+  }, []);
+
+  useLayoutEffect(() => {
+    const first = here.current === null;
+    if (here.current === key) return;
+    here.current = key;
+    // a project lifted out of the Work board, or put back: the same page, and the board looks after its own place
+    const sameBoard = was.current.pathname === pathname && (open || was.current.open);
+    was.current = { pathname, open };
+    if (first || sameBoard) return;
+    window.scrollTo({ top: how === 'POP' ? (places.current.get(key) ?? 0) : 0, behavior: 'instant' });
+    const heading = [...document.querySelectorAll<HTMLElement>('main h1')].find((h) => h.checkVisibility?.({ visibilityProperty: true }) ?? h.offsetParent);
+    if (!heading) return;
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+  }, [key, how, open, pathname]);
+
+  const t = useT();
+  const { projects } = useContent();
+  useEffect(() => {
+    const project = projects.find((p) => pathname === `/works/${p.slug}`);
+    const name = project?.title ?? (pathname.startsWith('/works') ? t('sec.work') : pathname === '/wish' ? t('wish.title') : null);
+    document.title = name ? `${name} · Anton Shyshenko` : t('meta.title');
+  }, [pathname, projects, t]);
 }
 
 /**
@@ -27,7 +69,8 @@ function WarmWish() {
  */
 function Pages() {
   const { pathname } = useLocation();
-  const onWorks = pathname === '/works';
+  useArrival();
+  const onWorks = pathname.startsWith('/works');
   const onWish = pathname === '/wish';
   // Work is built once, a moment after the page opens (or when first visited), and then only shown and hidden.
   const [worksBuilt, setWorksBuilt] = useState(false);
@@ -38,23 +81,14 @@ function Pages() {
     if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: 6000 });
     else window.setTimeout(run, 3000);
   }, [onWorks]);
-  // Wish is built hidden once its code and model are in, so opening it is a switch, not a build under the juice.
-  const { fruit } = useFruit();
-  const [wishBuilt, setWishBuilt] = useState(false);
+  // Nothing of Wish exists until it is asked for; then it is built hidden, behind the loading bar, and kept.
+  const wanted = useSyncExternalStore(onWishWanted, wishWanted);
+  const [visited, setVisited] = useState(false);
   useEffect(() => {
-    if (onWish) return setWishBuilt(true);
-    if (wishBuilt) return;
-    let live = true;
-    const id = window.setTimeout(() => {
-      warmWish(fruit)
-        .catch(() => undefined)
-        .then(() => live && setWishBuilt(true));
-    }, 4000);
-    return () => {
-      live = false;
-      window.clearTimeout(id);
-    };
-  }, [onWish, wishBuilt, fruit]);
+    if (onWish) setVisited(true);
+  }, [onWish]);
+  // (hidden by visibility, not display: a canvas with no size never draws, and the loading bar waits for its first frame)
+  const wishBuilt = wanted || visited || onWish;
   const hide = (hidden: boolean) => (hidden ? { style: { display: 'none' }, 'aria-hidden': true } : {});
   return (
     <>
@@ -63,16 +97,20 @@ function Pages() {
       </div>
       {worksBuilt && (
         <div {...hide(!onWorks)}>
-          <Suspense fallback={null}>
-            <Works />
-          </Suspense>
+          <Guard fallback={<Failed text="failed.page" />} resetKey={pathname}>
+            <Suspense fallback={null}>
+              <Works />
+            </Suspense>
+          </Guard>
         </div>
       )}
       {wishBuilt && (
-        <div {...hide(!onWish)}>
-          <Suspense fallback={null}>
-            <Wish active={onWish} />
-          </Suspense>
+        <div {...(onWish ? {} : { style: { position: 'fixed', inset: 0, visibility: 'hidden', pointerEvents: 'none' } as const, 'aria-hidden': true })}>
+          <Guard fallback={<Failed text="failed.wish" />}>
+            <Suspense fallback={null}>
+              <Wish active={onWish} />
+            </Suspense>
+          </Guard>
         </div>
       )}
     </>
@@ -84,15 +122,16 @@ export default function App() {
     <FruitProvider>
       <LangProvider>
       <HashRouter>
+        <MotionConfig reducedMotion="user">
         <ReadyProvider>
           <JuiceProvider>
-            <WarmWish />
             <Cursor />
             <Preloader />
             <Header />
             <Pages />
           </JuiceProvider>
         </ReadyProvider>
+        </MotionConfig>
       </HashRouter>
       </LangProvider>
     </FruitProvider>

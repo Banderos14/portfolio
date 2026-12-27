@@ -2,6 +2,10 @@
 .logo {
   // The reference sits its logo and menu well in from the edges (about 8.4% of the width at each side).
   --edge: clamp(20px, 8.4vw, 170px);
+
+  @media (max-width: 600px) {
+    --edge: 16px;
+  }
 }
 
 .header {
@@ -94,6 +98,15 @@
   transition: opacity 0.3s var(--ease-out), transform 0.3s var(--ease-out);
 }
 
+// on a phone the logo sits at the very edge: the word under it starts at the logo's own left side instead of being centred
+@media (max-width: 600px) {
+  .back {
+    left: 0;
+    justify-items: start;
+    translate: none;
+  }
+}
+
 .backLabel {
   font-family: var(--font-body);
   font-size: var(--fs-2xs);
@@ -124,7 +137,7 @@
   border-radius: 8px;
 }
 
-// The cut fruit on its accent square: the one thing in the switch until it is clicked.
+// The current choice: the cut fruit on its accent square, or the language on a plain one (.plain).
 .trigger {
   display: grid;
   place-items: center;
@@ -136,7 +149,7 @@
   cursor: pointer;
 }
 
-// The other fruits slide out to the left of the button on hover (or a tap), each one a button.
+// The other choices slide out to the left of the button on hover (or a tap), each one a button.
 .slide {
   overflow: hidden;
 }
@@ -147,7 +160,7 @@
   padding-right: 4px;
 }
 
-.fruitBtn {
+.choice {
   display: grid;
   place-items: center;
   flex: none;
@@ -165,33 +178,6 @@
   &:focus-visible {
     background: var(--accent);
     border-color: var(--accent);
-  }
-}
-
-.note {
-  position: absolute;
-  top: calc(100% + 12px);
-  left: 0;
-  z-index: 5;
-  margin: 0;
-  padding: 10px 14px;
-  border-radius: 8px;
-  background: var(--ink);
-  color: var(--paper);
-  font-size: var(--fs-xs);
-  white-space: nowrap;
-  pointer-events: none;
-
-  // A small tail pointing back up at the fruit.
-  &::before {
-    content: '';
-    position: absolute;
-    top: -5px;
-    left: 14px;
-    width: 10px;
-    height: 10px;
-    background: var(--ink);
-    transform: rotate(45deg);
   }
 }
 
@@ -219,13 +205,10 @@
   }
 }
 
-// The language switch: three small buttons on one white plate, like the buttons beside it.
+// The footer's language switch: three small buttons in a row.
 .lang {
   display: inline-flex;
   gap: 2px;
-  padding: 4px;
-  background: var(--paper);
-  border-radius: 8px;
 }
 
 .langBtn {
@@ -251,29 +234,27 @@
   }
 }
 
-.langCode {
+.plain {
+  border: 1px solid var(--ink);
+  background: transparent;
   font-family: var(--font-body);
   font-size: var(--fs-btn);
   font-weight: 500;
   letter-spacing: 0.08em;
   color: var(--ink);
-}
+  transition: background-color 0.35s var(--ease-out), color 0.35s var(--ease-out);
 
-.langAlways {
-  background: transparent;
-  padding: 0;
-}
-
-@media (max-width: 600px) {
-  .langHeader {
-    display: none;
+  &:hover,
+  &:focus-visible,
+  &[aria-expanded='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
   }
 }
 
-// French and Russian words are longer than "Wish": on a phone the Wish button keeps only its fruit icon, so the header still fits.
-@media (max-width: 480px) {
-  :global(html[lang='fr']) .wishText,
-  :global(html[lang='ru']) .wishText {
-    display: none;
+@media (max-width: 600px) {
+  .nav {
+    gap: 0; // the buttons' own white plates keep them apart
   }
 }

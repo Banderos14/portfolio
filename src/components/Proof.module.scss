@@ -1,80 +1,83 @@
 .proof {
+  --card: clamp(240px, 24.17vw, 348px);
+
   position: relative;
-  height: 311vh;
-  // the heading's first screen is half empty: pull it up under the end of About so the two are not so far apart
-  margin-top: -14vh;
+  // the pause between the heading leaving and the next block
+  padding-bottom: 120px;
 }
 
+// Holds the heading while the cards pass. Three quarters of a screen, so the first card is already coming in underneath
+// when the heading settles, and the heading sits a little above the middle.
 .pin {
   position: sticky;
   top: 0;
-  height: 100vh;
-  height: 100svh;
-  overflow: hidden;
+  display: grid;
+  place-items: center;
+  height: 75vh;
+  height: 75svh;
+  padding: 15vh var(--pad) 0;
+  padding: 15svh var(--pad) 0;
 }
 
 .title {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  translate: -50% -50%;
-  width: max-content;
-  max-width: 90%;
   text-align: center;
   font-size: var(--fs-2xl);
   color: inherit;
 }
 
+.line {
+  display: block;
+}
+
+.word {
+  display: inline-block;
+}
+
+// The room below the cards is what holds the heading until the last card has gone, and not a scroll longer.
 .stage {
-  position: absolute;
-  inset: 0;
-  // above the pinned heading, so the cards pass in front of it; clicks only land on the cards themselves
+  // above the held heading, so the cards pass in front of it; clicks only land on the cards themselves
+  position: relative;
   z-index: 1;
+  display: grid;
+  margin: 0 auto;
+  padding: 0 var(--pad) 63vh;
+  padding: 0 var(--pad) 63svh;
+  max-width: 1720px;
   pointer-events: none;
-  margin: 0;
-  padding: 0;
   list-style: none;
 }
 
 .item {
-  position: absolute;
-  top: var(--start);
+  width: var(--card);
   pointer-events: auto;
-  // Sizes and places measured on the reference at 1440: 348, 384 and 348 wide, hugging the left edge, the right edge and the middle.
-  width: clamp(240px, 24.17vw, 348px);
-  perspective: 1200px;
 
-  &[data-slot='0'] {
-    left: 10%;
-  }
-
+  // left edge, right edge, then a step in from the left; the middle one is a little larger
   &[data-slot='1'] {
-    right: 11%;
-    width: clamp(260px, 26.67vw, 384px);
+    justify-self: end;
+    width: calc(var(--card) * 1.1);
   }
 
   &[data-slot='2'] {
-    left: 24%;
+    margin-left: 17%;
   }
 }
 
 .float {
   perspective: 1200px;
+  transform: rotate(-4deg);
   animation: bob 7s ease-in-out infinite;
 
-  &[data-slot='0'] {
-    transform: rotate(-4deg);
-  }
-
   &[data-slot='1'] {
-    transform: rotate(-4deg);
     animation-delay: -2s;
   }
 
   &[data-slot='2'] {
-    transform: none;
     animation-delay: -4s;
   }
+}
+
+.item[data-off] :is(.float, .quote) {
+  animation-play-state: paused;
 }
 
 @keyframes bob {
@@ -144,9 +147,10 @@
   font-weight: 700;
   font-size: var(--fs-quote);
   line-height: 0.8;
-  height: 0.5em;
+  // the ink of the mark sits high in its line: this box puts its middle in the middle, so it turns on the spot
+  height: 1.048em;
   padding-top: 0.32em;
-  animation: turn 6s linear infinite;
+  animation: turn 7s ease-in-out infinite;
   color: var(--ink);
 }
 
@@ -164,6 +168,8 @@
 }
 
 .field {
+  // clear of "Turn over" in the corner
+  padding-right: 92px;
   font-size: var(--fs-2xs);
   color: var(--ink-2);
 }
@@ -215,42 +221,26 @@
   color: var(--ink-3);
 }
 
-@media (max-width: 900px) {
+// Upright screens: the same passage, the cards large, one under another and swaying a little from side to side.
+@media (max-width: 767px) {
   .proof {
-    height: auto;
-    margin-top: 0;
-    min-height: 0;
-    display: grid;
-    gap: 40px;
-  }
-
-  .pin {
-    position: static;
-    height: auto;
-    overflow: visible;
+    --card: min(76vw, 320px);
   }
 
   .title {
-    position: static;
-    translate: none;
-    width: auto;
-    text-align: left;
+    font-size: var(--fs-display-half);
   }
 
   .stage {
-    position: static;
-    display: grid;
-    gap: 32px;
-    justify-items: center;
+    gap: 40px;
   }
 
-  .item {
-    position: relative;
-    width: min(100%, 300px);
+  .item[data-slot] {
+    width: var(--card);
+  }
 
-    &[data-slot] {
-      inset: auto;
-    }
+  .item[data-slot='2'] {
+    margin-left: 0;
   }
 }
 

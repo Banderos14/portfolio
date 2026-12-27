@@ -2,12 +2,17 @@ import { useEffect, useRef } from 'react';
 import { motion, useMotionValueEvent, useScroll, useTransform } from 'motion/react';
 import { asset } from '@/data/projects';
 import { useT } from '@/i18n';
+import { wantsCalm } from './calm';
+import { useMedia } from './useMedia';
 import { WORK_ADVANCE, WORK_CAP, WORK_PATH, WORK_STEM } from './workOutline';
 import styles from './Reel.module.scss';
 
 const SHOWREEL = '/video/showreel.mp4';
+// 960px wide, half the size: plenty behind the letters on a phone
+const SHOWREEL_SMALL = '/video/showreel-sm.mp4';
 // Zoom into the stem of the R: the word keeps growing until its letter body fills the screen.
-const ZOOM_END = 0.72;
+// The video is full screen at 88% of the scroll, and the page lets go right after: it never stands on a finished picture.
+const ZOOM_END = 1;
 
 /**
  * Pinned reel. A huge "WORK" is a window onto the project video. As you scroll the word grows towards the stem of
@@ -15,6 +20,7 @@ const ZOOM_END = 0.72;
  */
 export function Reel() {
   const t = useT();
+  const small = useMedia('(max-width: 800px)');
   const ref = useRef<HTMLDivElement>(null);
   const zoomRef = useRef<SVGGElement>(null);
   const wordRef = useRef<SVGPathElement>(null);
@@ -23,12 +29,12 @@ export function Reel() {
   const mediaRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  // The 26 MB showreel starts only when the section is near the screen: not while the page is still opening under the juice.
+  // The showreel is fetched and played only once the visitor has started to scroll towards it, never with the first screen.
   useEffect(() => {
     const v = videoRef.current;
     const box = ref.current;
-    if (!v || !box) return;
-    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? void v.play().catch(() => undefined) : v.pause()), { rootMargin: '400px 0px' });
+    if (!v || !box || wantsCalm()) return;
+    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? void v.play().catch(() => undefined) : v.pause()), { rootMargin: '-1px' });
     io.observe(box);
     return () => io.disconnect();
   }, []);
@@ -50,6 +56,8 @@ export function Reel() {
       if (!svg) return;
       const vw = svg.clientWidth;
       const vh = svg.clientHeight;
+      // hidden behind another page it has no size: measured then, the word would be thrown into the corner
+      if (!vw || !vh) return;
       // The same size the stylesheet gives the word: --fs-reel-word, resolved through a probe so the unit stays in one place.
       const probe = document.createElement('span');
       probe.style.cssText = 'position:absolute;visibility:hidden;font-size:var(--fs-reel-word)';
@@ -67,28 +75,30 @@ export function Reel() {
       apply(p.get());
     };
     measure();
-    window.addEventListener('resize', measure);
+    // also tells when the page comes back from behind another one
+    const box = new ResizeObserver(measure);
+    if (sheet.current?.ownerSVGElement) box.observe(sheet.current.ownerSVGElement);
     const off = p.on('change', apply);
     return () => {
-      window.removeEventListener('resize', measure);
+      box.disconnect();
       off();
     };
   }, [p]);
 
   useMotionValueEvent(p, 'change', (v) => {
     // Tells the header logo when the video covers the whole screen.
-    mediaRef.current?.setAttribute('data-covering', String(v > 0.5));
+    mediaRef.current?.setAttribute('data-covering', String(v > 0.7));
   });
 
   const scale = useTransform(p, [0, ZOOM_END], [1.05, 1]);
-  const capOpacity = useTransform(p, [0.78, 0.9], [0, 1]);
+  const capOpacity = useTransform(p, [0.78, 0.94], [0, 1]);
 
   return (
     <div ref={ref} className={styles.reel} data-reel>
       <div className={styles.pin}>
         <div ref={mediaRef} className={styles.media} data-covering="false">
           <motion.div className={styles.stack} style={{ scale }}>
-            <video ref={videoRef} className={styles.media2} src={asset(SHOWREEL)} muted loop playsInline preload="metadata" />
+            <video ref={videoRef} className={styles.media2} src={asset(small ? SHOWREEL_SMALL : SHOWREEL)} muted loop playsInline preload="none" poster={asset('/img/shots/showreel-poster.jpg')} />
           </motion.div>
           <div className={styles.shade} />
           <motion.p className={styles.caption} style={{ opacity: capOpacity }}>

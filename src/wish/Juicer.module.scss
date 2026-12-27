@@ -4,6 +4,12 @@
   z-index: 900;
   background: transparent;
   overflow: hidden;
+
+  // being got ready behind the page: not seen, not in the way, out of reach of the keyboard
+  &[data-waiting] {
+    visibility: hidden;
+    pointer-events: none;
+  }
 }
 
 .bar {
@@ -23,6 +29,17 @@
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.bar > * {
+  flex: none;
+}
+
+// three buttons do not fit across a phone: this one waits until Skip has gone
+@media (max-width: 600px) {
+  .later {
+    display: none;
+  }
 }
 
 .scene {
@@ -53,6 +70,7 @@
 }
 
 .hintIcon {
+  flex: none;
   display: inline-grid;
   place-items: center;
   width: 28px;

@@ -29,7 +29,7 @@
   text-align: center;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(30px, 3.34vw, 48px);
+  font-size: var(--fs-hero);
   line-height: 48px;
   letter-spacing: -0.03em;
   color: var(--ink);
@@ -58,6 +58,7 @@
   position: absolute;
   inset: 0;
   z-index: 1;
+  will-change: transform; // it shrinks and sinks when the wish is asked for (see wish/release.ts)
 
   canvas {
     cursor: grab;

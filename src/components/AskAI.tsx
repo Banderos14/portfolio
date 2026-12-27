@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
-import { motion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
+import { motion, useInView } from 'motion/react';
 import { askTargets } from '@/data/content';
 import { useContent } from '@/i18n/content';
 import { useT } from '@/i18n';
+import { wantsCalm } from './calm';
 import { AiLink } from './AiLink';
 import styles from './AskAI.module.scss';
 
@@ -17,7 +18,7 @@ function useTypedHint(list: string[], paused: boolean) {
   const [phase, setPhase] = useState<'type' | 'hold' | 'delete'>('type');
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || wantsCalm()) return;
     const full = list[i].length;
     let t: number;
     if (phase === 'type') {
@@ -35,7 +36,7 @@ function useTypedHint(list: string[], paused: boolean) {
     return () => window.clearTimeout(t);
   }, [list, i, n, phase, paused]);
 
-  return list[i].slice(0, n);
+  return wantsCalm() ? list[0] : list[i].slice(0, n);
 }
 
 const WORD_KEYS = ['ask.w1', 'ask.w2', 'ask.w3', 'ask.w4', 'ask.w5'] as const;
@@ -48,7 +49,10 @@ export function AskAI() {
   const { askPrompt, askQuestions } = useContent();
   const [question, setQuestion] = useState('');
   const [copied, setCopied] = useState(false);
-  const typed = useTypedHint(askQuestions, question.length > 0);
+  // out of sight, or behind another page, the typing and the light round the box rest
+  const section = useRef<HTMLElement>(null);
+  const seen = useInView(section);
+  const typed = useTypedHint(askQuestions, question.length > 0 || !seen);
 
   const full = question.trim() ? `${question.trim()}\n\n${t('ask.context')}: ${askPrompt}` : askPrompt;
   const q = encodeURIComponent(full);
@@ -64,7 +68,7 @@ export function AskAI() {
   };
 
   return (
-    <section id="ask" className={styles.ask} aria-labelledby="ask-title">
+    <section ref={section} id="ask" data-off={!seen || undefined} className={styles.ask} aria-labelledby="ask-title">
       <div className={styles.inner}>
         <h2 id="ask-title" className={styles.title}>
           {WORD_KEYS.map((key, i) => (

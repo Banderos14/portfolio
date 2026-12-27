@@ -39,7 +39,7 @@ export const services: Service[] = [
     title: 'Booking & payments',
     problem: 'Reservations handled by hand.',
     detail:
-      'Online booking, card payments through Stripe and QR tickets that staff scan at the door. It runs in production for a theatre in Nice: visitors book and pay on their own, and the team sees every booking as it happens.',
+      'Online booking, card payments through Stripe and QR tickets that staff scan at the door. It runs in production for a theatre in Nice: visitors book and pay on their own, sales grew 2.5×, and the team sees every booking as it happens.',
     tags: ['Booking flow', 'Stripe payments', 'QR tickets'],
   },
   {
@@ -92,7 +92,7 @@ export const about = {
       id: 'product',
       title: 'Product work',
       paragraphs: [
-        'I wanted experience on real projects, so I began building and maintaining commercial web products: from landing pages to admin panels that teams use every day. I usually take a project end to end, from design and layout to payments and launch. The largest is the platform for Tête-à-Tête, a theatre in Nice. Visitors book and pay online and get tickets with a QR code. The team runs bookings, check-in and newsletters from a single admin panel. The system already has more than 250 registered users and more than 200 bookings.',
+        'I wanted experience on real projects, so I began building and maintaining commercial web products: from landing pages to admin panels that teams use every day. I usually take a project end to end, from design and layout to payments and launch. The largest is the platform for Tête-à-Tête, a theatre in Nice. Visitors book and pay online and get tickets with a QR code. The team runs bookings, check-in and newsletters from a single admin panel. The system already has more than 250 registered users and more than 200 bookings, sales are up 2.5× and the site has earned back the cost of the productions within six months.',
       ],
     },
     {
@@ -174,7 +174,7 @@ export const askQuestions = [
 
 // TODO: replace with real client reviews. These cards only use facts from the existing portfolio.
 export const proofCards = [
-  { name: 'Tête-à-Tête', field: 'Industry · Theatre', back: 'More than 250 registered users and more than 200 bookings. Tickets with QR codes, check-in at the door, newsletters from one admin panel.' },
+  { name: 'Tête-à-Tête', field: 'Industry · Theatre', back: 'Before: only social media. After: tickets booked and paid online, sales up 2.5×, productions paid back in half a year, a growing audience and new shows ahead.' },
   { name: 'Soloway', field: 'Industry · Art studio & school', back: 'Landing page published on its own domain. The full commercial website for the art studio and school is still in development.' },
   { name: 'BearlyCopy', field: 'Industry · Developer tools', back: 'macOS 14+, Apple Silicon. Works offline, no account. Keeps an AI agent’s final answer exactly as written.' },
 ];

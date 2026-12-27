@@ -1,22 +1,27 @@
-import { useRef, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { motion, useMotionValueEvent, useScroll } from 'motion/react';
 import { useContent } from '@/i18n/content';
 import { useT } from '@/i18n';
+import { useOnScreen } from './useOnScreen';
 import styles from './Proof.module.scss';
 
 type CardData = ReturnType<typeof useContent>['proofCards'][number];
 
-// Measured on the reference: the section holds the heading for 211vh of scrolling. The cards are not animated at all, they
-// simply lie on the page 72, 129 and 179vh below the top of the section and travel with the scroll (so the browser moves
-// them, smoothly, and the last one leaves just as the section ends).
-const STARTS = [72, 129, 179];
+// The heading steps back once the section has travelled this share of the screen past the top: the first card is well in by then.
+const STEP_BACK = 0.15;
+// The last card has cleared the heading once its bottom edge is this high on the screen.
+const CLEARED = 0.38;
+const LINES = ['proof.title1', 'proof.title2'] as const;
 
 /** A card lies on the page and scrolls with it. Its quote mark turns in 3D; hovering turns the whole card over. */
 function Card({ card, index }: { card: CardData; index: number }) {
   const [tapped, setTapped] = useState(false);
   const t = useT();
+  const item = useRef<HTMLLIElement>(null);
+  // the quote mark starts turning when its own card comes into view, and rests while it is away
+  useOnScreen(item);
   return (
-    <li className={styles.item} data-slot={index} style={{ ['--start' as string]: `${STARTS[index]}vh` }}>
+    <li ref={item} className={styles.item} data-slot={index}>
       <div className={styles.float} data-slot={index}>
         <button type="button" className={styles.card} data-flipped={tapped} aria-label={t('proof.turnLabel', { name: card.name })} onClick={() => setTapped((v) => !v)}>
           <span className={styles.face}>
@@ -40,16 +45,27 @@ function Card({ card, index }: { card: CardData; index: number }) {
   );
 }
 
+/**
+ * The heading rises word by word, then holds its place while the cards travel up the page in front of it, left, right, left.
+ * The cards simply lie on the page, one after another, so they move exactly with the scroll. As soon as the last one has
+ * gone, the heading comes back to full strength and leaves with the page.
+ */
 export function Proof() {
   const { proofCards } = useContent();
   const t = useT();
   const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
-  // Measured on the reference: the heading's fade is not tied to the scroll. Crossing 9% of the section starts one timed
-  // transition (about 1.3s, a cubic ease-out) to 30% opacity and 85% size; crossing 93% starts the same one back.
+  const cards = useRef<HTMLUListElement>(null);
+  const { scrollY } = useScroll();
+  // Not tied to the scroll: crossing into the cards starts one timed transition, leaving them runs it back.
   const [stepped, setStepped] = useState(false);
-  useMotionValueEvent(scrollYProgress, 'change', (v) => setStepped(v >= 0.09 && v < 0.93));
+  useMotionValueEvent(scrollY, 'change', () => {
+    const last = cards.current?.lastElementChild;
+    if (!ref.current || !last) return;
+    const vh = window.innerHeight;
+    setStepped(ref.current.getBoundingClientRect().top < -STEP_BACK * vh && last.getBoundingClientRect().bottom > CLEARED * vh);
+  });
 
+  let order = 0;
   return (
     <section ref={ref} className={styles.proof} aria-labelledby="proof-title">
       <div className={styles.pin}>
@@ -59,12 +75,28 @@ export function Proof() {
           animate={{ opacity: stepped ? 0.3 : 1, scale: stepped ? 0.85 : 1 }}
           transition={{ duration: 1.3, ease: [0.33, 1, 0.68, 1] }}
         >
-          {t('proof.title1')}
-          <br />
-          {t('proof.title2')}
+          {LINES.map((key) => (
+            <span key={key} className={styles.line}>
+              {t(key)
+                .split(' ')
+                .map((word) => (
+                  <Fragment key={word}>
+                    <motion.span
+                      className={styles.word}
+                      initial={{ opacity: 0, y: 48 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: order++ * 0.07 }}
+                    >
+                      {word}
+                    </motion.span>{' '}
+                  </Fragment>
+                ))}
+            </span>
+          ))}
         </motion.h2>
       </div>
-      <ul className={styles.stage}>
+      <ul ref={cards} className={styles.stage}>
         {proofCards.map((c, i) => (
           <Card key={c.name} card={c} index={i} />
         ))}

@@ -50,10 +50,10 @@ export function WipeButton({ children, onClick, href, external, variant = 'chip'
   const inner = (
     <>
       <span className={styles.wipe} aria-hidden="true" />
-      {children && (
-        <span className={styles.mask}>
+      {(children || icon) && (
+        <span className={styles.mask} data-bare={!children || undefined}>
           {icon && <span className={styles.icon}>{icon}</span>}
-          <span className={styles.label}>{children}</span>
+          {children && <span className={styles.label}>{children}</span>}
         </span>
       )}
       {(arrow || square) && <ArrowSquare down={arrow === 'down'} />}

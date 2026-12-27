@@ -10,10 +10,9 @@
 
 .title {
   margin: 0;
-  // one line: "Send a link." never breaks onto a second row
-  white-space: nowrap;
-  // it has to fit its half of the row on one line: the full display size on wide screens, a little less on narrow ones
-  font-size: var(--fs-display-half);
+  // sized from its own column, so no language can run into the form; longer ones break onto two lines
+  text-wrap: balance;
+  font-size: var(--fs-column-title);
 }
 
 .cols {
@@ -24,6 +23,7 @@
 }
 
 .copy {
+  container-type: inline-size;
   display: grid;
   gap: 28px;
   justify-items: start;
@@ -117,7 +117,8 @@
     width: 20px;
     height: 20px;
     margin: 0;
-    border: 1px solid color-mix(in srgb, currentColor 60%, transparent);
+    color: inherit;
+    border: 1px solid color-mix(in srgb, currentColor 70%, transparent);
     border-radius: 4px;
     background: transparent;
     cursor: pointer;
@@ -181,5 +182,18 @@
 
   .contact {
     padding: 100px clamp(20px, 6vw, 48px) 80px;
+  }
+}
+
+// quieter text reads well on dark, but on the fruit colour it needs its full strength
+:global([data-accent]) .contact {
+  .lede,
+  .check,
+  .field :global(.label) {
+    opacity: 1;
+  }
+
+  .field ::placeholder {
+    opacity: 0.8;
   }
 }

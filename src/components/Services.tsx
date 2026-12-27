@@ -4,8 +4,10 @@ import type { Service } from '@/data/content';
 import { useContent } from '@/i18n/content';
 import { useT } from '@/i18n';
 import { useFruit } from '@/theme/FruitContext';
+import { rise } from './rise';
 import { FruitIcon } from './FruitIcon';
 import { useNav } from './Juice';
+import { useOnScreen } from './useOnScreen';
 import { WipeButton } from './WipeButton';
 import styles from './Services.module.scss';
 
@@ -30,14 +32,14 @@ function Marquee({ service, reverse }: { service: Service; reverse: boolean }) {
   const group = Array.from({ length: REPEAT }, (_, i) => (
     <span key={i} className={styles.unit}>
       <span className={styles.text}>{service.title}</span>
-      <FruitIcon fruit={fruit} kind="slice" size={96} className={styles.slice} />
+      <FruitIcon fruit={fruit} size={96} className={styles.slice} />
     </span>
   ));
 
   return (
     <span ref={trackRef} className={styles.track} data-reverse={reverse}>
       <span className={styles.group}>{group}</span>
-      <span className={styles.group} aria-hidden="true">
+      <span className={styles.group}>
         {group}
       </span>
     </span>
@@ -58,7 +60,7 @@ function Row({ service, reverse, open, onToggle }: { service: Service; reverse: 
   return (
     <>
       <button type="button" className={styles.row} onClick={onToggle} aria-expanded={open} data-cursor={open ? 'close' : 'open'} data-open={open}>
-        <span className={styles.marquee} data-open={open}>
+        <span className={styles.marquee} data-open={open} aria-hidden="true">
           <Marquee service={service} reverse={reverse} />
         </span>
         <span className={styles.openTitle} data-open={open}>
@@ -92,17 +94,21 @@ function Row({ service, reverse, open, onToggle }: { service: Service; reverse: 
 export function Services() {
   const [open, setOpen] = useState<string | null>(null);
   const { services } = useContent();
+  const list = useRef<HTMLUListElement>(null);
+  useOnScreen(list);
   const t = useT();
 
   return (
     <section id="services" className={styles.services} aria-labelledby="services-title">
       <div className={styles.head}>
-        <h2 id="services-title" className={styles.heading}>
+        <motion.h2 id="services-title" className={styles.heading} {...rise()}>
           {t('services.title')}
-        </h2>
-        <p className={styles.lede}>{t('services.lede')}</p>
+        </motion.h2>
+        <motion.p className={styles.lede} {...rise(0.12)}>
+          {t('services.lede')}
+        </motion.p>
       </div>
-      <ul className={styles.list}>
+      <ul ref={list} className={styles.list}>
         {services.map((s, i) => (
           <li key={s.id} className={styles.item}>
             <Row service={s} reverse={i % 2 === 1} open={open === s.id} onToggle={() => setOpen(open === s.id ? null : s.id)} />

@@ -7,6 +7,8 @@
 }
 
 html {
+  position: relative; // motion measures scroll offsets against it
+  overflow-x: clip;
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
 }
@@ -66,8 +68,16 @@ svg {
 }
 
 :focus-visible {
-  outline: 2px solid var(--pop);
-  outline-offset: 3px;
+  // dark on light and light on dark at once, so it shows on every section
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--paper);
+}
+
+// headings take the focus after a move to another page, only so that it is announced
+[tabindex='-1']:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
 .sr-only {
@@ -112,6 +122,16 @@ svg {
 
 // While the juice is made the header scrolls away with the rest of the page.
 html[data-juicing] [data-chrome] {
-  translate: 0 -220%;
+  // the logo carries its way-back label below it, so it has further to go than its own height
+  translate: 0 -140px;
   transition: translate 1.7s cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+// The header leaves on the way down and comes back on the way up, so it never lies on top of the text being read.
+[data-chrome] {
+  transition: translate 0.45s var(--ease-out);
+}
+
+html[data-chrome-hidden] [data-chrome]:not(:focus-within) {
+  translate: 0 -220%;
 }

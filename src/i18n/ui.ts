@@ -13,17 +13,12 @@ export const ui = {
   'nav.work': { en: 'Work', fr: 'Projets', ru: 'Работы' },
   'nav.ask': { en: 'Ask', fr: 'Demander', ru: 'Спросить' },
   'nav.start': { en: 'Start a project', fr: 'Démarrer un projet', ru: 'Начать проект' },
-  'nav.startShort': { en: 'Start', fr: 'Démarrer', ru: 'Начать' },
+  'nav.startShort': { en: 'Start', fr: 'Contact', ru: 'Написать' },
   'nav.primary': { en: 'Primary', fr: 'Principale', ru: 'Основная' },
   'nav.sections': { en: 'Sections', fr: 'Sections', ru: 'Разделы' },
   'nav.logo': { en: 'Anton Shyshenko, back to the landing page', fr: 'Anton Shyshenko, retour à l’accueil', ru: 'Anton Shyshenko, на главную' },
   'nav.back': { en: 'Portfolio', fr: 'Portfolio', ru: 'Портфолио' },
   'nav.fruit': { en: 'Choose your fruit', fr: 'Choisissez votre fruit', ru: 'Выберите фрукт' },
-  'nav.fruitNote': {
-    en: 'Pick a fruit: the whole site takes its colour.',
-    fr: 'Choisissez un fruit : tout le site prend sa couleur.',
-    ru: 'Выберите фрукт: весь сайт сменит цвет.',
-  },
   'fruit.orange': { en: 'Orange', fr: 'Orange', ru: 'Апельсин' },
   'fruit.orange.line': { en: 'Juicy, sharp, round.', fr: 'Juteuse, vive, ronde.', ru: 'Сочный, яркий, круглый.' },
   'fruit.watermelon': { en: 'Watermelon', fr: 'Pastèque', ru: 'Арбуз' },
@@ -36,7 +31,7 @@ export const ui = {
 
   // wish page
   'wish.title': { en: 'Wish of the day', fr: 'Souhait du jour', ru: 'Желание дня' },
-  'wish.dragHint': { en: 'Drag a sticker onto {fruit}.', fr: 'Glisse un autocollant sur {fruit}.', ru: 'Перетащи стикер на {fruit}.' },
+  'wish.dragHint': { en: 'Drag a sticker onto {fruit}, or just tap it.', fr: 'Glisse un autocollant sur {fruit}, ou touche-le.', ru: 'Перетащи стикер на {fruit} или просто нажми на него.' },
   'wish.turnHint': {
     en: 'Turn {fruit} to stick on the other side.',
     fr: 'Tourne {fruit} pour coller de l’autre côté.',
@@ -62,6 +57,8 @@ export const ui = {
 
   // hero and reel
   'hero.intro': { en: 'Intro', fr: 'Introduction', ru: 'Вступление' },
+  'hero.work': { en: 'See the work', fr: 'Voir les projets', ru: 'Смотреть работы' },
+  'hero.pick': { en: 'Pick the site’s colour', fr: 'Choisissez la couleur du site', ru: 'Выберите цвет сайта' },
   'hero.scroll': { en: 'Scroll', fr: 'Défiler', ru: 'Вниз' },
   'hero.scrollDown': { en: 'Scroll down', fr: 'Défiler vers le bas', ru: 'Прокрутить вниз' },
   'reel.label': { en: 'Showreel', fr: 'Showreel', ru: 'Шоурил' },
@@ -73,19 +70,17 @@ export const ui = {
 
   // projects
   'cases.title': { en: 'Real projects. One job each.', fr: 'De vrais projets. Une mission chacun.', ru: 'Настоящие проекты. У каждого своя задача.' },
-  'cases.overview': { en: 'Overview', fr: 'Vue d’ensemble', ru: 'Обзор' },
-  'cases.toggleOpen': { en: '{title}: open details', fr: '{title} : ouvrir les détails', ru: '{title}: открыть подробности' },
-  'cases.toggleClose': { en: '{title}: close', fr: '{title} : fermer', ru: '{title}: закрыть' },
-  'cases.close': { en: 'Close', fr: 'Fermer', ru: 'Закрыть' },
+  'project.next': { en: 'Next project', fr: 'Projet suivant', ru: 'Следующий проект' },
+  'project.kind': { en: 'Project', fr: 'Projet', ru: 'Проект' },
+  'project.year': { en: 'Year', fr: 'Année', ru: 'Год' },
+  'project.role': { en: 'Role', fr: 'Rôle', ru: 'Роль' },
+  'project.status': { en: 'Status', fr: 'Statut', ru: 'Статус' },
+  'wish.loading': { en: 'Squeezing the juice', fr: 'On presse le jus', ru: 'Выжимаю сок' },
+  'cases.all': { en: 'All work', fr: 'Tous les projets', ru: 'Все работы' },
   'cases.whatItDoes': { en: 'What it does', fr: 'Ce que ça fait', ru: 'Что он делает' },
   'cases.builtWith': { en: 'Built with', fr: 'Réalisé avec', ru: 'Технологии' },
-  'cases.liveSite': { en: 'Live site', fr: 'Site en ligne', ru: 'Сайт' },
-  'cases.source': { en: 'Source', fr: 'Code source', ru: 'Исходники' },
   'cases.notPublic': { en: 'Not public yet', fr: 'Pas encore public', ru: 'Пока не опубликован' },
   'cases.openSite': { en: 'Open site', fr: 'Ouvrir le site', ru: 'Открыть сайт' },
-  'cases.nextProject': { en: 'Next project', fr: 'Projet suivant', ru: 'Следующий проект' },
-  'cases.openLive': { en: '{title}: open the live site', fr: '{title} : ouvrir le site en ligne', ru: '{title}: открыть сайт' },
-  'cases.openGithub': { en: '{title}: source code on GitHub', fr: '{title} : code source sur GitHub', ru: '{title}: исходный код на GitHub' },
   'cases.githubTitle': { en: 'Source on GitHub', fr: 'Code source sur GitHub', ru: 'Исходники на GitHub' },
   'cases.details': { en: '{title}: details and gallery', fr: '{title} : détails et galerie', ru: '{title}: подробности и галерея' },
   'status.In production': { en: 'In production', fr: 'En production', ru: 'В продакшене' },
@@ -93,22 +88,13 @@ export const ui = {
   'status.Live': { en: 'Live', fr: 'En ligne', ru: 'Онлайн' },
   'status.Concept': { en: 'Concept', fr: 'Concept', ru: 'Концепт' },
   'status.macOS app': { en: 'macOS app', fr: 'App macOS', ru: 'Приложение macOS' },
-  'statusNote.In production': { en: 'live and in use', fr: 'en ligne et utilisé', ru: 'работает и используется' },
-  'statusNote.In development': { en: 'being built right now', fr: 'en cours de réalisation', ru: 'создаётся прямо сейчас' },
-  'statusNote.Live': { en: 'live and in use', fr: 'en ligne et utilisé', ru: 'работает и используется' },
-  'statusNote.Concept': { en: 'a design concept', fr: 'un concept de design', ru: 'дизайн-концепт' },
-  'statusNote.macOS app': { en: 'a desktop app', fr: 'une application de bureau', ru: 'десктопное приложение' },
 
   // all-work page
-  'works.title': { en: 'All work.', fr: 'Tous les projets.', ru: 'Все работы.' },
   'works.close': { en: 'Close', fr: 'Fermer', ru: 'Закрыть' },
-  'works.core': { en: 'Core systems', fr: 'Systèmes clés', ru: 'Ключевые системы' },
+  'works.fullPage': { en: 'Full story', fr: 'Voir en détail', ru: 'Подробнее' },
+  'works.title': { en: 'All work.', fr: 'Tous les projets.', ru: 'Все работы.' },
   'works.how': { en: 'How it works', fr: 'Comment ça marche', ru: 'Как это работает' },
   'works.who': { en: 'Who it is for', fr: 'Pour qui', ru: 'Для кого' },
-  'works.more': { en: 'Details and gallery', fr: 'Détails et galerie', ru: 'Подробности и галерея' },
-  'works.repos': { en: 'Smaller things, on GitHub', fr: 'Plus petits projets, sur GitHub', ru: 'Проекты поменьше, на GitHub' },
-  'works.elsewhere': { en: 'Elsewhere', fr: 'Ailleurs', ru: 'В других местах' },
-  'works.open': { en: 'Open', fr: 'Ouvrir', ru: 'Открыть' },
   'works.ctaLine1': { en: 'Let’s make the', fr: 'Faisons le', ru: 'Давайте сделаем' },
   'works.ctaLine2': { en: 'next one together.', fr: 'prochain ensemble.', ru: 'следующий вместе.' },
 
@@ -121,8 +107,8 @@ export const ui = {
   },
 
   // proof
-  'proof.title1': { en: 'In their words,', fr: 'Dans leurs mots,', ru: 'Их словами,' },
-  'proof.title2': { en: 'not mine.', fr: 'pas dans les miens.', ru: 'не моими.' },
+  'proof.title1': { en: 'In their words,', fr: 'Avec leurs mots,', ru: 'Их словами,' },
+  'proof.title2': { en: 'not mine.', fr: 'pas les miens.', ru: 'а не моими.' },
   'proof.turn': { en: 'Turn over', fr: 'Retourner', ru: 'Перевернуть' },
   'proof.turnLabel': { en: '{name}: turn over', fr: '{name} : retourner la carte', ru: '{name}: перевернуть карточку' },
 
@@ -174,19 +160,26 @@ export const ui = {
   'contact.message': { en: 'Message', fr: 'Message', ru: 'Сообщение' },
   'contact.messagePh': { en: 'What should the new site do better?', fr: 'Que doit faire de mieux le nouveau site ?', ru: 'Что новый сайт должен делать лучше?' },
   'contact.consent': {
-    en: 'I agree that my message is used to reply to me. Nothing is stored in this prototype.',
-    fr: 'J’accepte que mon message serve à me répondre. Rien n’est enregistré dans ce prototype.',
-    ru: 'Я согласен, что моё сообщение используется для ответа мне. В этом прототипе ничего не сохраняется.',
+    en: 'I agree that my message is used to reply to me.',
+    fr: 'J’accepte que mon message serve à me répondre.',
+    ru: 'Я согласен, что моё сообщение используется для ответа мне.',
   },
   'contact.submit': { en: 'Start the conversation', fr: 'Lancer la conversation', ru: 'Начать разговор' },
-  'contact.sent': {
-    en: 'Prototype: nothing was sent. Write to {email}.',
-    fr: 'Prototype : rien n’a été envoyé. Écrivez à {email}.',
-    ru: 'Прототип: ничего не отправлено. Напишите на {email}.',
+  'contact.sending': { en: 'Sending…', fr: 'Envoi…', ru: 'Отправляю…' },
+  'contact.sent': { en: 'Sent. I’ll reply by email.', fr: 'Envoyé. Je répondrai par e-mail.', ru: 'Отправлено. Отвечу на почту.' },
+  'contact.failed': {
+    en: 'It didn’t go through. Try again, or write to {email}.',
+    fr: 'L’envoi a échoué. Réessayez ou écrivez à {email}.',
+    ru: 'Не отправилось. Попробуйте ещё раз или напишите на {email}.',
+  },
+  'contact.mailApp': {
+    en: 'Your mail app should open with the message ready. If it doesn’t, write to {email}.',
+    fr: 'Votre messagerie devrait s’ouvrir avec le message prêt. Sinon, écrivez à {email}.',
+    ru: 'Должна открыться ваша почта с готовым письмом. Если нет, напишите на {email}.',
   },
 
   // footer
-  'footer.talk': { en: 'LET’S TALK', fr: 'PARLONS-EN', ru: 'ДАВАЙТЕ ПОГОВОРИМ' },
+  'footer.talk': { en: 'LET’S TALK', fr: 'PARLONS-EN', ru: 'ПОГОВОРИМ' },
   'footer.lookMeUp': { en: 'Look me up on AI', fr: 'Cherchez-moi sur une IA', ru: 'Найдите меня через ИИ' },
   'footer.note1': {
     en: 'Opens your own assistant with a review prompt about Anton: what is verified, what is a claim, what to ask him directly.',
@@ -205,9 +198,9 @@ export const ui = {
   'footer.kinds1': { en: 'SaaS, ecommerce, booking systems,', fr: 'SaaS, e-commerce, systèmes de réservation,', ru: 'SaaS, интернет-магазины, системы бронирования,' },
   'footer.kinds2': { en: 'admin panels, landing pages', fr: 'interfaces d’administration, pages d’atterrissage', ru: 'админки, лендинги' },
   'footer.credit': {
-    en: 'Designed and built by Anton Shyshenko · Prototype: fruit theme',
-    fr: 'Conçu et réalisé par Anton Shyshenko · Prototype : thème fruits',
-    ru: 'Дизайн и вёрстка: Anton Shyshenko · Прототип: фруктовая тема',
+    en: 'Designed and built by Anton Shyshenko',
+    fr: 'Conçu et réalisé par Anton Shyshenko',
+    ru: 'Дизайн и вёрстка: Anton Shyshenko',
   },
 
   // page title and description (the tab, search results and link previews)
@@ -217,6 +210,11 @@ export const ui = {
     fr: 'Ingénieur frontend à Nice, France. Je construis des produits web de bout en bout — réservation, paiements, interfaces d’administration — et je reste pour l’après-lancement.',
     ru: 'Фронтенд-инженер в Ницце, Франция. Делаю веб-продукты от начала до конца — бронирование, платежи, админки — и остаюсь, когда сайт уже запущен.',
   },
+
+  // when something did not load
+  'failed.page': { en: 'This page didn’t load.', fr: 'Cette page n’a pas pu se charger.', ru: 'Страница не загрузилась.' },
+  'failed.wish': { en: 'The 3D fruit can’t be shown in this browser.', fr: 'Le fruit en 3D ne peut pas s’afficher dans ce navigateur.', ru: 'Этот браузер не смог показать 3D-фрукт.' },
+  'failed.retry': { en: 'Try again', fr: 'Réessayer', ru: 'Попробовать ещё раз' },
 
   // misc
   'loading': { en: 'Loading', fr: 'Chargement', ru: 'Загрузка' },

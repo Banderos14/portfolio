@@ -35,7 +35,6 @@ export function LangProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = ui['meta.title'][lang];
     document.querySelector('meta[name="description"]')?.setAttribute('content', ui['meta.description'][lang]);
     document.querySelector('meta[property="og:locale"]')?.setAttribute('content', { en: 'en_US', fr: 'fr_FR', ru: 'ru_RU' }[lang]);
   }, [lang]);

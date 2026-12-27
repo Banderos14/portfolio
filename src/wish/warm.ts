@@ -6,29 +6,42 @@ import type { FruitId } from '@/theme/fruits';
 let code: Promise<typeof import('@/wish/FruitScene')> | null = null;
 const models = new Map<FruitId, Promise<void>>();
 
-export function warmWish(fruit: FruitId): Promise<unknown> {
+/** `onProgress` gets 0..1: the code, then the model by its bytes, then the stickers. */
+export function warmWish(fruit: FruitId, onProgress: (done: number) => void = () => undefined): Promise<unknown> {
+  onProgress(0.04);
   code ??= Promise.all([import('@/pages/Wish'), import('@/wish/FruitScene')]).then(([, scene]) => scene);
   let model = models.get(fruit);
   if (!model) {
     model = code.then(async (scene) => {
+      onProgress(0.35);
       const [{ modelUrl }, { Cache, FileLoader }] = await Promise.all([import('@/wish/fruits/build'), import('three')]);
       // three's own cache keeps the downloaded bytes, so the scene's loader reuses them: one request, not two
       Cache.enabled = true;
-      await new FileLoader().setResponseType('arraybuffer').loadAsync(modelUrl(fruit));
+      await new FileLoader().setResponseType('arraybuffer').loadAsync(modelUrl(fruit), (e) => {
+        if (e.total) onProgress(0.35 + 0.45 * Math.min(1, e.loaded / e.total));
+      });
       scene.preloadFruitModels([fruit]);
     });
     models.set(fruit, model);
+    // a failed download may be tried again with the next click
+    model.catch(() => models.delete(fruit));
   }
-  return Promise.all([code, model, import('@/wish/stickers').then((m) => m.loadAllStickerTextures())]);
+  const stickers = import('@/wish/stickers').then((m) => m.loadAllStickerTextures());
+  return Promise.all([code, model.then(() => onProgress(0.8)), stickers]).then(() => onProgress(0.9));
 }
 
-/** Warm when the browser is idle, so a click on Wish finds it already loaded. */
-export function warmWishWhenIdle(fruit: FruitId) {
-  const run = () => void warmWish(fruit).catch(() => undefined);
-  const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
-  if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: 4000 });
-  else window.setTimeout(run, 2500);
-}
+// Asking App to build the Wish page, hidden, while the loading bar is still on screen.
+let wanted = false;
+const listeners = new Set<() => void>();
+export const requestWishBuild = () => {
+  wanted = true;
+  listeners.forEach((l) => l());
+};
+export const onWishWanted = (l: () => void) => {
+  listeners.add(l);
+  return () => void listeners.delete(l);
+};
+export const wishWanted = () => wanted;
 
 // The Wish page tells the juice when its first real frame is on screen under the cover, so the juice only leaves once
 // the page is ready and nothing is built while it runs off.

@@ -1,15 +1,15 @@
-// The stickers: ready PNGs (public/stickers/...). Each is used both as a draggable <img> and as a texture decal on the fruit.
+// The stickers: ready pictures (public/stickers/...). Each is used both as a draggable <img> and as a texture decal on the fruit.
 
 import { asset } from '@/data/projects';
 
-const sticker = (name: string) => asset(`stickers/${name}.png`);
+const sticker = (name: string) => asset(`stickers/${name}.webp`);
 
 export interface Sticker {
   id: string;
   label: string;
   svg: string;
   rotate: number;
-  /** A ready PNG (public/stickers/...) instead of the drawn SVG. */
+  /** A ready picture (public/stickers/...) instead of the drawn SVG. */
   src?: string;
 }
 

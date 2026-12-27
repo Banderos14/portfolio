@@ -10,6 +10,7 @@ import { useFruit } from '@/theme/FruitContext';
 import FruitScene, { preloadFruitModels, type SceneApi } from '@/wish/FruitScene';
 import { Juicer } from '@/wish/Juicer';
 import type { FruitExport } from '@/wish/FruitScene';
+import { startRelease } from '@/wish/release';
 import { playStick } from '@/wish/sound';
 import { makeWish } from '@/wish/wishText';
 import { loadAllStickerTextures, stickers, stickerUrl } from '@/wish/stickers';
@@ -44,18 +45,33 @@ export default function Wish({ active = true }: { active?: boolean }) {
   const apiRef = useRef<SceneApi | null>(null);
   const [textures, setTextures] = useState<Record<string, Texture>>({});
   const [stuck, setStuck] = useState<string[]>([]);
-  const [juice, setJuice] = useState<{ data: FruitExport; wish: string; run: number } | null>(null);
-  // true once the juice scene has drawn its first frame: the page's own fruit steps aside and the page scrolls up
+  // The film. It is built, unseen, as soon as there is a sticker on the fruit, and handed the finished fruit when the button is pressed.
+  const [film, setFilm] = useState<{ data: FruitExport; wish: string; srcs: string[] } | null>(null);
+  // true from the press of the button: the page leaves and the film may start
   const [released, setReleased] = useState(false);
   // true once the film's own fruit is on screen: only then does the page's fruit step aside
   const [fruitGone, setFruitGone] = useState(false);
+  const stage = useRef<HTMLDivElement>(null);
+  const undoRelease = useRef<() => void>(() => undefined);
+
+  /** Back to the page as it was before the button: the fruit in its place, no film. */
+  const settle = () => {
+    undoRelease.current();
+    undoRelease.current = () => undefined;
+    setFilm(null);
+    setReleased(false);
+    setFruitGone(false);
+  };
 
   // the site's header leaves with the rest of the page, at the moment the button is pressed
   useEffect(() => {
-    if (released) document.documentElement.dataset.juicing = '';
-    else delete document.documentElement.dataset.juicing;
+    if (!released) return;
+    const chrome = document.querySelectorAll('[data-chrome]');
+    document.documentElement.dataset.juicing = '';
+    chrome.forEach((el) => el.setAttribute('inert', ''));
     return () => {
       delete document.documentElement.dataset.juicing;
+      chrome.forEach((el) => el.removeAttribute('inert'));
     };
   }, [released]);
 
@@ -92,21 +108,19 @@ export default function Wish({ active = true }: { active?: boolean }) {
     return () => window.clearTimeout(id);
   }, []);
 
-  // The juice film (about 5 MB of models) is fetched once the visitor has stuck a first sticker, or after a long while,
-  // so it never competes with the first screen. By the time Get wish is pressed it is usually ready.
+  // The film's code and models are fetched as soon as the fruit is on screen: by the first sticker they are usually in.
   useEffect(() => {
+    if (!active || !loaded) return;
     const id = window.setTimeout(() => {
-      import('@/wish/JuiceScene').then((m) => m.preloadJuice(fruit));
-    }, count > 0 ? 300 : 9000);
+      import('@/wish/JuiceScene').then((m) => m.preloadJuice(fruit)).catch(() => undefined);
+    }, 400);
     return () => window.clearTimeout(id);
-  }, [fruit, count > 0]);
+  }, [fruit, active, loaded]);
 
   // A new fruit starts clean: the previous one's stickers do not carry over.
   useEffect(() => {
     setStuck([]);
-    setJuice(null);
-    setReleased(false);
-    setFruitGone(false);
+    settle();
   }, [fruit]);
 
   // The page stays built while hidden; leaving it, it goes back to a clean start, as if it were opened afresh.
@@ -114,31 +128,56 @@ export default function Wish({ active = true }: { active?: boolean }) {
     if (active) return;
     apiRef.current?.reset();
     setStuck([]);
-    setJuice(null);
-    setReleased(false);
-    setFruitGone(false);
+    settle();
   }, [active]);
+
+  const stick = (id: string, x: number, y: number) => {
+    const tex = textures[id];
+    if (!tex || !apiRef.current?.attach(x, y, tex)) return;
+    playStick();
+    setStuck((list) => [...list, id]);
+  };
+  // a tap, a click or Enter sticks one too, each a little way round the middle of the fruit so they do not pile up
+  const dragged = useRef(false);
+  const stickNearMiddle = (id: string) => {
+    const box = stage.current?.getBoundingClientRect();
+    if (!box) return;
+    const turn = count * 2.4;
+    const away = count === 0 ? 0 : Math.min(box.width, box.height) * 0.16;
+    stick(id, box.left + box.width / 2 + Math.cos(turn) * away, box.top + box.height / 2 + Math.sin(turn) * away);
+  };
 
   const reset = () => {
     apiRef.current?.reset();
     setStuck([]);
+    setFilm(null);
   };
+
+  const takeFruit = () => {
+    const data = apiRef.current?.exportFruit();
+    if (!data) return false;
+    setFilm({ data, wish: makeWish(stuck, lang), srcs: stuck.map((id) => stickerUrl(stickers.find((st) => st.id === id) ?? stickers[0])) });
+    return true;
+  };
+
+  // Build the film behind the page once the first sticker is on and its wobble is over, so the button starts it at once.
+  const prepare = count > 0 && active && !released && !film;
+  useEffect(() => {
+    if (!prepare) return;
+    const id = window.setTimeout(takeFruit, 700);
+    return () => window.clearTimeout(id);
+  }, [prepare]);
 
   const getWish = () => {
-    const data = apiRef.current?.exportFruit();
-    if (!data) return;
-    setFruitGone(false);
-    // the page starts to scroll away at once; the film is built while it does, and takes over the fruit when it is ready
+    if (released || !stage.current || !takeFruit()) return;
+    // the fruit lets go of the floor and the page scrolls away at once; the film takes the fruit over a moment later
+    undoRelease.current = startRelease(stage.current);
     setReleased(true);
-    setJuice({ data, wish: makeWish(stuck, lang), run: 1 });
   };
 
-  // Same fruit, same stickers, a different wish, and the juice is made again.
   // Another wish: back to the choice of fruit, with a clean fruit and no stickers, so the next one can be chosen and stuck from scratch.
   const again = () => {
-    setJuice(null);
-    setReleased(false);
-    setFruitGone(false);
+    settle();
     setStuck([]);
     apiRef.current?.reset();
   };
@@ -150,11 +189,12 @@ export default function Wish({ active = true }: { active?: boolean }) {
 
   return (
     <main className={styles.wish} data-native-cursor>
-      <div className={styles.stage} style={{ visibility: fruitGone ? 'hidden' : 'visible' }}>
+      {/* never set to 'visible': that would show the fruit through the hidden, prebuilt page, on top of another one */}
+      <div ref={stage} className={styles.stage} style={fruitGone ? { visibility: 'hidden' } : undefined}>
         <FruitScene key={fruit} fruit={fruit} apiRef={apiRef} active={active} />
       </div>
 
-      <div className={styles.layer} data-released={released || undefined}>
+      <div className={styles.layer} data-released={released || undefined} {...(released ? { inert: '' } : {})}>
       <h1 className={styles.title}>
         {t('wish.title')}
       </h1>
@@ -178,14 +218,16 @@ export default function Wish({ active = true }: { active?: boolean }) {
             dragMomentum={false}
             aria-label={t('wish.stickLabel', { label: s.label, fruit: the })}
             onDragEnd={(_, info) => {
-              const tex = textures[s.id];
-              if (!tex) return;
-              const ok = apiRef.current?.attach(info.point.x - window.scrollX, info.point.y - window.scrollY, tex);
-              if (ok) {
-                playStick();
-                setStuck((list) => [...list, s.id]);
-              }
+              stick(s.id, info.point.x - window.scrollX, info.point.y - window.scrollY);
+              // the click that ends a drag comes right after it
+              window.setTimeout(() => {
+                dragged.current = false;
+              }, 0);
             }}
+            onDragStart={() => {
+              dragged.current = true;
+            }}
+            onClick={() => !dragged.current && stickNearMiddle(s.id)}
           >
             <img src={stickerUrl(s)} alt="" draggable={false} />
           </motion.button>
@@ -220,19 +262,16 @@ export default function Wish({ active = true }: { active?: boolean }) {
       </div>
 
       <AnimatePresence>
-        {juice && (
+        {film && (
           <Juicer
-            key={juice.run}
+            key="film"
+            go={released}
             fruit={fruit}
             fruitName={fruitName}
-            data={juice.data}
-            stickerSrcs={stuck.map((id) => stickerUrl(stickers.find((st) => st.id === id) ?? stickers[0]))}
-            wish={juice.wish}
-            onBack={() => {
-              setJuice(null);
-              setReleased(false);
-              setFruitGone(false);
-            }}
+            data={film.data}
+            stickerSrcs={film.srcs}
+            wish={film.wish}
+            onBack={settle}
             onStart={() => setFruitGone(true)}
             onAgain={again}
             onContact={() => nav.section('contact')}

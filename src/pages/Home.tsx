@@ -10,6 +10,7 @@ import { Manifesto } from '@/components/Manifesto';
 import { Proof } from '@/components/Proof';
 import { Reel } from '@/components/Reel';
 import { Services } from '@/components/Services';
+import { WorkStage } from '@/components/WorkStage';
 
 /**
  * The page is a stack of sections with different backgrounds. The hero is sticky, so
@@ -21,9 +22,11 @@ export default function Home() {
       <AskDock />
       <Hero />
       <Reel />
-      <Cases />
-      <Manifesto />
-      <Services />
+      <WorkStage>
+        <Cases />
+        <Manifesto />
+        <Services />
+      </WorkStage>
       <About />
       <Finale>
         <Proof />

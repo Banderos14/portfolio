@@ -1,3 +1,16 @@
+// Under a real pointer, or reached with the keyboard. Not after a tap: there a hover would stay on.
+@mixin lit {
+  &:focus-visible {
+    @content;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      @content;
+    }
+  }
+}
+
 // Built like the reference buttons: 40px white plate (radius 8), 32px outlined label (radius 4), optional 32px arrow square.
 .btn {
   display: inline-flex;
@@ -36,6 +49,14 @@
   transition: border-color 0.35s var(--ease-out);
 }
 
+.mask[data-bare] {
+  padding: 0 4px;
+
+  .icon {
+    margin: 0;
+  }
+}
+
 .label {
   position: relative;
   z-index: 1;
@@ -68,32 +89,44 @@
   transition: transform 0.5s var(--ease-out);
 }
 
-.btn:hover,
-.btn:focus-visible {
-  // Once the slab has covered the plate, the plate takes its colour too, so no pale edge shows at the corners.
-  background-color: var(--ink);
-  transition: background-color 0s 0.3s, transform 0.3s var(--ease-out);
+.btn {
+  @include lit {
+    // Once the slab has covered the plate, the plate takes its colour too, so no pale edge shows at the corners.
+    background-color: var(--ink);
+    transition: background-color 0s 0.3s, transform 0.3s var(--ease-out);
+  }
 }
 
-.btn:hover .wipe,
-.btn:focus-visible .wipe {
-  transform: translateY(0) rotate(0);
-  transition-duration: 0.35s;
+.btn {
+  @include lit {
+    .wipe {
+      transform: translateY(0) rotate(0);
+      transition-duration: 0.35s;
+    }
+  }
 }
 
-.btn:hover .label,
-.btn:focus-visible .label {
-  color: var(--paper);
+.btn {
+  @include lit {
+    .label {
+      color: var(--paper);
+    }
+  }
 }
 
 // Measured on the reference: while the dark slab is under it, the label's outline turns white.
-.btn:hover .mask,
-.btn:focus-visible .mask {
-  border-color: var(--paper);
+.btn {
+  @include lit {
+    .mask {
+      border-color: var(--paper);
+    }
+  }
 }
 
-.btn:hover .icon {
-  transform: rotate(180deg);
+@media (hover: hover) {
+  .btn:hover .icon {
+    transform: rotate(180deg);
+  }
 }
 
 // Dark label button.
@@ -113,19 +146,26 @@
   }
 }
 
-.solid:hover,
-.solid:focus-visible {
-  background-color: var(--accent);
+.solid {
+  @include lit {
+    background-color: var(--accent);
+  }
 }
 
-.solid:hover .label,
-.solid:focus-visible .label {
-  color: var(--ink);
+.solid {
+  @include lit {
+    .label {
+      color: var(--ink);
+    }
+  }
 }
 
-.solid:hover .mask,
-.solid:focus-visible .mask {
-  border-color: var(--ink);
+.solid {
+  @include lit {
+    .mask {
+      border-color: var(--ink);
+    }
+  }
 }
 
 // Arrow square, in the fruit colour.
@@ -161,14 +201,20 @@
   transform: translateX(-200%);
 }
 
-.btn:hover .arrowOut,
-.btn:focus-visible .arrowOut {
-  transform: translateX(200%);
+.btn {
+  @include lit {
+    .arrowOut {
+      transform: translateX(200%);
+    }
+  }
 }
 
-.btn:hover .arrowIn,
-.btn:focus-visible .arrowIn {
-  transform: translateX(0);
+.btn {
+  @include lit {
+    .arrowIn {
+      transform: translateX(0);
+    }
+  }
 }
 
 // Bare arrow square (the "Scroll" button): no white plate and no wipe, only the arrow slides.
@@ -182,9 +228,10 @@
   }
 }
 
-.accent:hover,
-.accent:focus-visible {
-  background-color: transparent;
+.accent {
+  @include lit {
+    background-color: transparent;
+  }
 }
 
 .iconOnly {

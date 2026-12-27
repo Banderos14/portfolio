@@ -19,6 +19,8 @@ interface Props {
   onBack: () => void;
   onAgain: () => void;
   onContact: () => void;
+  /** false while the film is being got ready, unseen, behind the page; true from the press of the button. */
+  go: boolean;
   /** The first frame is on screen: the page can let go of its own fruit and scroll away. */
   onStart: () => void;
 }
@@ -38,7 +40,7 @@ const Again = () => (
  * The wish, made as juice. The stickered fruit drops onto a board and is cut, the pieces fall into a blender,
  * and the juice is poured into a can whose label carries the stickers and the wish. The can turns left and right.
  */
-export function Juicer({ fruit, fruitName, data, stickerSrcs, wish, onBack, onAgain, onContact, onStart }: Props) {
+export function Juicer({ fruit, fruitName, data, stickerSrcs, wish, onBack, onAgain, onContact, onStart, go }: Props) {
   const { lang, t } = useLang();
   // the words painted in the 3D scene are read from here when it builds its textures, so the language is set before it mounts
   setSceneLang(lang);
@@ -50,8 +52,8 @@ export function Juicer({ fruit, fruitName, data, stickerSrcs, wish, onBack, onAg
   }, []);
 
   return (
-    <motion.div className={styles.page} data-native-cursor initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.3 } }}>
-      <motion.div className={styles.bar} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2, duration: 0.5 }}>
+    <motion.div className={styles.page} data-waiting={!go || undefined} data-native-cursor initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.3 } }}>
+      <motion.div className={styles.bar} initial={{ opacity: 0 }} animate={{ opacity: go ? 1 : 0 }} transition={{ delay: 1.2, duration: 0.5 }}>
         <WipeButton onClick={onBack} icon={<ArrowLeft />}>
           {t('juicer.back')}
         </WipeButton>
@@ -61,9 +63,11 @@ export function Juicer({ fruit, fruitName, data, stickerSrcs, wish, onBack, onAg
               {t('juicer.skip')}
             </WipeButton>
           )}
-          <WipeButton arrow onClick={onContact}>
-            {t('juicer.contact')}
-          </WipeButton>
+          <span className={done ? undefined : styles.later}>
+            <WipeButton arrow onClick={onContact}>
+              {t('juicer.contact')}
+            </WipeButton>
+          </span>
         </div>
       </motion.div>
 
@@ -78,11 +82,17 @@ export function Juicer({ fruit, fruitName, data, stickerSrcs, wish, onBack, onAg
             accent={accent}
             accentSoft={accentSoft}
             apiRef={api}
+            go={go}
             onReady={() => setDone(true)}
             onStart={onStart}
           />
         </Suspense>
       </div>
+
+      {/* the wish is drawn on the can; this says it in words */}
+      <p className="sr-only" role="status">
+        {done ? wish : ''}
+      </p>
 
       {done && (
         <>

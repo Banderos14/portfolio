@@ -1,0 +1,137 @@
+// Muted text and edges come from the page around the grid (--work-dim, --work-edge).
+//
+// One composition for three projects. The first is the widest, its name large on the left and its story on the right,
+// both hanging from the picture's edge. The other two sit side by side at different sizes and heights: one carries its
+// words on top, the other underneath, so the two pictures and the two texts lock together like a step.
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: start;
+  column-gap: clamp(16px, 2vw, 32px);
+  row-gap: clamp(72px, 9vw, 140px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  grid-column: 1 / -1;
+  min-width: 0;
+
+  &:nth-child(1) {
+    grid-column: 2 / 12;
+  }
+
+  &:nth-child(2) {
+    grid-area: 2 / 1 / auto / 8;
+  }
+
+  &:nth-child(3) {
+    grid-area: 2 / 8 / auto / 13;
+    // its picture starts about halfway down its neighbour's
+    margin-top: clamp(0px, 21vw, 340px);
+  }
+}
+
+.more {
+  grid-column: 1 / 8;
+  grid-row: 2;
+  align-self: end;
+}
+
+.link {
+  display: grid;
+  gap: clamp(20px, 2vw, 30px);
+  color: inherit;
+}
+
+.card:nth-child(2) .picture {
+  order: 1;
+}
+
+.picture {
+  display: block;
+
+  // a plain picture with no device frame, always the whole screen of the site: 16 by 9, nothing cut off
+  > div {
+    border: 0;
+    border-radius: var(--radius);
+    // a hairline, so a dark site does not melt into the dark stage
+    outline: 1px solid var(--work-edge);
+
+    &::after {
+      display: none;
+    }
+
+    &:hover {
+      box-shadow: none;
+    }
+  }
+}
+
+.words {
+  display: grid;
+  gap: 14px;
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: var(--fs-case);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.about {
+  display: grid;
+  gap: 10px;
+}
+
+.short {
+  max-width: 40ch;
+  font-size: var(--fs-lead);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+// what it is made of, in one quiet line
+.tools {
+  color: var(--work-dim);
+  font-size: var(--fs-xs);
+}
+
+@media (min-width: 768px) {
+  .card:nth-child(1) .words {
+    grid-template-columns: 7fr 5fr;
+    column-gap: clamp(16px, 2vw, 32px);
+    align-items: start;
+  }
+
+  .card:nth-child(1) .name {
+    font-size: var(--fs-case-lead);
+  }
+
+  // the words above the second picture keep to its right edge, away from the empty side of the page
+  .card:nth-child(2) .words {
+    grid-template-columns: 1fr 1fr;
+    column-gap: clamp(16px, 2vw, 32px);
+    align-items: last baseline;
+  }
+}
+
+@media (max-width: 767px) {
+  .card:nth-child(n) {
+    grid-area: auto / 1 / auto / -1;
+    margin-top: 0;
+  }
+
+  .more {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  // one column: every picture first, then its words
+  .card:nth-child(n) .picture {
+    order: 0;
+  }
+}

@@ -4,7 +4,7 @@
   z-index: 1;
   background: var(--paper);
   color: var(--ink);
-  transition: background-color 0.9s cubic-bezier(0.45, 0, 0.25, 1), color 0.9s cubic-bezier(0.45, 0, 0.25, 1);
+  transition: background-color 1s cubic-bezier(0.25, 0.46, 0.45, 0.94), color 1s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 
   &[data-tone='accent'] {
     background: var(--accent);

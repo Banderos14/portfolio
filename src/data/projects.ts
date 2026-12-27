@@ -8,6 +8,8 @@ export interface Project {
   status: string;
   context: string;
   desc: string;
+  /** One line for the cards. */
+  short: string;
   tags: string[];
   image: string;
   focus: string;
@@ -26,7 +28,8 @@ export const projects: Project[] = [
     year: 2026,
     status: 'In production',
     context: 'Client project',
-    desc: "Production platform for a Russian-speaking French theatre in Nice. It took the theatre from a showcase site to a working booking system: visitors book and pay online, staff scan tickets at the door and run bookings, attendance and newsletters from the admin panel.",
+    short: "Booking, payment and QR tickets for a theatre in Nice.",
+    desc: "A Russian-speaking French theatre in Nice was known mostly through social media: there was nowhere to see what was playing or to buy a ticket. I built that place: the programme, online booking and payment, QR tickets at the door and an admin panel for the team. Sales grew 2.5×, all booking and payment moved online, and in half a year the site paid back the cost of the productions. The audience base keeps growing, newsletters bring people back, and the theatre is preparing new shows.",
     tags: ['React', 'TypeScript', 'Firebase', 'Stripe', 'Resend'],
     image: '/img/shots/tete-1.webp',
     focus: '50% 50%',
@@ -40,6 +43,7 @@ export const projects: Project[] = [
     year: 2026,
     status: 'In development',
     context: 'Client project',
+    short: "Website of an art studio and school in Nice, in three languages.",
     desc: 'Website for an art studio and school in Nice: directions, studio life, events, team and space. The landing page is published on its own domain; the second site, the full commercial one, is still in development.',
     tags: ['Next.js', 'TypeScript', 'Supabase', 'Multilingual'],
     image: '/img/shots/soloway-1.webp',
@@ -53,6 +57,7 @@ export const projects: Project[] = [
     year: 2026,
     status: 'Live',
     context: 'Figma to code',
+    short: "E-bike landing page, built from a Figma design.",
     desc: "Figma-to-code landing page for an e-bike brand, with responsive layouts and scroll interactions.",
     tags: ['HTML', 'SCSS', 'JavaScript'],
     image: '/img/shots/mibike-1.webp',
@@ -67,6 +72,7 @@ export const projects: Project[] = [
     year: 2026,
     status: 'Live',
     context: 'Mate Academy · Figma to code',
+    short: "Online shop: catalogue, filters, favourites and cart.",
     desc: "Mate Academy project built from a Figma design: an e-commerce catalogue with filtering, favourites, cart, product pages and REST API data.",
     tags: ['React', 'TypeScript', 'REST API', 'SCSS Modules'],
     image: '/img/shots/nice_gadgets-1.webp',
@@ -81,6 +87,7 @@ export const projects: Project[] = [
     year: 2026,
     status: 'Live',
     context: 'Own build',
+    short: "Coffee house landing page with a 3D bean that turns as you scroll.",
     desc: 'Landing page with an interactive 3D coffee bean modelled in Blender and rendered with Three.js. It turns as you scroll.',
     tags: ['Three.js', 'Blender', 'JavaScript', 'SCSS'],
     image: '/img/shots/nice_cafe-1.webp',
@@ -91,14 +98,16 @@ export const projects: Project[] = [
   },
   {
     slug: 'coffee_shop',
-    title: 'Coffee Shop',
+    title: 'Brewhaus',
     year: 2025,
     status: 'Concept',
     context: 'Own Figma concept',
+    short: "Coffee store concept: catalogue, cart and map.",
     desc: "Own Figma concept and implementation: a responsive coffee-store interface with product catalogue, cart and an interactive map.",
     tags: ['React', 'React Router', 'Tailwind CSS'],
     image: '/img/shots/coffee_shop-1.webp',
     focus: '50% 50%',
+    video: '/video/brewhaus.mp4',
     live: 'https://banderos14.github.io/Coffee-shop/',
     github: 'https://github.com/Banderos14/Coffee-shop',
   },
@@ -108,6 +117,7 @@ export const projects: Project[] = [
     year: 2026,
     status: 'Live',
     context: 'Built from scratch',
+    short: "The 2048 game, written from scratch.",
     desc: "2048 built from scratch, with tile movement and animations, keyboard and touch controls, and a local high score.",
     tags: ['JavaScript', 'SCSS', 'HTML'],
     image: '/img/shots/game_2048-1.webp',
@@ -121,6 +131,7 @@ export const projects: Project[] = [
     year: 2026,
     status: 'Live',
     context: 'Simple by design',
+    short: "My first portfolio: simple on purpose.",
     desc: "The first version of my portfolio. I kept it deliberately simple: strong typography, a small visual system and lightweight interactions instead of animation-heavy UI, so the projects do most of the talking.",
     tags: ['React', 'TypeScript', 'SCSS Modules'],
     image: '/img/shots/portfolio-1.webp',
@@ -134,6 +145,7 @@ export const projects: Project[] = [
     year: 2026,
     status: 'macOS app',
     context: 'Own product',
+    short: "A macOS app that keeps your AI agent’s answers.",
     desc: "A small macOS app (utility) that sits at the MacBook notch. When an AI agent (Claude Code, Codex) finishes a task, it saves the final answer exactly as written. One click copies it, so you can paste it into another AI chat or send it to a reviewer. Copy with Context also adds your request, the project, the files the agent wrote, and any screenshots or attachments, which you can carry over too.",
     tags: ['Swift', 'SwiftUI', 'AppKit', 'Python'],
     image: '/img/bearlycopy/details.webp',
@@ -142,19 +154,5 @@ export const projects: Project[] = [
   },
 ];
 
-export const featured = projects.slice(0, 4);
-
-/** Other public repositories. Only what GitHub itself says about them: no descriptions are invented here. */
-export interface Repo {
-  name: string;
-  title: string;
-  github: string;
-  note?: string;
-}
-
-export const moreRepos: Repo[] = [
-  { name: 'js_advanced_calculator', title: 'Advanced calculator', github: 'https://github.com/Banderos14/js_advanced_calculator' },
-  { name: 'myGarage_app', title: 'myGarage', github: 'https://github.com/Banderos14/myGarage_app' },
-  { name: 'Task-game', title: 'Task game', github: 'https://github.com/Banderos14/Task-game' },
-  { name: 'AntonTowerGame', title: 'Anton Tower Game', github: 'https://github.com/Banderos14/AntonTowerGame' },
-];
+/** The projects shown on the landing page, in this order; the Work page lists all of them. */
+export const HOME_SLUGS = ['tete_a_tete', 'soloway', 'nice_cafe'];

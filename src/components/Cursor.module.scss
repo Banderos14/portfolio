@@ -56,3 +56,8 @@
   letter-spacing: 0.1em;
   filter: none;
 }
+
+// the circle over a project picture is as large as on the reference
+.bubble[data-kind='view'] {
+  min-width: 96px;
+}

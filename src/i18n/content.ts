@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { about, askPrompt as baseAskPrompt, askQuestions, hero, proofCards, services, SITE, type Service } from '@/data/content';
 import { details as baseDetails, type Details } from '@/data/projectDetails';
-import { moreRepos, projects as baseProjects, type Project, type Repo } from '@/data/projects';
+import { projects as baseProjects, type Project } from '@/data/projects';
 import { useLang, type Lang } from './index';
 import { fr } from './content.fr';
 import { ru } from './content.ru';
@@ -21,9 +21,8 @@ export interface ContentOverlay {
   askQuestions: string[];
   proofCards: { field: string; back: string }[];
   askPrompt: (site: string) => string;
-  projects: Record<string, { context: string; desc: string; tags?: string[] }>;
+  projects: Record<string, { context: string; short: string; desc: string; tags?: string[] }>;
   details: Record<string, { role: string; features?: string[]; how?: string[]; audience?: string; captions?: string[] }>;
-  repos: Record<string, string>;
 }
 
 const overlays: Partial<Record<Lang, ContentOverlay>> = { fr, ru };
@@ -38,13 +37,12 @@ export type LocalContent = {
   askPrompt: string;
   projects: Project[];
   details: Record<string, Details>;
-  repos: Repo[];
 };
 
 function build(lang: Lang): LocalContent {
   const o = overlays[lang];
   if (!o) {
-    return { hero, manifesto: null, services, about, askQuestions, proofCards, askPrompt: baseAskPrompt, projects: baseProjects, details: baseDetails, repos: moreRepos };
+    return { hero, manifesto: null, services, about, askQuestions, proofCards, askPrompt: baseAskPrompt, projects: baseProjects, details: baseDetails };
   }
   return {
     hero: o.hero,
@@ -78,7 +76,6 @@ function build(lang: Lang): LocalContent {
         ];
       }),
     ),
-    repos: moreRepos.map((r) => ({ ...r, title: o.repos[r.name] ?? r.title })),
   };
 }
 

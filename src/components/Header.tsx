@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react';
 import { useLocation } from 'react-router-dom';
 import { fruits } from '@/theme/fruits';
@@ -6,7 +6,7 @@ import { useFruit } from '@/theme/FruitContext';
 import { LANGS, useLang, type Lang } from '@/i18n';
 import { FruitIcon } from './FruitIcon';
 import { useNav } from './Juice';
-import { useReady } from './Ready';
+import { useMedia } from './useMedia';
 import { WipeButton } from './WipeButton';
 import styles from './Header.module.scss';
 
@@ -57,28 +57,13 @@ function Logo({ short }: { short: boolean }) {
 const PANEL_EASE = [0.16, 1, 0.3, 1] as const;
 
 /**
- * One universal fruit, cut open, sits in the header. A click opens a small panel under it, slowly and in order: first the
- * frame unfolds, then the title, the note and the fruits arrive one after another. Choosing a fruit, Esc or a click
- * anywhere else folds it back. A short note slides out under the button once, to say the site can change colour; it
- * never appears again once a fruit has been picked.
+ * A square in the header with more choices folded away to its left: hover, a tap or the keyboard slides them out; choosing one,
+ * Esc or a click anywhere else folds them back.
  */
-function FruitSwitch() {
-  const { fruit, setFruit, chosen, confirm } = useFruit();
-  const { t } = useLang();
-  const { ready } = useReady();
-  const [note, setNote] = useState(false);
+function SlideMenu({ id, label, trigger, plain, children }: { id: string; label: string; trigger: ReactNode; plain?: boolean; children: (close: () => void) => ReactNode }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!ready || chosen) return;
-    const show = window.setTimeout(() => setNote(true), 1400);
-    const hide = window.setTimeout(() => setNote(false), 6400);
-    return () => {
-      window.clearTimeout(show);
-      window.clearTimeout(hide);
-    };
-  }, [ready, chosen]);
+  const close = () => setOpen(false);
 
   useEffect(() => {
     if (!open) return;
@@ -100,93 +85,91 @@ function FruitSwitch() {
     <div
       ref={box}
       className={styles.switch}
-      data-open={open || undefined}
-      onMouseEnter={() => {
-        setNote(false);
-        setOpen(true);
-      }}
-      onMouseLeave={() => setOpen(false)}
-      onFocus={() => setNote(false)}
+      // a finger has no hover: there the first tap would open the menu and its click would close it again
+      onPointerEnter={(e) => e.pointerType === 'mouse' && setOpen(true)}
+      onPointerLeave={(e) => e.pointerType === 'mouse' && setOpen(false)}
     >
       <AnimatePresence initial={false}>
         {open && (
           <motion.div
-            id="fruit-panel"
+            id={id}
             className={styles.slide}
             role="group"
-            aria-label={t('nav.fruit')}
+            aria-label={label}
             initial={{ width: 0, opacity: 0 }}
-            animate={{ width: 'auto', opacity: 1, transition: { width: { duration: 0.7, ease: PANEL_EASE }, opacity: { duration: 0.4, delay: 0.1 } } }}
-            exit={{ width: 0, opacity: 0, transition: { width: { duration: 0.45, ease: [0.4, 0, 0.6, 1] }, opacity: { duration: 0.2 } } }}
+            animate={{ width: 'auto', opacity: 1, transition: { width: { duration: 0.5, ease: PANEL_EASE }, opacity: { duration: 0.3 } } }}
+            exit={{ width: 0, opacity: 0, transition: { width: { duration: 0.35, ease: [0.4, 0, 0.6, 1] }, opacity: { duration: 0.2 } } }}
           >
-            <div className={styles.slideInner}>
-              {fruits
-                .filter((f) => f.id !== fruit)
-                .map((f) => (
-                  <button
-                    key={f.id}
-                    type="button"
-                    className={styles.fruitBtn}
-                    aria-label={`${t(`fruit.${f.id}`)}: ${t(`fruit.${f.id}.line`)}`}
-                    title={t(`fruit.${f.id}`)}
-                    onClick={() => {
-                      setFruit(f.id);
-                      confirm();
-                      setOpen(false);
-                    }}
-                  >
-                    <FruitIcon fruit={f.id} kind="slice" size={22} />
-                  </button>
-                ))}
-            </div>
+            <div className={styles.slideInner}>{children(close)}</div>
           </motion.div>
         )}
       </AnimatePresence>
-      <button
-        type="button"
-        className={styles.trigger}
-        aria-expanded={open}
-        aria-controls="fruit-panel"
-        aria-label={t('nav.fruit')}
-        onClick={() => {
-          setNote(false);
-          setOpen((v) => !v);
-        }}
-      >
-        <FruitIcon fruit={fruit} kind="slice" size={22} />
+      <button type="button" className={`${styles.trigger} ${plain ? styles.plain : ''}`} aria-expanded={open} aria-controls={id} aria-label={label} onClick={() => setOpen((v) => !v)}>
+        {trigger}
       </button>
-
-      <AnimatePresence>
-        {note && !chosen && !open && (
-          <motion.p
-            key="note"
-            className={styles.note}
-            role="status"
-            initial={{ opacity: 0, y: -10, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.96 }}
-            transition={{ duration: 0.45, ease: PANEL_EASE }}
-          >
-            {t('nav.fruitNote')}
-          </motion.p>
-        )}
-      </AnimatePresence>
     </div>
   );
 }
 
-/**
- * The logo takes the opposite tone of whatever is under it: ink on light or fruit-coloured sections,
- * paper on dark ones. Blend modes cannot do this on a coloured section, so the background is sampled instead.
- */
-/**
- * EN / FR / RU. English is the default for a first visit; the choice is remembered. In the header on wide screens; on phones
- * there is no room beside the other buttons, so the footer carries it (`always`).
- */
-export function LangSwitch({ always = false }: { always?: boolean }) {
+/** The fruit on the Wish page. On the landing page the three fruits lie under the headline (FruitPicker). */
+function FruitSwitch() {
+  const { fruit, setFruit } = useFruit();
+  const { t } = useLang();
+  return (
+    <SlideMenu id="fruit-panel" label={t('nav.fruit')} trigger={<FruitIcon fruit={fruit} size={22} />}>
+      {(close) =>
+        fruits
+          .filter((f) => f.id !== fruit)
+          .map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              className={styles.choice}
+              aria-label={`${t(`fruit.${f.id}`)}: ${t(`fruit.${f.id}.line`)}`}
+              title={t(`fruit.${f.id}`)}
+              onClick={() => {
+                setFruit(f.id);
+                close();
+              }}
+            >
+              <FruitIcon fruit={f.id} size={22} />
+            </button>
+          ))
+      }
+    </SlideMenu>
+  );
+}
+
+/** The language: a white, outlined square like the buttons beside it. */
+function LangMenu() {
   const { lang, setLang, t } = useLang();
   return (
-    <div className={`${styles.lang} ${always ? styles.langAlways : styles.langHeader}`} role="group" aria-label={t('lang.label')}>
+    <SlideMenu id="lang-panel" plain label={`${t('lang.label')}: ${lang.toUpperCase()}`} trigger={lang.toUpperCase()}>
+      {(close) =>
+        LANGS.filter((l) => l !== lang).map((l) => (
+          <button
+            key={l}
+            type="button"
+            className={`${styles.choice} ${styles.plain}`}
+            lang={l}
+            onClick={() => {
+              setLang(l);
+              close();
+            }}
+          >
+            {l.toUpperCase()}
+          </button>
+        ))
+      }
+    </SlideMenu>
+  );
+}
+
+/** EN / FR / RU side by side, for the footer. English is the default for a first visit; the choice is remembered. */
+export function LangSwitch() {
+  const { lang, setLang, t } = useLang();
+  return (
+    <div className={styles.lang} role="group" aria-label={t('lang.label')}>
       {LANGS.map((l: Lang) => (
         <button key={l} type="button" className={styles.langBtn} aria-pressed={lang === l} lang={l} onClick={() => setLang(l)}>
           {l.toUpperCase()}
@@ -197,78 +180,20 @@ export function LangSwitch({ always = false }: { always?: boolean }) {
 }
 
 /**
- * The language in the header: only the chosen one shows, on a square like the fruit's. Hover (or a tap) slides the other two out beside
- * it, exactly like the fruit switch, and a click picks one. The footer keeps the plain three-button version for phones.
+ * The logo takes the opposite tone of whatever is under it: ink on light or fruit-coloured sections,
+ * paper on dark ones. Blend modes cannot do this on a coloured section, so the background is sampled instead: while the page
+ * scrolls (a few times a second is enough), when a section has finished changing colour, and when another page is opened.
  */
-function LangMenu() {
-  const { lang, setLang, t } = useLang();
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const away = (e: PointerEvent) => {
-      if (!box.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    document.addEventListener('pointerdown', away);
-    window.addEventListener('keydown', key);
-    return () => {
-      document.removeEventListener('pointerdown', away);
-      window.removeEventListener('keydown', key);
-    };
-  }, [open]);
-
-  return (
-    <div ref={box} className={`${styles.switch} ${styles.langHeader}`} data-open={open || undefined} onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            id="lang-panel"
-            className={styles.slide}
-            role="group"
-            aria-label={t('lang.label')}
-            initial={{ width: 0, opacity: 0 }}
-            animate={{ width: 'auto', opacity: 1, transition: { width: { duration: 0.7, ease: PANEL_EASE }, opacity: { duration: 0.4, delay: 0.1 } } }}
-            exit={{ width: 0, opacity: 0, transition: { width: { duration: 0.45, ease: [0.4, 0, 0.6, 1] }, opacity: { duration: 0.2 } } }}
-          >
-            <div className={styles.slideInner}>
-              {LANGS.filter((l) => l !== lang).map((l: Lang) => (
-                <button
-                  key={l}
-                  type="button"
-                  className={`${styles.fruitBtn} ${styles.langCode}`}
-                  lang={l}
-                  onClick={() => {
-                    setLang(l);
-                    setOpen(false);
-                  }}
-                >
-                  {l.toUpperCase()}
-                </button>
-              ))}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-      <button type="button" className={`${styles.trigger} ${styles.langCode}`} aria-expanded={open} aria-controls="lang-panel" aria-label={`${t('lang.label')}: ${lang.toUpperCase()}`} onClick={() => setOpen((v) => !v)}>
-        {lang.toUpperCase()}
-      </button>
-    </div>
-  );
-}
-
-function useLogoTone() {
+function useLogoTone(pathname: string) {
   const [tone, setTone] = useState<'dark' | 'light' | 'accent'>('dark');
   useEffect(() => {
-    let raf = 0;
+    let timer = 0;
     const setLight = (v: boolean) => setTone(v ? 'light' : 'dark');
     const sample = () => {
-      raf = 0;
+      timer = 0;
       for (const el of document.elementsFromPoint(Math.max(96, Math.round(window.innerWidth * 0.084) + 24), 48)) {
-        if (el.closest('[data-chrome]')) continue;
+        // only the page itself counts: not the header, nor the loading screen fading away above it
+        if (el.closest('[data-chrome]') || !el.closest('main, footer')) continue;
         if (el.closest('[data-accent]')) {
           setTone('accent');
           return;
@@ -291,40 +216,48 @@ function useLogoTone() {
       }
       setLight(false);
     };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(sample);
+    const later = () => {
+      if (!timer) timer = window.setTimeout(sample, 100);
+    };
+    const faded = (e: TransitionEvent) => {
+      if (e.propertyName === 'background-color') later();
     };
     sample();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
+    window.addEventListener('scroll', later, { passive: true });
+    window.addEventListener('resize', later);
+    document.addEventListener('transitionend', faded);
     return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', later);
+      window.removeEventListener('resize', later);
+      document.removeEventListener('transitionend', faded);
+      window.clearTimeout(timer);
     };
-  }, []);
+  }, [pathname]);
   return tone;
 }
 
 export function Header() {
   const { pathname } = useLocation();
-  const tone = useLogoTone();
+  const tone = useLogoTone(pathname);
   const nav = useNav();
   const { fruit } = useFruit();
   const { t } = useLang();
   const { scrollY } = useScroll();
   const [scrolled, setScrolled] = useState(false);
-  const [narrow, setNarrow] = useState(false);
+  // between a phone and a laptop the full name does not fit beside the menu in every language
+  const narrow = useMedia('(max-width: 1060px)');
+  const phone = useMedia('(max-width: 700px)');
+  const lastY = useRef(0);
   const onWish = pathname === '/wish';
 
-  useMotionValueEvent(scrollY, 'change', (v) => setScrolled(v > 120));
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 600px)');
-    const sync = () => setNarrow(mq.matches);
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
-  }, []);
+  useMotionValueEvent(scrollY, 'change', (v) => {
+    setScrolled(v > 120);
+    const before = lastY.current;
+    if (Math.abs(v - before) < 4) return;
+    lastY.current = v;
+    document.documentElement.toggleAttribute('data-chrome-hidden', !onWish && v > before && v > 240);
+  });
+  useEffect(() => document.documentElement.removeAttribute('data-chrome-hidden'), [pathname]);
 
   return (
     <>
@@ -341,15 +274,15 @@ export function Header() {
         )}
       </button>
       <header className={styles.header} data-chrome>
-        <FruitSwitch />
-        {!onWish && (
+        {onWish ? (
+          <FruitSwitch />
+        ) : (
           <nav className={styles.nav} aria-label={t('nav.primary')}>
-            <WipeButton onClick={() => nav.to('/wish')} label={t('nav.wish')} icon={<FruitIcon fruit={fruit} kind="slice" size={22} />}>
-              <span className={styles.wishText}>{t('nav.wish')}</span>
+            {/* on a phone only its fruit is left, so that Work, the thing people come for, has room */}
+            <WipeButton onClick={() => nav.to('/wish')} label={t('nav.wish')} icon={<FruitIcon fruit={fruit} size={22} />}>
+              {!phone && t('nav.wish')}
             </WipeButton>
-            <span className={styles.hideSm}>
-              <WipeButton onClick={() => nav.to('/works')}>{t('nav.work')}</WipeButton>
-            </span>
+            <WipeButton onClick={() => nav.to('/works')}>{t('nav.work')}</WipeButton>
             <span className={styles.hideSm}>
               <WipeButton onClick={() => nav.section('ask')}>{t('nav.ask')}</WipeButton>
             </span>

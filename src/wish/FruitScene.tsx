@@ -3,13 +3,11 @@ import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
   BufferGeometry,
-  Box3,
   Euler,
   Group,
   Material,
   Matrix4,
   Mesh,
-  MeshBasicMaterial,
   MeshStandardMaterial,
   Quaternion,
   Texture,
@@ -19,7 +17,9 @@ import {
 import { DecalGeometry } from 'three/examples/jsm/geometries/DecalGeometry.js';
 import type { FruitId } from '@/theme/fruits';
 import { modelUrl, prepareFruit, restRotation } from './fruits/build';
-import { makeShadowTexture } from './shadow';
+import { trustShaders } from './renderer';
+import { fadeShadow } from './release';
+import { FloorShadow } from './floorShadow';
 
 /** The stickered fruit as it stands, so another scene can rebuild it (for the juicing sequence). */
 export interface FruitExport {
@@ -50,7 +50,6 @@ interface Props {
 const Z = new Vector3(0, 0, 1);
 const X_AXIS = new Vector3(1, 0, 0);
 const Y_AXIS = new Vector3(0, 1, 0);
-const footprint = new Box3();
 
 /** Every fruit should feel as big as the orange: it is the reference for how much room stickers get. */
 const FRUIT_SCALE: Record<FruitId, number> = {
@@ -66,13 +65,10 @@ function Fruit({ fruit, apiRef }: Props) {
   const { gl, camera, scene, size, raycaster } = useThree();
   const floatRef = useRef<Group>(null);
   const spinRef = useRef<Group>(null);
-  const shadowRef = useRef<Mesh>(null);
-  const contactRef = useRef<Mesh>(null);
-  const midRef = useRef<Mesh>(null);
   const gltf = useLoader(GLTFLoader, modelUrl(fruit));
   const model = useMemo(() => prepareFruit(gltf.scene), [gltf]);
-  const shadowMat = useMemo(() => new MeshBasicMaterial({ map: makeShadowTexture(), transparent: true, depthWrite: false }), []);
-  const contactMat = useMemo(() => new MeshBasicMaterial({ map: makeShadowTexture(), transparent: true, depthWrite: false }), []);
+  const shadow = useMemo(() => new FloorShadow(model, fruit), [model, fruit]);
+  useEffect(() => () => shadow.dispose(), [shadow]);
   const decals = useRef<Mesh[]>([]);
   const drag = useRef({ active: false, x: 0, y: 0, vx: 0, vy: 0, idle: 0 });
   // A slap on the fruit: the squash decays as t grows, pushed away from where the sticker landed.
@@ -81,8 +77,8 @@ function Fruit({ fruit, apiRef }: Props) {
   const fit = Math.min(1, Math.max(0.5, Math.min(size.width / 1100, size.height / 1100)));
   const scale = fit * FRUIT_SCALE[fruit];
 
-  // Where the fruit stands and how wide its shadow is, from the model's own bounds.
-  const bottom = useMemo(() => new Box3().setFromObject(model).min.y, [model]);
+  const scaleRef = useRef(scale);
+  scaleRef.current = scale;
 
   const rotate = (ax: number, ay: number) => {
     const spin = spinRef.current;
@@ -139,9 +135,7 @@ function Fruit({ fruit, apiRef }: Props) {
     };
   }, [gl]);
 
-  useFrame((state, dt) => {
-    // The fruit stays where it is: no bobbing. Only the shadow answers to the turning.
-    void state;
+  useFrame((_, dt) => {
     const im = impact.current;
     im.t += dt;
     // Damped wobble: a quick squash on impact that rings out in a few beats.
@@ -152,40 +146,8 @@ function Fruit({ fruit, apiRef }: Props) {
       g.rotation.set(im.dy * 0.16 * k, 0, -im.dx * 0.16 * k);
       g.scale.setScalar(scale * (1 - 0.06 * k));
     }
-    // The light is straight overhead, so the shadow is the fruit's own footprint on the floor:
-    // it follows the fruit as it turns, narrows and lightens as the fruit rises, and flinches on impact.
-    const s = shadowRef.current;
-    const body = spinRef.current;
-    if (s && body) {
-      footprint.setFromObject(body);
-      const rise = 0;
-      const fx = Math.max(0.5, footprint.max.x - footprint.min.x);
-      const fz = Math.max(0.5, footprint.max.z - footprint.min.z);
-      const cx = (footprint.max.x + footprint.min.x) / 2;
-      const cz = (footprint.max.z + footprint.min.z) / 2;
-      const grow = 1.18 - 0.1 * rise - 0.06 * k;
-      // the light is almost overhead, a little in front, so the shadow falls slightly behind
-      s.position.x = cx - 0.05;
-      s.position.z = cz - 0.1;
-      s.scale.set(fx * grow * 0.98, Math.max(0.5, fz * 0.8 * grow), 1);
-      (s.material as MeshBasicMaterial).opacity = 0.55 - 0.12 * rise - 0.08 * Math.abs(k);
-      // the shadow in three layers, like the real thing: a wide faint one, a mid-dark one, and a tight black core where it touches
-      const mid = midRef.current;
-      if (mid) {
-        mid.position.x = cx - 0.02;
-        mid.position.z = cz - 0.05;
-        mid.scale.set(fx * 0.86, Math.max(0.4, fz * 0.62), 1);
-        (mid.material as MeshBasicMaterial).opacity = 0.7 - 0.12 * Math.abs(k);
-      }
-      // A tight, dark core right under the fruit, where it nearly touches the floor.
-      const c = contactRef.current;
-      if (c) {
-        c.position.x = cx;
-        c.position.z = cz;
-        c.scale.set(fx * 0.66, Math.max(0.3, fz * 0.5), 1);
-        (c.material as MeshBasicMaterial).opacity = 1 - 0.3 * rise - 0.2 * Math.abs(k);
-      }
-    }
+    // the shadow follows every turn and every knock
+    if (spinRef.current) shadow.update(gl, spinRef.current, scale, fadeShadow());
 
     const d = drag.current;
     if (d.active) return;
@@ -258,7 +220,7 @@ function Fruit({ fruit, apiRef }: Props) {
         if (!spin) return null;
         return {
           quaternion: spin.quaternion.clone(),
-          scale,
+          scale: scaleRef.current,
           decals: decals.current.map((m) => ({ geometry: new BufferGeometry().copy(m.geometry), texture: (m.material as MeshStandardMaterial).map as Texture, order: m.renderOrder })),
         };
       },
@@ -278,22 +240,11 @@ function Fruit({ fruit, apiRef }: Props) {
       clearDecals();
       apiRef.current = null;
     };
-  }, [apiRef, camera, fruit, gl, model, raycaster, scene, scale]);
-
-  // The floor sits a little under the lowest point of the fruit.
-  const floorY = bottom * scale - 0.03;
+  }, [apiRef, camera, fruit, gl, model, raycaster, scene]);
 
   return (
     <>
-      <mesh ref={shadowRef} position={[0, floorY, 0]} rotation={[-Math.PI / 2, 0, 0]} material={shadowMat} renderOrder={-1}>
-        <planeGeometry args={[1, 1]} />
-      </mesh>
-      <mesh ref={midRef} position={[0, floorY + 0.001, 0]} rotation={[-Math.PI / 2, 0, 0]} material={shadowMat} renderOrder={-1}>
-        <planeGeometry args={[1, 1]} />
-      </mesh>
-      <mesh ref={contactRef} position={[0, floorY + 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]} material={contactMat} renderOrder={-1}>
-        <planeGeometry args={[1, 1]} />
-      </mesh>
+      <primitive object={shadow.floor} />
       <group ref={floatRef} scale={scale}>
         <group ref={spinRef}>
           <primitive object={model} />
@@ -310,7 +261,7 @@ export function preloadFruitModels(ids: FruitId[]) {
 
 export default function FruitScene({ fruit, apiRef, active = true }: Props) {
   return (
-    <Canvas frameloop={active ? 'always' : 'demand'} camera={{ position: [0, 1.3, 5.2], fov: 35 }} dpr={[1, 1.5]} gl={{ alpha: true, antialias: true }} style={{ touchAction: 'none' }}>
+    <Canvas frameloop={active ? 'always' : 'demand'} camera={{ position: [0, 1.3, 5.2], fov: 35 }} dpr={[1, 1.5]} gl={{ alpha: true, antialias: true }} onCreated={trustShaders} style={{ touchAction: 'none' }}>
       {/* Light falls from above: a strong key overhead, a cool sky fill and a faint warm bounce from the floor. */}
       <hemisphereLight args={['#ffffff', '#d9c9a8', 0.9]} />
       <directionalLight position={[0.5, 7, 2.5]} intensity={3.2} />

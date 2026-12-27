@@ -20,33 +20,6 @@
   }
 }
 
-// A new still fades in over the old one, instead of snapping.
-.still {
-  animation: still-in 0.6s var(--ease-out) both;
-}
-
-@keyframes still-in {
-  from {
-    opacity: 0;
-  }
-}
-
-// Collage frame: a plain thin edge, no second outline.
-.thin {
-  border-width: 4px;
-  border-radius: 18px;
-  outline: 0;
-}
-
-// No wide blurred glow here: it is repainted on every frame of the hover and makes it stutter. The accent edge below is enough.
-.thin:hover {
-  box-shadow: none;
-}
-
-.thin::after {
-  border-radius: 14px;
-}
-
 // The recording fades in over the still on hover.
 .video {
   opacity: 0;

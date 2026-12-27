@@ -1,17 +1,19 @@
-import { createContext, useCallback, useContext, useMemo, useRef, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { useReducedMotion } from 'motion/react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useFruit } from '@/theme/FruitContext';
-import { warmWish, wishReady } from '@/wish/warm';
+import { requestWishBuild, warmWish, wishReady } from '@/wish/warm';
+import { scrollStyle } from './calm';
 import { JuiceWipe, type WipeHandle } from './JuiceWipe';
+import { LoadingBar } from './LoadingBar';
 
 type Go = (to: string, after?: () => void) => void;
 
 const JuiceContext = createContext<Go>(() => undefined);
 
 export function scrollToId(id: string) {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  document.getElementById(id)?.scrollIntoView({ behavior: scrollStyle(), block: 'start' });
 }
 
 /**
@@ -20,17 +22,24 @@ export function scrollToId(id: string) {
  */
 export function JuiceProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
+  const opened = !!(state as { open?: string } | null)?.open;
   const reduce = useReducedMotion();
   const { fruit } = useFruit();
   const busy = useRef(false);
   const wipe = useRef<WipeHandle>(null);
+  // how far the Wish page has loaded, 0..1; null while no loading bar is shown
+  const [loading, setLoading] = useState<number | null>(null);
+  const wishLoaded = useRef(new Set<string>());
 
   const go = useCallback<Go>(
     (to, after) => {
       if (busy.current) return;
       if (to === pathname) {
-        after?.();
+        if (after) return after();
+        // already here: the same button brings you back to the top, and puts an opened project away
+        if (opened) navigate(to);
+        window.scrollTo({ top: 0, behavior: scrollStyle() });
         return;
       }
       if (reduce) {
@@ -41,24 +50,46 @@ export function JuiceProvider({ children }: { children: ReactNode }) {
       }
       busy.current = true;
       void (async () => {
-        // The juice covers the screen fast; while it does, the next page's code and models are fetched, so nothing
-        // loads in front of the visitor. A slow connection waits under the juice, but never longer than a moment.
-        const warm = to === '/wish' ? Promise.race([warmWish(fruit).catch(() => undefined), new Promise((r) => window.setTimeout(r, 1800))]) : to === '/works' ? import('@/pages/Works').catch(() => undefined) : Promise.resolve();
-        // going back to the landing page the pour runs the other way: the same juice, turned upside down
-        const dir = to === '/' && pathname === '/wish' ? 'up' : 'down';
-        await Promise.all([wipe.current?.cover(300, dir), warm]);
-        // Wish is built and drawn already (hidden); only if it is not yet is the juice held, and never for long
-        if (to === '/wish') await Promise.race([wishReady(), new Promise((r) => window.setTimeout(r, 1200))]);
-        // the page is switched in the very frame the juice closes, and the juice starts to leave at once: no pause
-        flushSync(() => navigate(to));
-        window.scrollTo({ top: 0, behavior: 'instant' });
-        await wipe.current?.reveal(400);
-        wipe.current?.set(false);
-        busy.current = false;
+        try {
+          const sleep = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
+          // Wish is heavy and is fetched only now, on request: the visitor sees a bar fill, and the juice pours when it is full.
+          if (to === '/wish' && !wishLoaded.current.has(fruit)) {
+            setLoading(0);
+            const ready = warmWish(fruit, (done) => setLoading((v) => Math.max(v ?? 0, done)))
+              .then(() => {
+                requestWishBuild();
+                return Promise.race([wishReady(), sleep(5000)]);
+              })
+              .then(() => wishLoaded.current.add(fruit))
+              .catch((error: unknown) => console.error(error));
+            // a slow or broken connection is not held here for ever
+            await Promise.race([ready, sleep(20000)]);
+            setLoading(1);
+            await sleep(350);
+          }
+          const warm = to.startsWith('/works') ? import('@/pages/Works').catch(() => undefined) : Promise.resolve();
+          // going back to the landing page the pour runs the other way: the same juice, turned upside down
+          const dir = to === '/' && pathname === '/wish' ? 'up' : 'down';
+          await Promise.all([wipe.current?.cover(300, dir), warm]);
+          setLoading(null);
+          // the page is switched in the very frame the juice closes, and the juice starts to leave at once: no pause
+          flushSync(() => navigate(to));
+          window.scrollTo({ top: 0, behavior: 'instant' });
+          await wipe.current?.reveal(400);
+          wipe.current?.set(false);
+        } catch (error) {
+          // whatever went wrong with the juice, the visitor still gets the page
+          console.error(error);
+          setLoading(null);
+          navigate(to);
+          wipe.current?.set(false);
+        } finally {
+          busy.current = false;
+        }
         after?.();
       })();
     },
-    [navigate, pathname, reduce, fruit],
+    [navigate, opened, pathname, reduce, fruit],
   );
 
   const value = useMemo(() => go, [go]);
@@ -66,6 +97,7 @@ export function JuiceProvider({ children }: { children: ReactNode }) {
   return (
     <JuiceContext.Provider value={value}>
       {children}
+      <LoadingBar value={loading} />
       <JuiceWipe ref={wipe} fruit={fruit} z={1000} />
     </JuiceContext.Provider>
   );

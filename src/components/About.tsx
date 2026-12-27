@@ -4,6 +4,7 @@ import { useContent } from '@/i18n/content';
 import { useT } from '@/i18n';
 import type { UiKey } from '@/i18n/ui';
 import { asset } from '@/data/projects';
+import { rise } from './rise';
 import { ToolIcon } from './ToolIcon';
 import { useNav } from './Juice';
 import { WipeButton } from './WipeButton';
@@ -55,11 +56,11 @@ export function About() {
   const t = useT();
   return (
     <section id="about" className={styles.about} aria-labelledby="about-title">
-      <h2 id="about-title" className={styles.title}>
+      <motion.h2 id="about-title" className={styles.title} {...rise()}>
         {about.title[0]}
         <br />
         {about.title[1]}
-      </h2>
+      </motion.h2>
 
       <div className={styles.grid}>
         <div className={styles.side}>

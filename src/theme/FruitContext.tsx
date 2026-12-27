@@ -4,22 +4,11 @@ import { DEFAULT_FRUIT, fruits, type FruitId } from './fruits';
 interface FruitState {
   fruit: FruitId;
   setFruit: (id: FruitId) => void;
-  chosen: boolean;
-  confirm: () => void;
 }
 
 const FruitContext = createContext<FruitState | null>(null);
 
 const KEY = 'fruit';
-
-function hasSaved(): boolean {
-  try {
-    const saved = localStorage.getItem(KEY);
-    return !!saved && fruits.some((f) => f.id === saved);
-  } catch {
-    return false;
-  }
-}
 
 function readInitial(): FruitId {
   try {
@@ -33,8 +22,6 @@ function readInitial(): FruitId {
 
 export function FruitProvider({ children }: { children: ReactNode }) {
   const [fruit, setFruitState] = useState<FruitId>(readInitial);
-  // Nobody is asked up front: the orange is the default and a note in the header invites a change, once.
-  const [chosen, setChosen] = useState(hasSaved);
 
   useEffect(() => {
     document.documentElement.dataset.fruit = fruit;
@@ -49,9 +36,7 @@ export function FruitProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const confirm = useCallback(() => setChosen(true), []);
-
-  const value = useMemo(() => ({ fruit, setFruit, chosen, confirm }), [fruit, setFruit, chosen, confirm]);
+  const value = useMemo(() => ({ fruit, setFruit }), [fruit, setFruit]);
   return <FruitContext.Provider value={value}>{children}</FruitContext.Provider>;
 }
 
