@@ -7,9 +7,10 @@ import type { FruitId } from '@/theme/fruits';
  *
  * `cover` pours the juice over the screen, `reveal` lets it run off the bottom. Each returns a promise.
  */
+export type Flow = 'down' | 'up';
 export interface WipeHandle {
-  /** dir 'down': juice pours from the top; 'up': the very same pour turned upside down, from the bottom. */
-  cover: (ms?: number, dir?: 'down' | 'up') => Promise<void>;
+  /** Which way the juice runs: 'down' from the top, 'up' from the bottom. */
+  cover: (ms?: number, dir?: Flow) => Promise<void>;
   reveal: (ms?: number) => Promise<void>;
   /** The opening: juice rises from the bottom like a glass filling, with a calm, living surface (no fingers). */
   rise: (to: number, ms: number, accelerate?: boolean) => Promise<void>;
@@ -101,7 +102,7 @@ const easeSine = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * t); // the gentle
 
 export const JuiceWipe = forwardRef<WipeHandle, { fruit: FruitId; z?: number; covered?: boolean; label?: string }>(function JuiceWipe({ fruit, z = 1000, covered = false, label }, ref) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const state = useRef({ top: 0, bottom: covered ? 1 : 0, raf: 0, fruit, dir: 'down' as 'down' | 'up', flat: false, exit: false });
+  const state = useRef({ top: 0, bottom: covered ? 1 : 0, raf: 0, fruit, dir: 'down' as Flow, flat: false, exit: false });
   state.current.fruit = fruit;
 
   const draw = () => {
@@ -112,7 +113,7 @@ export const JuiceWipe = forwardRef<WipeHandle, { fruit: FruitId; z?: number; co
     const { top, bottom } = state.current;
     const W = c.width;
     const H = c.height;
-    g.clearRect(0, 0, W, H);
+    g.clearRect(0, 0, c.width, c.height);
     if (bottom <= 0 || top >= 1) return;
     g.save();
     if (state.current.dir === 'up') {

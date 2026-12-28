@@ -5,7 +5,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useFruit } from '@/theme/FruitContext';
 import { requestWishBuild, warmWish, wishReady } from '@/wish/warm';
 import { scrollStyle } from './calm';
-import { JuiceWipe, type WipeHandle } from './JuiceWipe';
+import { JuiceWipe, type Flow, type WipeHandle } from './JuiceWipe';
 import { LoadingBar } from './LoadingBar';
 
 type Go = (to: string, after?: () => void) => void;
@@ -14,6 +14,12 @@ const JuiceContext = createContext<Go>(() => undefined);
 
 export function scrollToId(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: scrollStyle(), block: 'start' });
+}
+
+/** Opening a page, the juice runs down over the screen; going back to where you came from, it runs up again. */
+function wayTo(from: string, to: string): Flow {
+  if (to === '/') return 'up';
+  return from.startsWith('/works/') && to === '/works' ? 'up' : 'down';
 }
 
 /**
@@ -68,8 +74,7 @@ export function JuiceProvider({ children }: { children: ReactNode }) {
             await sleep(350);
           }
           const warm = to.startsWith('/works') ? import('@/pages/Works').catch(() => undefined) : Promise.resolve();
-          // going back to the landing page the pour runs the other way: the same juice, turned upside down
-          const dir = to === '/' && pathname === '/wish' ? 'up' : 'down';
+          const dir = wayTo(pathname, to);
           await Promise.all([wipe.current?.cover(300, dir), warm]);
           setLoading(null);
           // the page is switched in the very frame the juice closes, and the juice starts to leave at once: no pause

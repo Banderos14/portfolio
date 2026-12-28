@@ -25,7 +25,182 @@
   color: var(--ink);
 }
 
+// The juice lies over the word and shows only on its letters: "lighten" keeps the paper white and turns the ink into juice.
+// Everything here moves by transforms alone, so it can go on for ever without repainting the word.
+.juice {
+  position: absolute;
+  inset: -0.1em 0 20px;
+  overflow: hidden;
+  mix-blend-mode: lighten;
+}
+
+// the whole of it leans slowly from side to side, as in a glass that has just been put down
+.slosh {
+  position: absolute;
+  inset: 0 -4%;
+  transform-origin: 50% 100%;
+  animation: lean 7s ease-in-out infinite alternate paused;
+
+  svg {
+    position: absolute;
+    left: 0;
+    bottom: -0.03em;
+    width: 200%;
+    height: 0.44em;
+    max-width: none;
+    overflow: visible;
+    // out of sight under the letters until the word is uncovered
+    translate: 0 110%;
+    transition: translate 2s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: drift 11s linear infinite paused;
+  }
+
+  [data-full] > .juice > &,
+  [data-full] > .juice > & svg {
+    animation-play-state: running;
+  }
+
+  // light comes through it at the top and is lost towards the bottom
+  .front stop {
+    stop-color: var(--accent-deep);
+
+    &:nth-child(1) {
+      stop-color: var(--accent-bright);
+    }
+
+    &:nth-child(2) {
+      stop-color: var(--accent);
+    }
+  }
+
+  .middle {
+    opacity: 0.85;
+    animation-duration: 17s;
+    animation-direction: reverse;
+
+    stop {
+      stop-color: var(--accent);
+    }
+  }
+
+  .back {
+    animation-duration: 25s;
+
+    stop {
+      stop-color: var(--accent-bright);
+    }
+  }
+
+  .shine {
+    fill: none;
+    stroke: var(--accent-soft);
+    stroke-width: 2px;
+    opacity: 0.75;
+  }
+
+  .back .shine,
+  .middle .shine {
+    opacity: 0.35;
+  }
+
+  [data-full] > .juice > & .front {
+    translate: 0 31%;
+  }
+
+  [data-full] > .juice > & .middle {
+    translate: 0 25%;
+    transition-delay: 0.1s;
+  }
+
+  [data-full] > .juice > & .back {
+    translate: 0 20%;
+    transition-delay: 0.2s;
+  }
+}
+
+.bubble {
+  position: absolute;
+  bottom: 0;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  opacity: 0;
+  animation: rise 4s linear infinite paused;
+
+  [data-full] > .juice > & {
+    animation-play-state: running;
+  }
+}
+
+@keyframes drift {
+  0% {
+    transform: translate(0, 0);
+  }
+
+  25% {
+    transform: translate(-12.5%, 4%);
+  }
+
+  50% {
+    transform: translate(-25%, 0);
+  }
+
+  75% {
+    transform: translate(-37.5%, -4%);
+  }
+
+  100% {
+    transform: translate(-50%, 0);
+  }
+}
+
+@keyframes lean {
+  from {
+    transform: rotate(-0.5deg);
+  }
+
+  to {
+    transform: rotate(0.5deg);
+  }
+}
+
+// it swings a little on its way and is gone just under the surface
+@keyframes rise {
+  0% {
+    transform: translate(0, 100%);
+    opacity: 0;
+  }
+
+  15% {
+    opacity: 0.8;
+  }
+
+  50% {
+    transform: translate(60%, -400%);
+  }
+
+  85% {
+    opacity: 0.8;
+  }
+
+  100% {
+    transform: translate(-30%, -900%);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slosh,
+  .slosh svg,
+  .bubble {
+    animation: none;
+  }
+}
+
 .talk {
+  position: relative;
+  isolation: isolate;
+  background: var(--paper);
   margin: 0 0 20px;
   padding-bottom: 20px;
   border-bottom: 1px solid var(--line);

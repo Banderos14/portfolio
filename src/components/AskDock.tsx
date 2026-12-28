@@ -8,8 +8,7 @@ import styles from './AskDock.module.scss';
 
 /**
  * The small pill fixed to the bottom-left corner, like the reference: a label and the assistant icons.
- * It slides away once the "Ask your AI about me" block comes into view, and stays gone down to the end of the page —
- * there the same links are already on the screen.
+ * It belongs to the first screen: further down it would lie across the words, and the Ask block has the same links.
  */
 export function AskDock() {
   const t = useT();
@@ -19,10 +18,7 @@ export function AskDock() {
 
   useEffect(() => {
     const check = () => {
-      const ask = document.getElementById('ask');
-      if (!ask) return;
-      // gone as soon as the block's top has climbed into the lower part of the screen
-      setAway(ask.getBoundingClientRect().top < window.innerHeight * 0.85);
+      setAway(window.scrollY > window.innerHeight * 0.6);
     };
     check();
     window.addEventListener('scroll', check, { passive: true });

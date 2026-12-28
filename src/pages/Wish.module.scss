@@ -3,7 +3,27 @@
   height: 100vh;
   height: 100svh;
   overflow: hidden;
-  background: var(--paper);
+  // an old sheet of label paper: folded once, handled a lot
+  background: var(--paper) var(--wear-paper) center / cover no-repeat;
+}
+
+// the page is a label too: a printed double rim in the fruit's colour, rubbed off in places
+.rim {
+  position: absolute;
+  inset: 6px;
+  z-index: 0;
+  border: 3px solid var(--accent);
+  border-radius: 16px;
+  pointer-events: none;
+  mask: var(--wear-mask) center / cover;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border: 1px solid var(--accent-deep);
+    border-radius: 10px;
+  }
 }
 
 .hint {
@@ -12,7 +32,9 @@
   left: 0;
   right: 0;
   z-index: 3;
+  padding-inline: var(--pad);
   text-align: center;
+  text-wrap: balance;
   font-size: var(--fs-sm);
   color: var(--ink-2);
   pointer-events: none;
@@ -34,6 +56,8 @@
   letter-spacing: -0.03em;
   color: var(--ink);
   pointer-events: none;
+  // letterpress that has been scratched since
+  mask: var(--wear-mask) 12% 58% / 900px auto, linear-gradient(rgb(0 0 0 / 74%), rgb(0 0 0 / 74%));
 }
 
 .layer {
@@ -42,7 +66,7 @@
   z-index: 2;
   pointer-events: none;
   // it slides away on the compositor, so a busy main thread cannot hold it back
-  transition: transform 1.7s cubic-bezier(0.45, 0, 0.2, 1);
+  transition: transform 1.05s cubic-bezier(0.5, 0, 0.2, 1);
 
   &[data-released] {
     transform: translateY(-120%);
@@ -66,21 +90,95 @@
 }
 
 .sticker {
-  --size: clamp(72px, 9.6vw, 142px);
+  --size: calc(clamp(74px, 9.8vw, 146px) * var(--k, 1));
 
   position: absolute;
+  top: var(--y);
+  // however wide the sticker, it stays whole on a narrow screen
+  left: clamp(var(--size) / 2 + 8px, var(--x), 100% - var(--size) / 2 - 8px);
   z-index: 4;
   width: var(--size);
   margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
   touch-action: none;
   cursor: grab;
   filter: drop-shadow(0 8px 12px var(--shadow));
+  // `translate` is free: the drag and the arrival use `transform`
+  transition: translate 0.8s cubic-bezier(0.4, 0, 0.2, 1) calc(var(--i) * 25ms);
+
+  // on tiptoe with the fruit while the pointer is on the button
+  [data-poised] & {
+    translate: 0 -6px;
+  }
+
+  // and off with the page, one after another, a little ahead of it
+  [data-released] & {
+    translate: 0 -45vh;
+    transition: translate 0.8s cubic-bezier(0.5, 0, 0.2, 1) calc(var(--i) * 30ms);
+  }
 
   img {
     width: 100%;
     height: auto;
     pointer-events: none;
     user-select: none;
+  }
+}
+
+// the stickers on the fruit, small, in the order they were put on
+.used {
+  flex: 0 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  button {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+  }
+
+  img {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    transition: scale 0.3s var(--ease-out);
+  }
+
+  // a cross over the one the pointer is on
+  button::before,
+  button::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    width: 18px;
+    height: 2px;
+    background: var(--ink);
+    rotate: 45deg;
+    scale: 0 1;
+    transition: scale 0.25s var(--ease-out);
+  }
+
+  button::after {
+    rotate: -45deg;
+  }
+
+  button:focus-visible,
+  button:hover {
+    &::before,
+    &::after {
+      scale: 1;
+    }
+
+    img {
+      scale: 0.86;
+      opacity: 0.35;
+    }
   }
 }
 
@@ -97,10 +195,35 @@
   justify-content: center;
   width: max-content;
   max-width: calc(100% - 2 * var(--pad));
+
+  // pressed, it is gone at once: on its way up it would cross the face of the fruit
+  .layer[data-released] & {
+    scale: 0.94;
+    visibility: hidden;
+    transition: scale 0.16s ease-in, visibility 0s 0.16s;
+    animation: leave 0.16s ease-in forwards;
+  }
+}
+
+// the bar's own opacity belongs to its arrival, so this one goes over it
+@keyframes leave {
+  to {
+    opacity: 0;
+  }
 }
 
 @media (max-width: 700px) {
+  // under the logo and the fruit button, which take the first line here
+  .title {
+    top: 84px;
+  }
+
+  // clear of the row of used ones, which appears over the buttons
+  .sticker {
+    top: calc(var(--y) * 0.95 + 8px);
+  }
+
   .bar {
-    bottom: 28px;
+    bottom: 16px;
   }
 }

@@ -3,7 +3,7 @@
 
   position: relative;
   // the pause between the heading leaving and the next block
-  padding-bottom: 120px;
+  padding-bottom: clamp(160px, 30vh, 280px);
 }
 
 // Holds the heading while the cards pass. Three quarters of a screen, so the first card is already coming in underneath
@@ -22,6 +22,7 @@
 .title {
   text-align: center;
   font-size: var(--fs-2xl);
+  line-height: 0.88;
   color: inherit;
 }
 
@@ -156,29 +157,32 @@
 
 .meta {
   display: grid;
-  gap: 2px;
-  padding: 0 6px;
+  gap: 6px;
+  padding: 4px 8px 2px;
 }
 
 .name {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: var(--fs-md);
+  font-size: var(--fs-card);
   letter-spacing: -0.02em;
+  line-height: 1.1;
 }
 
 .field {
   // clear of "Turn over" in the corner
-  padding-right: 92px;
-  font-size: var(--fs-2xs);
+  padding-right: 96px;
+  font-size: var(--fs-xs);
+  line-height: 1.45;
   color: var(--ink-2);
 }
 
 .turn {
   position: absolute;
   right: 22px;
-  bottom: 12px;
-  font-size: var(--fs-2xs);
+  bottom: 14px;
+  font-size: var(--fs-xs);
+  line-height: 1.45;
   color: var(--ink-2);
 }
 
@@ -196,7 +200,7 @@
 .back {
   grid-template-rows: 1fr auto;
   align-content: start;
-  padding: 22px;
+  padding: 24px;
   background: var(--ink);
   color: var(--paper);
   border-color: var(--ink);
@@ -204,21 +208,17 @@
 }
 
 .text {
-  font-size: var(--fs-sm);
-  line-height: 1.35;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-card);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  text-wrap: pretty;
 }
 
-// The name sits in a thin accent ring, as on the reference.
 .who {
-  display: grid;
-  place-items: center;
-  justify-self: start;
-  width: 68px;
-  height: 68px;
-  border: 1.5px solid var(--accent);
-  border-radius: 50%;
-  font-size: var(--fs-2xs);
-  color: var(--ink-3);
+  font-size: var(--fs-xs);
+  color: var(--accent-bright);
 }
 
 // Upright screens: the same passage, the cards large, one under another and swaying a little from side to side.

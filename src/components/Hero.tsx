@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue, useMotionValueEvent, useScroll, useTransform, useReducedMotion, type MotionValue } from 'motion/react';
 import { useContent } from '@/i18n/content';
 import { useT } from '@/i18n';
 import { asset } from '@/data/projects';
-import { stickers, stickerUrl } from '@/wish/stickerData';
+import { stickerOf, type StickerId } from '@/wish/stickerData';
+import { useFruit } from '@/theme/FruitContext';
 import { FruitPicker } from './FruitPicker';
 import { scrollToId } from './Juice';
 import { useReady } from './Ready';
@@ -11,20 +12,21 @@ import { useMedia } from './useMedia';
 import { WipeButton } from './WipeButton';
 import styles from './Hero.module.scss';
 
+/** The middle of a card in percent of the screen, and its width in units (see --unit in the styles). */
 interface Spot {
-  left: number;
-  top: number;
+  x: number;
+  y: number;
   w: number;
 }
 
 interface DeskCard {
   src: string;
   alt: string;
-  /** Place on the desk, in percent of the screen, and the width in px (see --unit in the styles). */
   wide: Spot;
-  /** The same on a phone or an upright tablet, the width in vw at most. A card without it is left out there. */
+  /** The same on a phone or an upright tablet. A card without it is left out there. */
   tall?: Spot;
   rotate: number;
+  /** How near it lies: the nearer, the further it goes when the desk is dragged. */
   depth: number;
   /** Stickers from the Wish page: no frame. */
   bare?: boolean;
@@ -33,33 +35,59 @@ interface DeskCard {
 // Cards lie around the headline like objects on a desk. Dragging the background pans the whole desk: near cards
 // (higher depth) travel further and tilt, so it reads as 3D. No card starts under the headline, on any screen.
 const desk: DeskCard[] = [
-  // Wide: two rows of cards above and below, a column on each side, every card tilted only a couple of degrees
-  // (alternating), and in each group one card lies a little over its neighbour. Tall: a cluster above and one below.
-  { src: '/img/desk/tete.webp', alt: 'Tête-à-Tête Theatre homepage', wide: { left: 31.5, top: 10, w: 260 }, tall: { left: 33, top: 10, w: 40 }, rotate: -2, depth: 1 },
-  { src: '/img/desk/bearlycopy.webp', alt: 'BearlyCopy details view', wide: { left: 44, top: 13, w: 230 }, rotate: 2, depth: 0.8 },
-  { src: '/img/desk/nice_gadgets.webp', alt: 'Nice Gadgets catalogue', wide: { left: 62, top: 10, w: 250 }, tall: { left: 63, top: 17.5, w: 38 }, rotate: -2, depth: 1.2 },
-  { src: '/img/desk/portrait.webp', alt: 'Portrait of Anton', wide: { left: 3, top: 17, w: 190 }, tall: { left: 4, top: 12.5, w: 32 }, rotate: -3, depth: 0.7 },
-  { src: '/img/desk/soloway.webp', alt: 'Soloway', wide: { left: 8, top: 33, w: 250 }, tall: { left: 11, top: 19.5, w: 36 }, rotate: 2, depth: 1.1 },
-  { src: '/img/desk/mibike.webp', alt: 'MiBike landing page', wide: { left: 3, top: 62, w: 270 }, tall: { left: -5, top: 76, w: 44 }, rotate: -2, depth: 1.4 },
-  { src: '/img/desk/game_2048.webp', alt: '2048 game', wide: { left: 19, top: 73, w: 190 }, rotate: 3, depth: 0.7 },
-  { src: '/img/desk/brewhaus.webp', alt: 'Brewhaus coffee shop', wide: { left: 41, top: 75, w: 250 }, tall: { left: 13, top: 86, w: 42 }, rotate: -2, depth: 1.2 },
-  { src: '/img/desk/nice_cafe.webp', alt: 'Nice Café landing page', wide: { left: 76, top: 36, w: 250 }, tall: { left: 45, top: 77.5, w: 42 }, rotate: 2, depth: 1.3 },
-  { src: '/img/desk/portfolio.webp', alt: 'Portfolio v1', wide: { left: 70, top: 55, w: 260 }, rotate: -2, depth: 1 },
+  // Wide: thrown over the whole width, as much to the right of the headline as to the left, no two in line. Tall: a cluster
+  // above and one below.
+  { src: '/img/desk/tete.webp', alt: 'Tête-à-Tête Theatre homepage', wide: { x: 28, y: 18, w: 280 }, tall: { x: 53, y: 15, w: 40 }, rotate: -2, depth: 1 },
+  { src: '/img/desk/bearlycopy.webp', alt: 'BearlyCopy details view', wide: { x: 70, y: 77, w: 245 }, rotate: -3, depth: 0.9 },
+  { src: '/img/desk/nice_gadgets.webp', alt: 'Nice Gadgets catalogue', wide: { x: 64, y: 18.5, w: 235 }, tall: { x: 82, y: 22.5, w: 38 }, rotate: 2.5, depth: 1.1 },
+  { src: '/img/desk/portrait.webp', alt: 'Portrait of Anton', wide: { x: 8, y: 23, w: 180 }, tall: { x: 20, y: 16.5, w: 32 }, rotate: -4, depth: 0.7 },
+  { src: '/img/desk/soloway.webp', alt: 'Soloway', wide: { x: 15.5, y: 49, w: 260 }, tall: { x: 29, y: 24, w: 36 }, rotate: 3, depth: 1.1 },
+  { src: '/img/desk/mibike.webp', alt: 'MiBike landing page', wide: { x: 11.5, y: 77, w: 250 }, tall: { x: 17, y: 81.5, w: 44 }, rotate: -3, depth: 1.2 },
+  { src: '/img/desk/game_2048.webp', alt: '2048 game', wide: { x: 30, y: 74, w: 185 }, rotate: 4, depth: 0.7 },
+  { src: '/img/desk/brewhaus.webp', alt: 'Brewhaus coffee shop', wide: { x: 49, y: 87, w: 245 }, tall: { x: 34, y: 91.5, w: 42 }, rotate: -2, depth: 1.1 },
+  { src: '/img/desk/nice_cafe.webp', alt: 'Nice Café landing page', wide: { x: 87, y: 26, w: 260 }, tall: { x: 66, y: 83, w: 42 }, rotate: -2, depth: 1.2 },
+  { src: '/img/desk/portfolio.webp', alt: 'Portfolio v1', wide: { x: 86.5, y: 55, w: 240 }, rotate: 3, depth: 1 },
 ];
 
 // A few of the stickers, tucked behind the projects.
-const STICKER_SPOTS: Array<Pick<DeskCard, 'wide' | 'tall' | 'rotate' | 'depth'> & { id: string }> = [
-  { id: 'base', wide: { left: 21, top: 47, w: 100 }, tall: { left: 77, top: 9, w: 17 }, rotate: -6, depth: 0.5 },
-  { id: 'honey', wide: { left: 80, top: 21, w: 100 }, tall: { left: 83, top: 71, w: 15 }, rotate: 6, depth: 0.55 },
-  { id: 'rich', wide: { left: 30, top: 60, w: 105 }, rotate: 5, depth: 0.45 },
-  { id: 'shame', wide: { left: 91, top: 50, w: 95 }, tall: { left: 60, top: 89, w: 17 }, rotate: -6, depth: 0.5 },
+const STICKER_SPOTS: Array<Pick<DeskCard, 'wide' | 'tall' | 'rotate' | 'depth'> & { id: StickerId }> = [
+  { id: 'speed', wide: { x: 27.5, y: 44, w: 128 }, tall: { x: 84, y: 13, w: 22 }, rotate: -8, depth: 0.5 },
+  { id: 'payment', wide: { x: 73, y: 41, w: 98 }, tall: { x: 90.5, y: 74.5, w: 15 }, rotate: 7, depth: 0.55 },
+  { id: 'care', wide: { x: 46.5, y: 19, w: 118 }, rotate: 5, depth: 0.45 },
+  { id: 'motion', wide: { x: 91, y: 80, w: 92 }, tall: { x: 68.5, y: 93, w: 17 }, rotate: -6, depth: 0.5 },
 ];
-const stickerCards: DeskCard[] = STICKER_SPOTS.flatMap(({ id, ...spot }) => {
-  const s = stickers.find((st) => st.id === id);
-  return s ? [{ src: stickerUrl(s), alt: s.label, bare: true, ...spot }] : [];
+const stickerCards: DeskCard[] = STICKER_SPOTS.map(({ id, ...spot }) => {
+  const s = stickerOf(id);
+  return { src: s.src, alt: s.label, bare: true, ...spot };
 });
 // stickers first, so the projects sit in front of them
 const allCards = [...stickerCards, ...desk];
+
+const BREATH = 1250; // ms, in and out
+const RIPPLE = 170; // ms by which the furthest card is behind the nearest
+
+/**
+ * Choosing a fruit, whichever it is, is answered by the whole desk in one breath: every card is drawn a little towards the fruits
+ * and let go again, the near ones first. It starts and ends at rest; chosen again halfway, it goes on from where the cards are.
+ */
+function answer(ring: HTMLElement) {
+  const { innerWidth: vw, innerHeight: vh } = window;
+  ring.querySelectorAll<HTMLElement>(`.${styles.card}, .${styles.bare}`).forEach((card) => {
+    const { scale, translate } = getComputedStyle(card);
+    card.getAnimations().forEach((a) => a.id === 'breath' && a.cancel());
+    const box = card.getBoundingClientRect();
+    const dx = vw / 2 - (box.left + box.width / 2);
+    const dy = vh * 0.6 - (box.top + box.height / 2);
+    card.animate(
+      [
+        { scale, translate, easing: 'cubic-bezier(0.45, 0, 0.55, 1)' },
+        { scale: 0.96, translate: `${dx * 0.045}px ${dy * 0.045}px`, offset: 0.36, easing: 'cubic-bezier(0.4, 0, 0.15, 1)' },
+        { scale: 1, translate: '0px 0px' },
+      ],
+      { id: 'breath', duration: BREATH, delay: Math.min(1, Math.hypot(dx / vw, dy / vh) * 1.6) * RIPPLE, fill: 'backwards' },
+    );
+  });
+}
 
 interface ItemProps {
   card: DeskCard;
@@ -72,17 +100,18 @@ interface ItemProps {
 }
 
 function DeskItem({ card, spot, index, px, py, scrolled, ready }: ItemProps) {
-  const x = useTransform(px, (v) => v * card.depth);
-  const y = useTransform([py, scrolled], ([dy, sy]: number[]) => dy * card.depth - sy * 0.16 * card.depth);
-  const rotateY = useTransform(px, (v) => v * 0.03 * card.depth);
-  const rotateX = useTransform(py, (v) => v * -0.03 * card.depth);
-  const z = card.depth * 70;
+  const { depth } = card;
+  const x = useTransform(px, (v) => v * depth);
+  const y = useTransform([py, scrolled], ([dy, sy]: number[]) => dy * depth - sy * 0.16 * depth);
+  const rotateY = useTransform(px, (v) => v * 0.03 * depth);
+  const rotateX = useTransform(py, (v) => v * -0.03 * depth);
+  const z = depth * 70;
   // from the middle of the hero to this card's place
-  const fromX = ((50 - spot.left) / 100) * window.innerWidth;
-  const fromY = ((50 - spot.top) / 100) * window.innerHeight;
+  const fromX = ((50 - spot.x) / 100) * window.innerWidth;
+  const fromY = ((50 - spot.y) / 100) * window.innerHeight;
 
   return (
-    <motion.div className={styles.parallax} style={{ left: `${spot.left}%`, top: `${spot.top}%`, x, y, rotateX, rotateY, z }}>
+    <motion.div className={styles.parallax} style={{ left: `${spot.x}%`, top: `${spot.y}%`, x, y, rotateX, rotateY, z }}>
       <motion.div
         className={card.bare ? styles.bare : styles.card}
         style={{ width: `calc(${spot.w} * var(--unit))`, rotate: card.rotate }}
@@ -111,12 +140,27 @@ export function Hero() {
   const scrolled = useTransform(scrollY, (v) => (reduce ? 0 : Math.min(v, window.innerHeight)));
   const [covered, setCovered] = useState(false);
   useMotionValueEvent(scrollY, 'change', (v) => setCovered(v > window.innerHeight * 1.02));
+  // the desk answers a new fruit, not the one it opened with
+  const ring = useRef<HTMLDivElement>(null);
+  const { fruit } = useFruit();
+  const shown = useRef(fruit);
+  useEffect(() => {
+    if (shown.current === fruit) return;
+    shown.current = fruit;
+    if (ring.current && !reduce && !covered) answer(ring.current);
+  }, [fruit, reduce, covered]);
   const px = useMotionValue(0);
   const py = useMotionValue(0);
+  // a desk that was pulled aside lies in the middle again for whoever comes back up
+  useEffect(() => {
+    if (!covered) return;
+    px.set(0);
+    py.set(0);
+  }, [covered, px, py]);
 
   return (
     <section className={styles.hero} data-covered={covered || undefined} aria-label={t('hero.intro')}>
-      <div className={styles.desk}>
+      <div ref={ring} className={styles.desk}>
         {allCards.map((c, i) => {
           const spot = tall ? c.tall : c.wide;
           return spot && <DeskItem key={c.alt} card={c} spot={spot} index={i} px={px} py={py} scrolled={scrolled} ready={ready} />;

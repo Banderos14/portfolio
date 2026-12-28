@@ -21,7 +21,7 @@ export interface ContentOverlay {
   askQuestions: string[];
   proofCards: { field: string; back: string }[];
   askPrompt: (site: string) => string;
-  projects: Record<string, { context: string; short: string; desc: string; tags?: string[] }>;
+  projects: Record<string, { context: string; short: string; desc: string; tags?: string[]; image?: string }>;
   details: Record<string, { role: string; features?: string[]; how?: string[]; audience?: string; captions?: string[] }>;
 }
 

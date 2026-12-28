@@ -51,22 +51,6 @@
 
 .picture {
   display: block;
-
-  // a plain picture with no device frame, always the whole screen of the site: 16 by 9, nothing cut off
-  > div {
-    border: 0;
-    border-radius: var(--radius);
-    // a hairline, so a dark site does not melt into the dark stage
-    outline: 1px solid var(--work-edge);
-
-    &::after {
-      display: none;
-    }
-
-    &:hover {
-      box-shadow: none;
-    }
-  }
 }
 
 .words {

@@ -4,6 +4,7 @@
 
 import type { Lang } from '@/i18n';
 import type { FruitId } from '@/theme/fruits';
+import { recipes, type Recipe } from './recipes';
 
 let lang: Lang = 'en';
 export const setSceneLang = (next: Lang) => {
@@ -15,21 +16,21 @@ const pick = <T>(en: T, fr: T, ru: T): T => (lang === 'fr' ? fr : lang === 'ru' 
 const LOCALE: Record<Lang, string> = { en: 'en-US', fr: 'fr-FR', ru: 'ru-RU' };
 
 export const chalk = {
-  title: () => pick('WISH OF THE DAY', 'SOUHAIT DU JOUR', 'ЖЕЛАНИЕ ДНЯ'),
+  title: () => pick('PRESSED TO ORDER', 'PRESSÉ POUR TOI', 'ОТЖИМ НА ЗАКАЗ'),
   sub: () => pick('cold-pressed  ·  fresh  ·  today', 'pressé à froid  ·  frais  ·  du jour', 'холодный отжим  ·  свежее  ·  сегодня'),
-  /** The juice name and a line about the person who picks it, per fruit. */
+  /** The juice name and the character it gives a site, per fruit. */
   rows: (): Record<FruitId, [string, string]> => ({
     orange: [
       pick('ORANGE', 'ORANGE', 'АПЕЛЬСИН'),
-      pick('you are warm, sunny and a natural optimist', 'tu as de la chaleur, du soleil et un optimisme naturel', 'в тебе тепло, солнце и природный оптимизм'),
+      pick('for sites that greet you warmly', 'pour les sites qui accueillent avec chaleur', 'для сайтов, которые встречают тепло'),
     ],
     watermelon: [
       pick('WATERMELON', 'PASTÈQUE', 'АРБУЗ'),
-      pick('you are calm, generous and easy to love', 'tu as du calme, de la générosité et on t’aime facilement', 'в тебе спокойствие, щедрость, и тебя легко любить'),
+      pick('for sites that are not afraid to stand out', 'pour les sites qui osent se démarquer', 'для сайтов, которые не боятся выделиться'),
     ],
     kiwi: [
       pick('KIWI', 'KIWI', 'КИВИ'),
-      pick('you are curious, bold and a step ahead', 'tu as de la curiosité, de l’audace et un pas d’avance', 'в тебе любопытство, смелость и шаг вперёд'),
+      pick('for sites that feel fresh every time', 'pour les sites toujours aussi frais', 'для сайтов, которые всегда свежи'),
     ],
   }),
 };
@@ -41,7 +42,7 @@ const JUICE: Record<FruitId, [string, string, string]> = {
 };
 
 export const can = {
-  title: () => pick('Wish of the day', 'Souhait du jour', 'Желание дня'),
+  title: (gold: boolean) => (gold ? pick('Golden recipe', 'Recette en or', 'Золотой рецепт') : pick('Recipe for a site', 'Recette d’un site', 'Рецепт сайта')),
   /** The small print under the wish: batch number, fruit and date. */
   print: (fruit: FruitId, day: number, now: Date) => {
     const [en, fr, ru] = JUICE[fruit];
@@ -49,7 +50,21 @@ export const can = {
     const juice = pick(en, fr, ru);
     return pick(`batch no. ${day}  ·  ${juice}  ·  ${date}`, `lot n° ${day}  ·  ${juice}  ·  ${date}`, `партия № ${day}  ·  ${juice}  ·  ${date}`);
   },
+  /** The same line on a golden can: which secret recipe this is. */
+  goldPrint: (recipe: Recipe) => {
+    const n = recipes.length;
+    return `${pick(`secret recipe ${recipe.no} of ${n}`, `recette secrète ${recipe.no} sur ${n}`, `тайный рецепт ${recipe.no} из ${n}`)}  ·  ${recipe.name[lang]}`;
+  },
+  goldStamp: (): [string, string] => pick<[string, string]>(['SECRET', 'RECIPE'], ['RECETTE', 'SECRÈTE'], ['ТАЙНЫЙ', 'РЕЦЕПТ']),
   stamp: (): [string, string] => pick<[string, string]>(['COLD', 'PRESSED'], ['PRESSÉ', 'À FROID'], ['ХОЛОД', 'ОТЖИМ']),
+};
+
+/** The rack of secret recipes. */
+export const rack = {
+  title: () => pick('SECRET RECIPES', 'RECETTES SECRÈTES', 'ТАЙНЫЕ РЕЦЕПТЫ'),
+  name: (recipe: Recipe) => recipe.name[lang],
+  takes: (n: number) => pick(`${n} STICKERS`, `${n} AUTOCOLLANTS`, `${n} СТИКЕРА`),
+  band: () => pick('SECRET RECIPE', 'RECETTE SECRÈTE', 'ТАЙНЫЙ РЕЦЕПТ'),
 };
 
 /** Names on the jars of the shelf, in the same order as the English ones. */

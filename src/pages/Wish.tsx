@@ -1,19 +1,24 @@
-import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { asset } from '@/data/projects';
+import { AnimatePresence, motion, type MotionStyle } from 'motion/react';
 import type { Texture } from 'three';
 import { useNav } from '@/components/Juice';
 import { WipeButton } from '@/components/WipeButton';
-import { fruits } from '@/theme/fruits';
+import { fruits, type FruitId } from '@/theme/fruits';
 import { useLang } from '@/i18n';
 import type { UiKey } from '@/i18n/ui';
 import { useFruit } from '@/theme/FruitContext';
-import FruitScene, { preloadFruitModels, type SceneApi } from '@/wish/FruitScene';
+import FruitScene, { type SceneApi } from '@/wish/FruitScene';
 import { Juicer } from '@/wish/Juicer';
 import type { FruitExport } from '@/wish/FruitScene';
+import { quietFor } from '@/wish/quiet';
 import { startRelease } from '@/wish/release';
-import { playStick } from '@/wish/sound';
-import { makeWish } from '@/wish/wishText';
-import { loadAllStickerTextures, stickers, stickerUrl } from '@/wish/stickers';
+import { allowLater, playPeel, playStick, prepareSounds } from '@/wish/sound';
+import { findRecipe, type Recipe } from '@/wish/recipes';
+import { abilities, describeSite } from '@/wish/wishText';
+import { setOrder } from '@/wish/order';
+import { stickerOf, stickers, type StickerId } from '@/wish/stickerData';
+import { loadAllStickerTextures } from '@/wish/stickers';
 import { signalWishReady } from '@/wish/warm';
 import styles from './Wish.module.scss';
 
@@ -29,8 +34,10 @@ const SPOTS: Array<[number, number]> = [
 ];
 const spotFor = (i: number) => {
   const [x, y] = SPOTS[i % SPOTS.length];
-  return { left: `${x}%`, top: `${y}%` };
+  return { '--x': `${x}%`, '--y': `${y}%` };
 };
+
+const wear = { '--wear-paper': `url(${asset('img/wear/paper.webp')})`, '--wear-mask': `url(${asset('img/wear/mask.webp')})` } as CSSProperties;
 
 const ResetIcon = () => (
   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -44,13 +51,21 @@ export default function Wish({ active = true }: { active?: boolean }) {
   const nav = useNav();
   const apiRef = useRef<SceneApi | null>(null);
   const [textures, setTextures] = useState<Record<string, Texture>>({});
-  const [stuck, setStuck] = useState<string[]>([]);
-  // The film. It is built, unseen, as soon as there is a sticker on the fruit, and handed the finished fruit when the button is pressed.
-  const [film, setFilm] = useState<{ data: FruitExport; wish: string; srcs: string[] } | null>(null);
+  const [stuck, setStuck] = useState<StickerId[]>([]);
+  // The film. It is built once, unseen, while the page rests after opening, then kept: it is handed the finished fruit when the
+  // button is pressed and wound back afterwards. Another fruit changes only what is in it.
+  const [film, setFilm] = useState<{ fruit: FruitId; data: FruitExport; wish: string; gold: Recipe | null } | null>(null);
+  const filmLang = useRef(lang);
   // true from the press of the button: the page leaves and the film may start
   const [released, setReleased] = useState(false);
   // true once the film's own fruit is on screen: only then does the page's fruit step aside
   const [fruitGone, setFruitGone] = useState(false);
+  // the pointer (or the keyboard) is on the button: the fruit and the stickers get ready
+  const [poised, setPoised] = useState(false);
+  const poise = (on: boolean) => {
+    apiRef.current?.poise(on);
+    setPoised(on);
+  };
   const stage = useRef<HTMLDivElement>(null);
   const undoRelease = useRef<() => void>(() => undefined);
 
@@ -58,9 +73,9 @@ export default function Wish({ active = true }: { active?: boolean }) {
   const settle = () => {
     undoRelease.current();
     undoRelease.current = () => undefined;
-    setFilm(null);
     setReleased(false);
     setFruitGone(false);
+    poise(false);
   };
 
   // the site's header leaves with the rest of the page, at the moment the button is pressed
@@ -102,9 +117,9 @@ export default function Wish({ active = true }: { active?: boolean }) {
     return () => cancelAnimationFrame(raf);
   }, [loaded, fruit]);
 
-  // All three fruits are fetched in the background, so switching between them does not stall.
+  // the first sticker should not wait for its sound to be made
   useEffect(() => {
-    const id = window.setTimeout(() => preloadFruitModels(fruits.map((f) => f.id)), 2500);
+    const id = window.setTimeout(prepareSounds, 600);
     return () => window.clearTimeout(id);
   }, []);
 
@@ -131,15 +146,22 @@ export default function Wish({ active = true }: { active?: boolean }) {
     settle();
   }, [active]);
 
-  const stick = (id: string, x: number, y: number) => {
+  const stick = (id: StickerId, x: number, y: number) => {
     const tex = textures[id];
     if (!tex || !apiRef.current?.attach(x, y, tex)) return;
     playStick();
     setStuck((list) => [...list, id]);
   };
+  /** Take one off again: a tap on it, on the fruit or in the row over the button. */
+  const peel = (n: number) => {
+    if (released) return;
+    apiRef.current?.detach(n);
+    playPeel();
+    setStuck((list) => list.filter((_, i) => i !== n));
+  };
   // a tap, a click or Enter sticks one too, each a little way round the middle of the fruit so they do not pile up
   const dragged = useRef(false);
-  const stickNearMiddle = (id: string) => {
+  const stickNearMiddle = (id: StickerId) => {
     const box = stage.current?.getBoundingClientRect();
     if (!box) return;
     const turn = count * 2.4;
@@ -150,28 +172,36 @@ export default function Wish({ active = true }: { active?: boolean }) {
   const reset = () => {
     apiRef.current?.reset();
     setStuck([]);
-    setFilm(null);
+    poise(false);
   };
 
   const takeFruit = () => {
     const data = apiRef.current?.exportFruit();
     if (!data) return false;
-    setFilm({ data, wish: makeWish(stuck, lang), srcs: stuck.map((id) => stickerUrl(stickers.find((st) => st.id === id) ?? stickers[0])) });
+    filmLang.current = lang;
+    const gold = findRecipe(stuck);
+    setFilm({ fruit, data, gold, wish: describeSite(stuck, fruit, lang) });
     return true;
   };
 
-  // Build the film behind the page once the first sticker is on and its wobble is over, so the button starts it at once.
-  const prepare = count > 0 && active && !released && !film;
+  // Build the film behind the page while nobody is touching it, so neither the stickers nor the button have to wait for it.
+  const built = film?.fruit === fruit && filmLang.current === lang;
   useEffect(() => {
-    if (!prepare) return;
-    const id = window.setTimeout(takeFruit, 700);
-    return () => window.clearTimeout(id);
-  }, [prepare]);
+    if (built || !active || !loaded || released) return;
+    const start = performance.now();
+    const id = window.setInterval(() => {
+      const waited = performance.now() - start;
+      // a hand that never rests does not put it off for ever
+      if ((waited > 900 && quietFor(500)) || waited > 6000) takeFruit();
+    }, 120);
+    return () => window.clearInterval(id);
+  }, [built, active, loaded, released, fruit, lang, stuck]);
 
   const getWish = () => {
     if (released || !stage.current || !takeFruit()) return;
     // the fruit lets go of the floor and the page scrolls away at once; the film takes the fruit over a moment later
     undoRelease.current = startRelease(stage.current);
+    allowLater();
     setReleased(true);
   };
 
@@ -182,19 +212,21 @@ export default function Wish({ active = true }: { active?: boolean }) {
     apiRef.current?.reset();
   };
 
-  const hint =
-    count === 0
-      ? t('wish.dragHint', { fruit: the })
-      : t('wish.turnHint', { fruit: the });
+  // the can goes to Anton in plain words, a golden one too: the contact form opens with them written in
+  const send = () => {
+    if (count > 0) setOrder({ text: describeSite(stuck, fruit, lang), stickers: [...new Set(stuck)] });
+    nav.section('contact');
+  };
 
   return (
-    <main className={styles.wish} data-native-cursor>
+    <main className={styles.wish} style={wear} data-native-cursor>
+      <div className={styles.rim} aria-hidden="true" />
       {/* never set to 'visible': that would show the fruit through the hidden, prebuilt page, on top of another one */}
       <div ref={stage} className={styles.stage} style={fruitGone ? { visibility: 'hidden' } : undefined}>
-        <FruitScene key={fruit} fruit={fruit} apiRef={apiRef} active={active} />
+        <FruitScene fruit={fruit} apiRef={apiRef} onSticker={peel} active={active} />
       </div>
 
-      <div className={styles.layer} data-released={released || undefined} {...(released ? { inert: '' } : {})}>
+      <div className={styles.layer} data-released={released || undefined} data-poised={poised || undefined} {...(released ? { inert: '' } : {})}>
       <h1 className={styles.title}>
         {t('wish.title')}
       </h1>
@@ -203,10 +235,10 @@ export default function Wish({ active = true }: { active?: boolean }) {
         const spot = spotFor(i);
         return (
           <motion.button
-            key={`${fruit}-${s.id}`}
+            key={s.id}
             type="button"
             className={styles.sticker}
-            style={{ left: spot.left, top: spot.top }}
+            style={{ ...spot, '--i': i, '--k': s.scale } as MotionStyle}
             initial={{ opacity: 0, scale: 0.4, rotate: s.rotate - 30 }}
             animate={{ opacity: 1, scale: 1, rotate: s.rotate }}
             transition={{ type: 'spring', stiffness: 180, damping: 14, delay: 0.15 + i * 0.07 }}
@@ -216,7 +248,7 @@ export default function Wish({ active = true }: { active?: boolean }) {
             dragSnapToOrigin
             dragElastic={0.12}
             dragMomentum={false}
-            aria-label={t('wish.stickLabel', { label: s.label, fruit: the })}
+            aria-label={t('wish.stickLabel', { label: abilities[lang][s.id], fruit: the })}
             onDragEnd={(_, info) => {
               stick(s.id, info.point.x - window.scrollX, info.point.y - window.scrollY);
               // the click that ends a drag comes right after it
@@ -229,14 +261,14 @@ export default function Wish({ active = true }: { active?: boolean }) {
             }}
             onClick={() => !dragged.current && stickNearMiddle(s.id)}
           >
-            <img src={stickerUrl(s)} alt="" draggable={false} />
+            <img src={s.src} alt="" draggable={false} />
           </motion.button>
         );
       })}
 
       {count === 0 && (
         <p className={styles.hint} aria-live="polite">
-          {hint}
+          {t('wish.dragHint', { fruit: the })}
         </p>
       )}
 
@@ -250,9 +282,28 @@ export default function Wish({ active = true }: { active?: boolean }) {
             exit={{ opacity: 0, y: 16 }}
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
           >
-            <WipeButton arrow onClick={getWish}>
-              {t('wish.get')}
-            </WipeButton>
+            {/* what is on the fruit, in order. A tap takes one off. */}
+            <ul className={styles.used}>
+              {stuck.map((id, i) => {
+                const label = abilities[lang][id];
+                return (
+                  <li key={`${id}-${stuck.slice(0, i).filter((x) => x === id).length}`}>
+                    <button type="button" onClick={() => peel(i)} aria-label={t('wish.peel', { label })}>
+                      <img src={stickerOf(id).src} alt="" />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            {/* seen people read it on the can; this says it to those who listen */}
+            <p className="sr-only" aria-live="polite">
+              {describeSite(stuck, fruit, lang)}
+            </p>
+            <span onPointerEnter={() => poise(true)} onPointerLeave={() => poise(false)} onFocus={() => poise(true)} onBlur={() => poise(false)}>
+              <WipeButton arrow onClick={getWish}>
+                {t('wish.get')}
+              </WipeButton>
+            </span>
             <WipeButton onClick={reset} icon={<ResetIcon />}>
               {t('wish.reset')}
             </WipeButton>
@@ -261,23 +312,20 @@ export default function Wish({ active = true }: { active?: boolean }) {
       </AnimatePresence>
       </div>
 
-      <AnimatePresence>
-        {film && (
+      {film && (
           <Juicer
-            key="film"
             go={released}
-            fruit={fruit}
+            fruit={film.fruit}
             fruitName={fruitName}
             data={film.data}
-            stickerSrcs={film.srcs}
             wish={film.wish}
+            gold={film.gold}
             onBack={settle}
             onStart={() => setFruitGone(true)}
             onAgain={again}
-            onContact={() => nav.section('contact')}
+            onContact={send}
           />
-        )}
-      </AnimatePresence>
+      )}
     </main>
   );
 }

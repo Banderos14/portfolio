@@ -30,21 +30,32 @@ export const ui = {
   'fruit.kiwi.the': { en: 'the kiwi', fr: 'le kiwi', ru: 'киви' },
 
   // wish page
-  'wish.title': { en: 'Wish of the day', fr: 'Souhait du jour', ru: 'Желание дня' },
-  'wish.dragHint': { en: 'Drag a sticker onto {fruit}, or just tap it.', fr: 'Glisse un autocollant sur {fruit}, ou touche-le.', ru: 'Перетащи стикер на {fruit} или просто нажми на него.' },
-  'wish.turnHint': {
-    en: 'Turn {fruit} to stick on the other side.',
-    fr: 'Tourne {fruit} pour coller de l’autre côté.',
-    ru: 'Поверни {fruit}, чтобы приклеить стикер с другой стороны.',
-  },
-  'wish.stickLabel': { en: 'Stick “{label}” on {fruit}', fr: 'Coller « {label} » sur {fruit}', ru: 'Наклеить «{label}» на {fruit}' },
-  'wish.get': { en: 'Get today’s wish', fr: 'Obtenir le souhait du jour', ru: 'Получить желание дня' },
+  'wish.title': { en: 'Make a wish for your site', fr: 'Fais un vœu pour ton site', ru: 'Загадай свой сайт' },
+  'wish.dragHint': { en: 'Stick on {fruit} what your site should be good at. I’ll press it into a can.', fr: 'Colle sur {fruit} ce que ton site doit savoir faire. J’en ferai une canette.', ru: 'Наклей на {fruit} то, что должен уметь твой сайт. Я отожму это в банку.' },
+  'wish.peel': { en: 'Take off: {label}', fr: 'Décoller : {label}', ru: 'Снять: {label}' },
+  'wish.stickLabel': { en: 'Stick on {fruit}: a site that {label}', fr: 'Coller sur {fruit} : un site qui {label}', ru: 'Наклеить на {fruit}: сайт, который {label}' },
+  'wish.get': { en: 'Press my site', fr: 'Presser mon site', ru: 'Отжать мой сайт' },
   'wish.reset': { en: 'Reset', fr: 'Réinitialiser', ru: 'Сбросить' },
   'juicer.back': { en: 'Back', fr: 'Retour', ru: 'Назад' },
   'juicer.skip': { en: 'Skip', fr: 'Passer', ru: 'Пропустить' },
-  'juicer.contact': { en: 'Contact Anton', fr: 'Contacter Anton', ru: 'Написать Антону' },
+  'juicer.contact': { en: 'Send it to Anton', fr: 'L’envoyer à Anton', ru: 'Отправить Антону' },
   'juicer.drag': { en: 'Drag to turn the can', fr: 'Glisse pour faire tourner la canette', ru: 'Потяни, чтобы повернуть банку' },
-  'juicer.again': { en: 'Another wish', fr: 'Un autre souhait', ru: 'Ещё одно желание' },
+  'juicer.secret': {
+    en: 'Secret mixes of 2, 3 and 4 stickers turn the can to gold. Found {n} of {all}.',
+    fr: 'Des mélanges secrets de 2, 3 et 4 autocollants changent la canette en or. Trouvées : {n} sur {all}.',
+    ru: 'Тайные наборы из 2, 3 и 4 стикеров превращают банку в золотую. Найдено {n} из {all}.',
+  },
+  'juicer.gold': {
+    en: 'Secret recipe “{name}”. Found {n} of {all}.',
+    fr: 'Recette secrète « {name} ». Trouvées : {n} sur {all}.',
+    ru: 'Тайный рецепт «{name}». Найдено {n} из {all}.',
+  },
+  'juicer.goldAll': {
+    en: 'Secret recipe “{name}”. You have found all {all}!',
+    fr: 'Recette secrète « {name} ». Tu as trouvé les {all} !',
+    ru: 'Тайный рецепт «{name}». Найдены все {all}!',
+  },
+  'juicer.again': { en: 'Another can', fr: 'Une autre canette', ru: 'Ещё одна банка' },
 
   'lang.label': { en: 'Language', fr: 'Langue', ru: 'Язык' },
 
@@ -107,8 +118,8 @@ export const ui = {
   },
 
   // proof
-  'proof.title1': { en: 'In their words,', fr: 'Avec leurs mots,', ru: 'Их словами,' },
-  'proof.title2': { en: 'not mine.', fr: 'pas les miens.', ru: 'а не моими.' },
+  'proof.title1': { en: 'The results talk,', fr: 'Les résultats parlent,', ru: 'Говорят результаты,' },
+  'proof.title2': { en: 'not me.', fr: 'pas moi.', ru: 'а не я.' },
   'proof.turn': { en: 'Turn over', fr: 'Retourner', ru: 'Перевернуть' },
   'proof.turnLabel': { en: '{name}: turn over', fr: '{name} : retourner la carte', ru: '{name}: перевернуть карточку' },
 
@@ -164,6 +175,9 @@ export const ui = {
     fr: 'J’accepte que mon message serve à me répondre.',
     ru: 'Я согласен, что моё сообщение используется для ответа мне.',
   },
+  'contact.order': { en: 'From your can', fr: 'De ta canette', ru: 'Из твоей банки' },
+  'contact.orderText': { en: 'I would like this: {text}', fr: 'Voici ce que j’aimerais : {text}', ru: 'Мне нужен вот такой: {text}' },
+  'contact.orderDrop': { en: 'Remove', fr: 'Retirer', ru: 'Убрать' },
   'contact.submit': { en: 'Start the conversation', fr: 'Lancer la conversation', ru: 'Начать разговор' },
   'contact.sending': { en: 'Sending…', fr: 'Envoi…', ru: 'Отправляю…' },
   'contact.sent': { en: 'Sent. I’ll reply by email.', fr: 'Envoyé. Je répondrai par e-mail.', ru: 'Отправлено. Отвечу на почту.' },

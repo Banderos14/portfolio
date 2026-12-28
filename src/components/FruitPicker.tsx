@@ -10,11 +10,17 @@ import styles from './FruitPicker.module.scss';
 // The hint comes once the first screen has settled, stays long enough to be read twice, and is gone for good.
 const HINT_IN = 1300;
 const HINT_OUT = HINT_IN + 4600;
-const EASE = [0.16, 1, 0.3, 1] as const;
+
+// The words come and go letter by letter, each a soft puff: they condense out of the air, and later evaporate upwards.
+const letter = {
+  hidden: { opacity: 0, y: 8, filter: 'blur(5px)' },
+  shown: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] } },
+  gone: { opacity: 0, y: -12, filter: 'blur(6px)', transition: { duration: 0.65, ease: [0.4, 0, 0.6, 1] } },
+} as const;
 
 /**
  * The three fruits in the middle of the first screen: a click repaints the whole site in that fruit's colour.
- * What they are for is said under them for a few seconds when the site opens; then the words slip up behind the fruits.
+ * What they are for is said under them for a few seconds when the site opens; then the words evaporate.
  */
 export function FruitPicker() {
   const { fruit, setFruit } = useFruit();
@@ -34,7 +40,7 @@ export function FruitPicker() {
 
   return (
     <div className={styles.picker} role="group" aria-label={t('nav.fruit')}>
-      <div className={styles.fruits} data-hint={hint === 'on' || undefined}>
+      <div className={styles.fruits} data-hint={hint}>
         {fruits.map((f) => (
           <button
             key={f.id}
@@ -48,7 +54,7 @@ export function FruitPicker() {
               setHint('done');
             }}
           >
-            <FruitIcon fruit={f.id} size={44} />
+            <FruitIcon fruit={f.id} size={38} />
           </button>
         ))}
       </div>
@@ -57,11 +63,16 @@ export function FruitPicker() {
           <motion.span
             className={styles.hint}
             aria-hidden="true"
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0, transition: { duration: 0.8, ease: EASE } }}
-            exit={{ opacity: [1, 1, 0], y: -44, scale: 0.9, transition: { duration: 0.75, ease: [0.5, 0, 0.75, 0], opacity: { duration: 0.75, times: [0, 0.45, 0.95], ease: 'linear' } } }}
+            initial="hidden"
+            animate="shown"
+            exit="gone"
+            transition={{ staggerChildren: 0.022 }}
           >
-            {t('hero.pick')}
+            {[...t('hero.pick')].map((l, i) => (
+              <motion.span key={i} className={styles.letter} variants={letter}>
+                {l}
+              </motion.span>
+            ))}
           </motion.span>
         )}
       </AnimatePresence>

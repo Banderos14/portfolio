@@ -1,5 +1,5 @@
 .board {
-  max-width: 1400px;
+  max-width: 1536px;
   margin: 0 auto;
 }
 
@@ -117,29 +117,20 @@
   margin-top: 8px;
 }
 
-// Equal gaps both ways; the middle column sits lower and each card is turned a little, so the board reads as laid out by hand.
+// A calm gallery: straight rows, equal gaps, nothing tilted. All the movement is kept for the card under the pointer.
 .grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(32px, 3.6vw, 56px);
+  gap: 56px 24px;
   margin: 0;
-  padding: 0 0 48px;
+  padding: 0 0 96px;
   list-style: none;
 }
 
 .place {
   position: relative;
   display: grid;
-  gap: 12px;
   align-content: start;
-
-  &:nth-child(3n + 2) {
-    top: 40px;
-  }
-
-  &:nth-child(3n) {
-    top: 12px;
-  }
 }
 
 .card {
@@ -156,14 +147,25 @@
 .empty {
   aspect-ratio: 16 / 9;
   border: 1px dashed var(--work-edge);
-  border-radius: var(--radius);
+  border-radius: var(--radius-shot);
 }
 
 .name {
+  margin-top: 16px;
   font-family: var(--font-display);
   font-weight: 700;
   font-size: var(--fs-md);
   letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.line {
+  padding-right: 72px;
+  margin-top: 4px;
+  color: var(--work-dim);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+  text-wrap: balance;
 }
 
 @media (max-width: 900px) {
@@ -173,23 +175,16 @@
 
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px 20px;
+  }
 
-    .place:nth-child(n) {
-      top: 0;
-    }
-
-    .place:nth-child(2n) {
-      top: 24px;
-    }
+  .line {
+    padding-right: 0;
   }
 }
 
 @media (max-width: 560px) {
   .grid {
     grid-template-columns: minmax(0, 1fr);
-
-    .place:nth-child(n) {
-      top: 0;
-    }
   }
 }

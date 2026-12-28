@@ -25,20 +25,15 @@
   }
 }
 
-// Ink on light sections, paper on dark ones (the tone is sampled from the section underneath).
+// The logo is always there, so it takes its colour from whatever passes under it, point by point: ink on light, paper on dark.
+// The full name is blended with the page by "difference" (it only ever lies on paper and on pictures); --name turns into exactly
+// the ink on white. The mark is a stencil through which the page is seen blurred, without colour, inverted and pushed to the two ends.
 .logo {
   position: fixed;
   top: 22px;
   left: var(--edge);
   z-index: 101;
   color: var(--ink);
-  transition: color 0.3s var(--ease-out);
-
-  &[data-tone='light'] {
-    color: var(--paper);
-  }
-
-
   font-family: var(--font-display);
   font-weight: 700;
   font-size: var(--fs-logo);
@@ -55,7 +50,13 @@
 .word {
   display: inline-block;
   opacity: 1;
-  transition: opacity 0.12s ease;
+}
+
+.logo:not(:has([data-closed])) {
+  --name: #ebebeb;
+
+  color: var(--name);
+  mix-blend-mode: difference;
 }
 
 // The author's AS mark, drawn in the exact box of the letters it replaces.
@@ -65,10 +66,17 @@
   left: 0;
   top: 0.055em;
   height: 0.78em;
-  width: auto;
-  opacity: 0;
+  aspect-ratio: 155 / 146;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.12s ease;
+  background: var(--ink);
+  mask-size: 100% 100%;
+
+  @supports (backdrop-filter: invert(1)) or (-webkit-backdrop-filter: invert(1)) {
+    background: transparent;
+    -webkit-backdrop-filter: blur(3px) grayscale(1) invert(1) brightness(0.75) contrast(20);
+    backdrop-filter: blur(3px) grayscale(1) invert(1) brightness(0.75) contrast(20);
+  }
 }
 
 .name[data-closed] {
@@ -81,7 +89,7 @@
   }
 
   .mark {
-    opacity: 1;
+    visibility: visible;
   }
 }
 

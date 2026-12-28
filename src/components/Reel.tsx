@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { motion, useMotionValueEvent, useScroll, useTransform } from 'motion/react';
+import { motion, useScroll, useTransform } from 'motion/react';
 import { asset } from '@/data/projects';
 import { useT } from '@/i18n';
 import { wantsCalm } from './calm';
@@ -26,7 +26,6 @@ export function Reel() {
   const wordRef = useRef<SVGPathElement>(null);
   const sheet = useRef<SVGRectElement>(null);
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] });
-  const mediaRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   // The showreel is fetched and played only once the visitor has started to scroll towards it, never with the first screen.
@@ -85,18 +84,13 @@ export function Reel() {
     };
   }, [p]);
 
-  useMotionValueEvent(p, 'change', (v) => {
-    // Tells the header logo when the video covers the whole screen.
-    mediaRef.current?.setAttribute('data-covering', String(v > 0.7));
-  });
-
   const scale = useTransform(p, [0, ZOOM_END], [1.05, 1]);
   const capOpacity = useTransform(p, [0.78, 0.94], [0, 1]);
 
   return (
     <div ref={ref} className={styles.reel} data-reel>
       <div className={styles.pin}>
-        <div ref={mediaRef} className={styles.media} data-covering="false">
+        <div className={styles.media}>
           <motion.div className={styles.stack} style={{ scale }}>
             <video ref={videoRef} className={styles.media2} src={asset(small ? SHOWREEL_SMALL : SHOWREEL)} muted loop playsInline preload="none" poster={asset('/img/shots/showreel-poster.jpg')} />
           </motion.div>

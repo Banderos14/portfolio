@@ -1,25 +1,36 @@
-// The stickers: ready pictures (public/stickers/...). Each is used both as a draggable <img> and as a texture decal on the fruit.
+// The stickers: worn fruit labels, each standing for one thing a site can do. Two pictures of each: `src` lies on the page, with its
+// own light, shadow and lifted corner; `print` is the flat label, for the fruit and the can, where the scene's light falls on it.
 
 import { asset } from '@/data/projects';
 
-const sticker = (name: string) => asset(`stickers/${name}.webp`);
+export type StickerId = 'speed' | 'payment' | 'languages' | 'security' | 'motion' | 'care';
 
 export interface Sticker {
-  id: string;
+  id: StickerId;
   label: string;
-  svg: string;
   rotate: number;
-  /** A ready picture (public/stickers/...) instead of the drawn SVG. */
-  src?: string;
+  /** Its width against the others, so that wide and tall ones look the same size. */
+  scale: number;
+  src: string;
+  print: string;
 }
 
+const sticker = (id: StickerId, label: string, rotate: number, scale: number): Sticker => ({
+  id,
+  label,
+  rotate,
+  scale,
+  src: asset(`stickers/${id}.webp`),
+  print: asset(`stickers/${id}-print.webp`),
+});
+
 export const stickers: Sticker[] = [
-  { id: 'base', label: 'Це база', rotate: -5, svg: '', src: sticker('base') },
-  { id: 'cocoa', label: 'Cocoa cat', rotate: 6, svg: '', src: sticker('cocoa') },
-  { id: 'honey', label: 'No money, no honey', rotate: -4, svg: '', src: sticker('honey') },
-  { id: 'rich', label: 'Get rich or die trying', rotate: 5, svg: '', src: sticker('rich') },
-  { id: 'easy', label: 'Easy, easy', rotate: -6, svg: '', src: sticker('easy') },
-  { id: 'shame', label: 'Це ганьба, панове', rotate: 4, svg: '', src: sticker('shame') },
+  sticker('speed', 'Cold Chain', -5, 1.3),
+  sticker('payment', 'Farm Gate', 6, 0.98),
+  sticker('languages', 'Ripe', -4, 0.94),
+  sticker('security', 'Night Watch', 5, 1.0),
+  sticker('motion', 'Sunward', -6, 0.94),
+  sticker('care', 'Late Keeper', 4, 1.22),
 ];
 
-export const stickerUrl = (s: Sticker) => s.src ?? `data:image/svg+xml;utf8,${encodeURIComponent(s.svg)}`;
+export const stickerOf = (id: StickerId): Sticker => stickers.find((s) => s.id === id) ?? stickers[0];

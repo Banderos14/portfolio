@@ -13,6 +13,8 @@ export interface Project {
   tags: string[];
   image: string;
   focus: string;
+  /** Enlarges the picture round its focus, for a site that leaves most of the screen empty. */
+  zoom?: number;
   /** Optional screen recording that fades in on hover and plays in the reel. */
   video?: string;
   live?: string;
@@ -29,9 +31,9 @@ export const projects: Project[] = [
     status: 'In production',
     context: 'Client project',
     short: "Booking, payment and QR tickets for a theatre in Nice.",
-    desc: "A Russian-speaking French theatre in Nice was known mostly through social media: there was nowhere to see what was playing or to buy a ticket. I built that place: the programme, online booking and payment, QR tickets at the door and an admin panel for the team. Sales grew 2.5×, all booking and payment moved online, and in half a year the site paid back the cost of the productions. The audience base keeps growing, newsletters bring people back, and the theatre is preparing new shows.",
+    desc: "A Russian-speaking French theatre in Nice was known mostly through social media: there was nowhere to see what was playing or to buy a ticket. I built that place: the programme, online booking and payment, QR tickets at the door and an admin panel for the team. Between mid-August and December 2026 sales grew 2.5×, all booking and payment moved online, and in half a year the site paid back the cost of the productions. The audience base keeps growing, newsletters bring people back, and the theatre is preparing new shows.",
     tags: ['React', 'TypeScript', 'Firebase', 'Stripe', 'Resend'],
-    image: '/img/shots/tete-1.webp',
+    image: '/img/shots/tete-fr-1.webp',
     focus: '50% 50%',
     video: '/video/tete.mp4',
     live: 'https://www.theatre-teteatete.fr/',
@@ -50,21 +52,6 @@ export const projects: Project[] = [
     focus: '50% 50%',
     video: '/video/soloway.mp4',
     live: 'https://www.soloway-artspace.fr/',
-  },
-  {
-    slug: 'mibike',
-    title: 'MiBike',
-    year: 2026,
-    status: 'Live',
-    context: 'Figma to code',
-    short: "E-bike landing page, built from a Figma design.",
-    desc: "Figma-to-code landing page for an e-bike brand, with responsive layouts and scroll interactions.",
-    tags: ['HTML', 'SCSS', 'JavaScript'],
-    image: '/img/shots/mibike-1.webp',
-    focus: '50% 50%',
-    video: '/video/mibike.mp4',
-    live: 'https://banderos14.github.io/layout_landing-page/',
-    github: 'https://github.com/Banderos14/layout_landing-page/tree/develop',
   },
   {
     slug: 'nice_gadgets',
@@ -112,18 +99,19 @@ export const projects: Project[] = [
     github: 'https://github.com/Banderos14/Coffee-shop',
   },
   {
-    slug: 'game_2048',
-    title: '2048',
+    slug: 'mibike',
+    title: 'MiBike',
     year: 2026,
     status: 'Live',
-    context: 'Built from scratch',
-    short: "The 2048 game, written from scratch.",
-    desc: "2048 built from scratch, with tile movement and animations, keyboard and touch controls, and a local high score.",
-    tags: ['JavaScript', 'SCSS', 'HTML'],
-    image: '/img/shots/game_2048-1.webp',
+    context: 'Figma to code',
+    short: "E-bike landing page, built from a Figma design.",
+    desc: "Figma-to-code landing page for an e-bike brand, with responsive layouts and scroll interactions.",
+    tags: ['HTML', 'SCSS', 'JavaScript'],
+    image: '/img/shots/mibike-1.webp',
     focus: '50% 50%',
-    live: 'https://banderos14.github.io/js_2048_game/',
-    github: 'https://github.com/Banderos14/js_2048_game/tree/develop',
+    video: '/video/mibike.mp4',
+    live: 'https://banderos14.github.io/layout_landing-page/',
+    github: 'https://github.com/Banderos14/layout_landing-page/tree/develop',
   },
   {
     slug: 'portfolio',
@@ -138,6 +126,21 @@ export const projects: Project[] = [
     focus: '50% 50%',
     live: 'https://banderos14.github.io/',
     github: 'https://github.com/Banderos14/banderos14.github.io',
+  },
+  {
+    slug: 'game_2048',
+    title: '2048',
+    year: 2026,
+    status: 'Live',
+    context: 'Built from scratch',
+    short: "The 2048 game, written from scratch.",
+    desc: "2048 built from scratch, with tile movement and animations, keyboard and touch controls, and a local high score.",
+    tags: ['JavaScript', 'SCSS', 'HTML'],
+    image: '/img/shots/game_2048-1.webp',
+    focus: '50% 45%',
+    zoom: 1.35,
+    live: 'https://banderos14.github.io/js_2048_game/',
+    github: 'https://github.com/Banderos14/js_2048_game/tree/develop',
   },
   {
     slug: 'bearlycopy',

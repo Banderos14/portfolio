@@ -5,10 +5,14 @@
   background: transparent;
   overflow: hidden;
 
-  // being got ready behind the page: not seen, not in the way, out of reach of the keyboard
+  // being got ready behind the page: not seen, not in the way, out of reach of the keyboard. It appears at once and fades out.
   &[data-waiting] {
+    opacity: 0;
     visibility: hidden;
     pointer-events: none;
+    transition:
+      opacity 0.3s ease-out,
+      visibility 0s 0.3s;
   }
 }
 
@@ -48,6 +52,41 @@
   z-index: 1;
 }
 
+// The film is shown on the same worn print as the stickers: scratched, folded, its rim flaked off. It comes as the fruit lands, so
+// the first picture is still exactly the page's.
+.worn {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 58px solid transparent;
+  border-image: var(--wear-frame) 96 / 58px / 0 round;
+  opacity: 1;
+  pointer-events: none;
+  transition: opacity 0.5s var(--ease-out) 0.75s;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -58px;
+    background: var(--wear-scratches) center / cover no-repeat;
+    opacity: 0.62;
+  }
+
+  [data-waiting] & {
+    opacity: 0;
+    transition: none;
+  }
+
+  @media (max-width: 700px) {
+    border-width: 38px;
+    border-image-width: 38px;
+
+    &::before {
+      inset: -38px;
+    }
+  }
+}
+
 .hint {
   position: absolute;
   bottom: 92px;
@@ -56,6 +95,8 @@
   translate: -50% 0;
   display: inline-flex;
   align-items: center;
+  width: max-content;
+  max-width: calc(100% - 2 * var(--pad));
   gap: 10px;
   padding: 9px 18px 9px 12px;
   border: 1px solid var(--ink);
@@ -91,6 +132,35 @@
   }
 }
 
+// the secret of the page, in one quiet line on the counter
+.secret {
+  position: absolute;
+  left: var(--pad);
+  bottom: 36px;
+  z-index: 2;
+  max-width: 30ch;
+  color: var(--paper);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 60%);
+  text-wrap: balance;
+  pointer-events: none;
+
+  &[data-gold] {
+    font-weight: 600;
+  }
+}
+
+// no room beside the button on a phone: the line stands above it, centred
+@media (max-width: 800px) {
+  .secret {
+    right: var(--pad);
+    bottom: 144px;
+    max-width: none;
+    text-align: center;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hintIcon {
     animation: none;
@@ -107,4 +177,19 @@
   gap: 8px;
   flex-wrap: wrap;
   justify-content: center;
+}
+
+// closer together on a phone, where the can takes most of the height
+@media (max-width: 600px) {
+  .actions {
+    bottom: 26px;
+  }
+
+  .hint {
+    bottom: 82px;
+  }
+
+  .secret {
+    bottom: 136px;
+  }
 }

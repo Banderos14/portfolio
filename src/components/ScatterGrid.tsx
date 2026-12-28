@@ -27,7 +27,7 @@ export function ScatterGrid({ projects, more }: { projects: Project[]; more: Rea
     <ul className={styles.grid}>
       {projects.map((p, i) => (
         <motion.li key={p.slug} className={styles.card} {...rise()}>
-          <a className={styles.link} href={`#/works/${p.slug}`} onClick={open(`/works/${p.slug}`)} aria-label={t('cases.details', { title: p.title })} data-cursor="view">
+          <a className={styles.link} data-shot href={`#/works/${p.slug}`} onClick={open(`/works/${p.slug}`)} aria-label={t('cases.details', { title: p.title })} data-cursor="view">
             {/* the picture grows from 92% over about a second as it arrives */}
             <motion.span className={styles.picture} initial={{ scale: 0.92 }} whileInView={{ scale: 1 }} viewport={{ once: true, margin: '0px 0px -12% 0px' }} transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}>
               <ProjectShot project={p} sizes={SIZES[i]} />

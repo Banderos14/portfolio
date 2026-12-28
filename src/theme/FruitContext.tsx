@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { DEFAULT_FRUIT, fruits, type FruitId } from './fruits';
 
 interface FruitState {
@@ -9,6 +9,8 @@ interface FruitState {
 const FruitContext = createContext<FruitState | null>(null);
 
 const KEY = 'fruit';
+// a little longer than the fade itself (html[data-recolour] in global.scss)
+const RECOLOUR = 1000;
 
 function readInitial(): FruitId {
   try {
@@ -27,7 +29,11 @@ export function FruitProvider({ children }: { children: ReactNode }) {
     document.documentElement.dataset.fruit = fruit;
   }, [fruit]);
 
+  const fading = useRef(0);
   const setFruit = useCallback((id: FruitId) => {
+    document.documentElement.dataset.recolour = '';
+    window.clearTimeout(fading.current);
+    fading.current = window.setTimeout(() => delete document.documentElement.dataset.recolour, RECOLOUR);
     setFruitState(id);
     try {
       localStorage.setItem(KEY, id);

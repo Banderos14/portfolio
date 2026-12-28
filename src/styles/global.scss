@@ -124,14 +124,23 @@ svg {
 html[data-juicing] [data-chrome] {
   // the logo carries its way-back label below it, so it has further to go than its own height
   translate: 0 -140px;
-  transition: translate 1.7s cubic-bezier(0.45, 0, 0.2, 1);
+  transition: translate 0.9s cubic-bezier(0.5, 0, 0.2, 1);
 }
 
-// The header leaves on the way down and comes back on the way up, so it never lies on top of the text being read.
+// The menu leaves on the way down and comes back on the way up, so it never lies on top of the text being read. The logo stays.
 [data-chrome] {
   transition: translate 0.45s var(--ease-out);
 }
 
-html[data-chrome-hidden] [data-chrome]:not(:focus-within) {
+html[data-chrome-hidden] header[data-chrome]:not(:focus-within) {
   translate: 0 -220%;
+}
+
+// While another fruit is being chosen, and only then, the site's colour flows from the one to the other.
+html[data-recolour] {
+  transition: --accent 0.9s var(--ease-soft), --accent-deep 0.9s var(--ease-soft), --accent-bright 0.9s var(--ease-soft), --accent-soft 0.9s var(--ease-soft);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }

@@ -75,7 +75,21 @@
   display: grid;
   place-items: center;
   margin-left: -4px;
-  transition: transform 0.7s var(--ease);
+  overflow: hidden;
+  // it stays readable while the dark slab is under it
+  transition: color 0.35s var(--ease-out);
+}
+
+.iconOut,
+.iconIn {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  transition: transform 0.5s var(--ease);
+}
+
+.iconIn {
+  transform: translateX(150%);
 }
 
 // The wipe, measured on the reference: a slab the size of the whole button, tilted 15deg and parked below it.
@@ -123,9 +137,25 @@
   }
 }
 
-@media (hover: hover) {
-  .btn:hover .icon {
-    transform: rotate(180deg);
+.btn {
+  @include lit {
+    .icon {
+      color: var(--paper);
+    }
+
+    // start again: once round, the way the arrow points
+    .icon[data-move='turn'] .iconOut {
+      transform: rotate(-360deg);
+    }
+
+    // go back: the arrow leaves to the left and follows itself in from the right
+    .icon[data-move='back'] .iconOut {
+      transform: translateX(-150%);
+    }
+
+    .iconIn {
+      transform: none;
+    }
   }
 }
 

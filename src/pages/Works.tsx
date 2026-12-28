@@ -9,7 +9,7 @@ import { useNav } from '@/components/Juice';
 import { WorkBoard } from '@/components/WorkBoard';
 import { WipeButton } from '@/components/WipeButton';
 import { ProjectPage } from './ProjectPage';
-import { stickers, stickerUrl } from '@/wish/stickerData';
+import { stickers } from '@/wish/stickerData';
 import styles from './Works.module.scss';
 
 interface Placed {
@@ -49,7 +49,7 @@ function StickerTrail({ children }: { children: React.ReactNode }) {
           <motion.img
             key={p.key}
             className={styles.sticker}
-            src={stickerUrl(p.sticker)}
+            src={p.sticker.src}
             alt=""
             initial={{ scale: 0.2, opacity: 0, rotate: p.turn - 25 }}
             animate={{ scale: 1, opacity: 1, rotate: p.turn }}

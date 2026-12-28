@@ -72,7 +72,7 @@ function rowsFor(words: string[][] | null): Item[][] {
 /** One row builds itself as it comes up the screen, tied straight to the scroll. */
 function Row({ items }: { items: Item[] }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start 95%', 'start 60%'] });
+  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start 84%', 'start 48%'] });
   return (
     <span ref={ref} className={styles.row}>
       {items.map((item, i) => (
@@ -84,7 +84,7 @@ function Row({ items }: { items: Item[] }) {
 
 /**
  * The bridge from dark to light. Nothing is held or pinned: the section moves with the page, and each row lights up and opens
- * its photograph the moment it is seen. The colour change belongs to WorkStage, which also holds the projects above.
+ * its photograph once it is well up the screen, not at its very edge. The colour change belongs to WorkStage, which also holds the projects above.
  */
 export function Manifesto() {
   const { manifesto } = useContent();

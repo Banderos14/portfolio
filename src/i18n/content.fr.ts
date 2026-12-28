@@ -18,7 +18,7 @@ export const fr: ContentOverlay = {
       title: 'Réservation et paiements',
       problem: 'Des réservations gérées à la main.',
       detail:
-        'Réservation en ligne, paiements par carte via Stripe et billets QR que l’équipe scanne à l’entrée. Le tout tourne en production pour un théâtre à Nice : les spectateurs réservent et paient seuls, les ventes ont été multipliées par 2,5, et l’équipe voit chaque réservation en temps réel.',
+        'Réservation en ligne, paiements par carte via Stripe et billets QR que l’équipe scanne à l’entrée. Le tout tourne en production pour un théâtre à Nice : les spectateurs réservent et paient seuls, les ventes de billets ont été multipliées par 2,5 (de mi-août à décembre 2026), et l’équipe voit chaque réservation en temps réel.',
       tags: ['Parcours de réservation', 'Paiements Stripe', 'Billets QR'],
     },
     admin: {
@@ -58,7 +58,7 @@ export const fr: ContentOverlay = {
         'Je suis ingénieur frontend, j’ai 21 ans, je suis né en Ukraine et je vis actuellement à Nice. Je termine un master en informatique et, en parallèle, un programme full-stack à Mate Academy. J’ai commencé très tôt à travailler sur de vrais projets, pour apprendre ce que les cours et les livres n’enseignent pas : des exigences qui changent sans cesse, de vrais utilisateurs et la responsabilité d’un produit après son lancement. J’ai deux projets commerciaux. Le premier est la plateforme du Tête-à-Tête, un théâtre à Nice. Le second est le site de Soloway, un atelier et une école d’art, actuellement en développement.',
       ],
       product: [
-        'Je voulais de l’expérience sur de vrais projets, alors j’ai commencé à construire et à maintenir des produits web commerciaux : des pages d’atterrissage aux interfaces d’administration que des équipes utilisent chaque jour. Je prends en général un projet de bout en bout, de la conception et la mise en page jusqu’au paiement et au lancement. Le plus important est la plateforme du Tête-à-Tête, un théâtre à Nice. Les spectateurs réservent et paient en ligne et reçoivent des billets avec un code QR. L’équipe gère réservations, contrôle d’entrée et newsletters depuis une seule interface d’administration. Le système compte déjà plus de 250 utilisateurs inscrits et plus de 200 réservations, les ventes ont été multipliées par 2,5 et le site a remboursé le coût des spectacles en six mois.',
+        'Je voulais de l’expérience sur de vrais projets, alors j’ai commencé à construire et à maintenir des produits web commerciaux : des pages d’atterrissage aux interfaces d’administration que des équipes utilisent chaque jour. Je prends en général un projet de bout en bout, de la conception et la mise en page jusqu’au paiement et au lancement. Le plus important est la plateforme du Tête-à-Tête, un théâtre à Nice. Les spectateurs réservent et paient en ligne et reçoivent des billets avec un code QR. L’équipe gère réservations, contrôle d’entrée et newsletters depuis une seule interface d’administration. Le système compte déjà plus de 250 utilisateurs inscrits et plus de 200 réservations, les ventes de billets ont été multipliées par 2,5 (de mi-août à décembre 2026) et le site a remboursé le coût des spectacles en six mois.',
       ],
       direction: [
         'Ce qui m’attire dans le frontend, ce n’est pas seulement le design, que j’aime depuis l’enfance et pour lequel j’ai ma propre vision de ce que doit être l’aspect et la sensation d’un produit. Je m’intéresse aussi au lien entre les choix techniques et la façon dont les gens utilisent réellement un site : ce que cherchent les visiteurs, où un parcours devient flou, et ce qu’ils comptent faire ensuite. Les vrais projets m’ont appris à regarder au-delà d’un seul écran, vers tout le chemin d’une personne sur le site, de la première visite jusqu’au résultat (par exemple : réservé, payé, billet reçu), et vers ce qui se passe après le lancement. Ce qui compte pour moi, ce n’est pas seulement que ce soit beau, mais de livrer un produit qui fonctionne et que les gens trouvent simple et agréable à utiliser.',
@@ -77,15 +77,15 @@ export const fr: ContentOverlay = {
   proofCards: [
     {
       field: 'Secteur · Théâtre',
-      back: 'Avant : seulement les réseaux sociaux. Après : billets réservés et payés en ligne, ventes ×2,5, spectacles remboursés en six mois, un public qui grandit et de nouvelles créations.',
+      back: 'Du lancement à la mi-août à fin décembre 2026, les ventes de billets ont été multipliées par 2,5. Chaque place se réserve et se paie désormais en ligne.',
     },
     {
       field: 'Secteur · Atelier et école d’art',
-      back: 'Page d’atterrissage publiée sur son propre domaine. Le site commercial complet de l’atelier et école d’art est encore en développement.',
+      back: 'L’atmosphère de l’atelier, portée à l’écran : papier chaud, caractères calmes, vraies photographies. Un seul caractère, trois langues.',
     },
     {
       field: 'Secteur · Outils pour développeurs',
-      back: 'macOS 14+, Apple Silicon. Fonctionne hors ligne, sans compte. Garde la réponse finale d’un agent IA exactement telle qu’elle a été écrite.',
+      back: 'La dernière réponse d’un agent IA, mot pour mot et toujours à portée de main. Hors ligne, sans compte.',
     },
   ],
   askPrompt: (site: string) =>
@@ -94,7 +94,7 @@ export const fr: ContentOverlay = {
     tete_a_tete: {
       short: 'Réservation, paiement et billets QR pour un théâtre à Nice.',
       context: 'Projet client',
-      desc: 'Ce théâtre français russophone à Nice était surtout connu par les réseaux sociaux : aucun endroit pour voir les spectacles ni acheter un billet. J’ai construit cet endroit : la programmation, la réservation et le paiement en ligne, les billets QR à l’entrée et une interface d’administration pour l’équipe. Les ventes ont été multipliées par 2,5, réservation et paiement sont passés à 100 % en ligne, et en six mois le site a remboursé le coût des spectacles. Le public grandit, les newsletters le font revenir et le théâtre prépare de nouvelles créations.',
+      desc: 'Ce théâtre français russophone à Nice était surtout connu par les réseaux sociaux : aucun endroit pour voir les spectacles ni acheter un billet. J’ai construit cet endroit : la programmation, la réservation et le paiement en ligne, les billets QR à l’entrée et une interface d’administration pour l’équipe. De mi-août à décembre 2026, les ventes ont été multipliées par 2,5, réservation et paiement sont passés à 100 % en ligne, et en six mois le site a remboursé le coût des spectacles. Le public grandit, les newsletters le font revenir et le théâtre prépare de nouvelles créations.',
     },
     soloway: {
       short: 'Le site d’un atelier et école d’art à Nice, en trois langues.',

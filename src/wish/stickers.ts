@@ -1,9 +1,7 @@
 import { CanvasTexture, SRGBColorSpace, type Texture } from 'three';
-import { stickers, stickerUrl, type Sticker } from './stickerData';
+import { stickers, type Sticker } from './stickerData';
 
-export { stickers, stickerUrl, type Sticker } from './stickerData';
-
-/** Rasterise a sticker SVG into a texture for the decal. */
+/** Draw a label's flat print into a texture for the decal. */
 export function loadStickerTexture(s: Sticker): Promise<Texture> {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -24,7 +22,7 @@ export function loadStickerTexture(s: Sticker): Promise<Texture> {
       resolve(tex);
     };
     img.onerror = () => reject(new Error(`sticker ${s.id} failed to load`));
-    img.src = stickerUrl(s);
+    img.src = s.print;
   });
 }
 

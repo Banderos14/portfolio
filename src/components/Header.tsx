@@ -4,29 +4,32 @@ import { useLocation } from 'react-router-dom';
 import { fruits } from '@/theme/fruits';
 import { useFruit } from '@/theme/FruitContext';
 import { LANGS, useLang, type Lang } from '@/i18n';
-import { FruitIcon } from './FruitIcon';
+import { CurrentFruit, FruitIcon } from './FruitIcon';
 import { useNav } from './Juice';
 import { useMedia } from './useMedia';
 import { WipeButton } from './WipeButton';
 import styles from './Header.module.scss';
 
-// Paths of the author's own AS mark (the two letters fused into one shape), filled with the current text colour.
+// Paths of the author's own AS mark (the two letters fused into one shape), used as a stencil: see .mark in the styles.
 const MARK_A = 'M71.292 39.0537L55.7197 88.7559H71.292V115.46H47.3525L37.7842 146H0L49.0771 0.545898H71.292V39.0537Z';
 const MARK_S =
   'M87.292 54.9404C89.9892 55.8665 93.024 56.6775 96.3955 57.3721L109.11 60.1504C116.431 61.6785 122.886 63.7159 128.473 66.2627C134.108 68.8094 138.828 71.8422 142.633 75.3613C146.486 78.8805 149.4 82.9324 151.375 87.5166C153.35 92.1008 154.361 97.2411 154.409 102.937C154.361 111.919 152.001 119.629 147.329 126.065C142.657 132.502 135.938 137.434 127.172 140.86C118.454 144.287 107.93 146 95.6006 146C92.5712 146 89.6368 145.891 86.7979 145.678V116.822C89.3841 117.334 92.1737 117.592 95.167 117.592C99.9834 117.592 104.078 116.966 107.449 115.716C110.869 114.466 113.493 112.729 115.323 110.507C117.153 108.284 118.093 105.737 118.142 102.866C118.093 100.181 117.226 97.8886 115.54 95.9902C113.854 94.0455 111.253 92.3783 107.737 90.9893C104.27 89.5539 99.8385 88.2342 94.4443 87.0303L86.7979 85.3125V54.7637C86.9615 54.8219 87.1254 54.8832 87.292 54.9404ZM95.6729 0C107.136 3.11244e-05 117.082 1.8753 125.511 5.62598C133.988 9.33038 140.562 14.5397 145.234 21.2539C149.906 27.9681 152.29 35.7476 152.387 44.5918H118.142C117.66 39.4982 115.516 35.5394 111.711 32.7148C107.954 29.844 102.584 28.4082 95.6006 28.4082C92.2654 28.4082 89.3311 28.7102 86.7979 29.3125V0.411133C89.6655 0.137704 92.6239 0 95.6729 0Z';
+
+const MARK = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 155 146"><path d="${MARK_A}"/><path d="${MARK_S}"/></svg>`)}")`;
 
 const NAME = 'ANTON SHYSHENKO';
 // Letters that always stay: the initials.
 const KEEP = new Set([0, NAME.indexOf(' ') + 1]);
 // Indices that get typed or deleted, left to right.
 const TYPED = NAME.split('').map((_, i) => i).filter((i) => !KEEP.has(i));
-// One character every 34 ms, as on the reference.
-const TICK = 34;
+// Milliseconds per character: typed at a reading pace, deleted quickly, so it is short before the next section comes under it.
+const TYPE = 34;
+const DELETE = 18;
 
 /**
  * The name is plain text that is deleted one character at a time, from "ANTON SHYSHENKO" down to the two initials,
- * and typed back the same way. When only the initials are left they turn into the author's own AS mark (an SVG,
- * the two letters fused), set to the same height and in the same place as the letters it replaces.
+ * and typed back the same way. When only the initials are left they turn into the author's own AS mark (the two letters
+ * fused), set to the same height and in the same place as the letters it replaces.
  */
 function Logo({ short }: { short: boolean }) {
   const [n, setN] = useState(short ? 0 : TYPED.length);
@@ -34,7 +37,7 @@ function Logo({ short }: { short: boolean }) {
 
   useEffect(() => {
     if (n === target) return;
-    const t = window.setTimeout(() => setN((v) => v + Math.sign(target - v)), TICK);
+    const t = window.setTimeout(() => setN((v) => v + Math.sign(target - v)), n > target ? DELETE : TYPE);
     return () => window.clearTimeout(t);
   }, [n, target]);
 
@@ -46,10 +49,7 @@ function Logo({ short }: { short: boolean }) {
   return (
     <span className={styles.name} data-closed={closed || undefined} aria-hidden="true">
       <span className={styles.word}>{text}</span>
-      <svg className={styles.mark} viewBox="0 0 155 146" fill="currentColor">
-        <path d={MARK_A} />
-        <path d={MARK_S} />
-      </svg>
+      <span className={styles.mark} style={{ maskImage: MARK, WebkitMaskImage: MARK }} />
     </span>
   );
 }
@@ -116,7 +116,7 @@ function FruitSwitch() {
   const { fruit, setFruit } = useFruit();
   const { t } = useLang();
   return (
-    <SlideMenu id="fruit-panel" label={t('nav.fruit')} trigger={<FruitIcon fruit={fruit} size={22} />}>
+    <SlideMenu id="fruit-panel" label={t('nav.fruit')} trigger={<CurrentFruit fruit={fruit} size={22} />}>
       {(close) =>
         fruits
           .filter((f) => f.id !== fruit)
@@ -179,66 +179,8 @@ export function LangSwitch() {
   );
 }
 
-/**
- * The logo takes the opposite tone of whatever is under it: ink on light or fruit-coloured sections,
- * paper on dark ones. Blend modes cannot do this on a coloured section, so the background is sampled instead: while the page
- * scrolls (a few times a second is enough), when a section has finished changing colour, and when another page is opened.
- */
-function useLogoTone(pathname: string) {
-  const [tone, setTone] = useState<'dark' | 'light' | 'accent'>('dark');
-  useEffect(() => {
-    let timer = 0;
-    const setLight = (v: boolean) => setTone(v ? 'light' : 'dark');
-    const sample = () => {
-      timer = 0;
-      for (const el of document.elementsFromPoint(Math.max(96, Math.round(window.innerWidth * 0.084) + 24), 48)) {
-        // only the page itself counts: not the header, nor the loading screen fading away above it
-        if (el.closest('[data-chrome]') || !el.closest('main, footer')) continue;
-        if (el.closest('[data-accent]')) {
-          setTone('accent');
-          return;
-        }
-        if (el instanceof HTMLImageElement || el instanceof HTMLVideoElement) {
-          // Only the reel's full-screen video counts as a dark backdrop; other pictures are ignored.
-          // Over the reel's full-screen video the mark stays black, as on the reference.
-          if (el.closest('[data-covering="true"]')) {
-            setLight(false);
-            return;
-          }
-          continue;
-        }
-        const m = getComputedStyle(el).backgroundColor.match(/[\d.]+/g);
-        if (!m) continue;
-        const [r, g, b, a = '1'] = m.map(Number);
-        if (Number(a) < 0.5) continue;
-        setLight(0.2126 * r + 0.7152 * g + 0.0722 * b < 110);
-        return;
-      }
-      setLight(false);
-    };
-    const later = () => {
-      if (!timer) timer = window.setTimeout(sample, 100);
-    };
-    const faded = (e: TransitionEvent) => {
-      if (e.propertyName === 'background-color') later();
-    };
-    sample();
-    window.addEventListener('scroll', later, { passive: true });
-    window.addEventListener('resize', later);
-    document.addEventListener('transitionend', faded);
-    return () => {
-      window.removeEventListener('scroll', later);
-      window.removeEventListener('resize', later);
-      document.removeEventListener('transitionend', faded);
-      window.clearTimeout(timer);
-    };
-  }, [pathname]);
-  return tone;
-}
-
 export function Header() {
   const { pathname } = useLocation();
-  const tone = useLogoTone(pathname);
   const nav = useNav();
   const { fruit } = useFruit();
   const { t } = useLang();
@@ -251,18 +193,22 @@ export function Header() {
   const onWish = pathname === '/wish';
 
   useMotionValueEvent(scrollY, 'change', (v) => {
-    setScrolled(v > 120);
+    // two thresholds, so a page resting near one of them does not type and delete the name in turn
+    setScrolled((was) => v > (was ? 40 : 100));
     const before = lastY.current;
     if (Math.abs(v - before) < 4) return;
     lastY.current = v;
     document.documentElement.toggleAttribute('data-chrome-hidden', !onWish && v > before && v > 240);
   });
-  useEffect(() => document.documentElement.removeAttribute('data-chrome-hidden'), [pathname]);
+  useEffect(() => {
+    document.documentElement.removeAttribute('data-chrome-hidden');
+    setScrolled(window.scrollY > 100);
+  }, [pathname]);
 
   return (
     <>
-      {/* Kept outside <header> so its colour change is independent of the header's own layer. */}
-      <button type="button" className={styles.logo} data-chrome data-tone={tone} data-short={scrolled || narrow || onWish} onClick={() => nav.to('/')} aria-label={t('nav.logo')}>
+      {/* Kept outside <header>: the menu leaves while the page is read, the logo always stays. */}
+      <button type="button" className={styles.logo} data-chrome data-short={scrolled || narrow || onWish} onClick={() => nav.to('/')} aria-label={t('nav.logo')}>
         <Logo short={scrolled || narrow || onWish} />
         {onWish && (
           <span className={styles.back} aria-hidden="true">
@@ -279,7 +225,7 @@ export function Header() {
         ) : (
           <nav className={styles.nav} aria-label={t('nav.primary')}>
             {/* on a phone only its fruit is left, so that Work, the thing people come for, has room */}
-            <WipeButton onClick={() => nav.to('/wish')} label={t('nav.wish')} icon={<FruitIcon fruit={fruit} size={22} />}>
+            <WipeButton onClick={() => nav.to('/wish')} label={t('nav.wish')} icon={<CurrentFruit fruit={fruit} size={22} />}>
               {!phone && t('nav.wish')}
             </WipeButton>
             <WipeButton onClick={() => nav.to('/works')}>{t('nav.work')}</WipeButton>

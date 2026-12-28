@@ -11,8 +11,6 @@ import { WipeButton } from './WipeButton';
 import styles from './WorkBoard.module.scss';
 
 const STATUSES = ['In production', 'In development', 'Live', 'Concept', 'macOS app'];
-// a small turn for each place on the board: uneven to the eye, while the gaps between the places stay equal
-const TURNS = [-1.6, 1.2, -0.8, 1.4, -1.2, 0.9, -1, 1.6, -1.4];
 const FLY = { type: 'spring', stiffness: 170, damping: 26, mass: 0.9 } as const;
 
 /** The open project: short first, then everything about it. */
@@ -138,7 +136,7 @@ export function WorkBoard({ projects, selected, onSelect }: { projects: Project[
       <div ref={stage}>
         {open && (
           <div className={styles.stage}>
-            <motion.div key={`picture-${open.slug}`} layoutId={`work-${open.slug}`} className={styles.lifted} transition={FLY}>
+            <motion.div key={`picture-${open.slug}`} layoutId={`work-${open.slug}`} layoutDependency={selected} className={styles.lifted} transition={FLY}>
               {open.video ? (
                 <video src={asset(open.video)} poster={asset(open.image)} autoPlay={!wantsCalm()} controls={wantsCalm()} muted loop playsInline />
               ) : (
@@ -155,6 +153,9 @@ export function WorkBoard({ projects, selected, onSelect }: { projects: Project[
           <motion.li
             key={p.slug}
             layout="position"
+            // only a project being lifted out or put back moves the cards; without this they would also fly in from the corner
+            // each time the hidden page is shown
+            layoutDependency={selected}
             className={styles.place}
             data-open={p.slug === selected || undefined}
             initial={{ opacity: 0 }}
@@ -164,12 +165,13 @@ export function WorkBoard({ projects, selected, onSelect }: { projects: Project[
             {p.slug === selected ? (
               <button type="button" className={styles.empty} onClick={() => onSelect(null)} aria-label={t('works.close')} />
             ) : (
-              <motion.div layoutId={`work-${p.slug}`} className={styles.card} style={{ rotate: TURNS[i % TURNS.length] }} whileHover={{ scale: 1.03, rotate: 0 }} transition={FLY}>
-                <ProjectShot project={p} />
+              <motion.div layoutId={`work-${p.slug}`} layoutDependency={selected} className={styles.card} data-shot transition={FLY}>
+                <ProjectShot project={p} sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 33vw" />
                 <button id={`open-${p.slug}`} type="button" className={styles.hit} onClick={() => onSelect(p.slug)} aria-label={t('cases.details', { title: p.title })} data-cursor="view" />
               </motion.div>
             )}
             <span className={styles.name}>{p.title}</span>
+            <span className={styles.line}>{p.short}</span>
           </motion.li>
         ))}
       </ul>

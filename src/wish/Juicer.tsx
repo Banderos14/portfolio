@@ -1,10 +1,12 @@
-import { lazy, Suspense, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { asset } from '@/data/projects';
 import { motion } from 'motion/react';
 import { WipeButton } from '@/components/WipeButton';
 import { useLang } from '@/i18n';
 import type { FruitId } from '@/theme/fruits';
 import type { FruitExport } from './FruitScene';
 import type { JuiceApi } from './JuiceScene';
+import { countFound, found as foundBefore, recipes, type Recipe } from './recipes';
 import { setSceneLang } from './sceneText';
 import styles from './Juicer.module.scss';
 
@@ -14,8 +16,9 @@ interface Props {
   fruit: FruitId;
   fruitName: string;
   data: FruitExport;
-  stickerSrcs: string[];
   wish: string;
+  /** The secret recipe the stickers make, or null: then the can is an ordinary one. */
+  gold: Recipe | null;
   onBack: () => void;
   onAgain: () => void;
   onContact: () => void;
@@ -24,6 +27,8 @@ interface Props {
   /** The first frame is on screen: the page can let go of its own fruit and scroll away. */
   onStart: () => void;
 }
+
+const wear = { '--wear-frame': `url(${asset('img/wear/frame.webp')})`, '--wear-scratches': `url(${asset('img/wear/scratches.webp')})` } as CSSProperties;
 
 const ArrowLeft = () => (
   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -40,21 +45,37 @@ const Again = () => (
  * The wish, made as juice. The stickered fruit drops onto a board and is cut, the pieces fall into a blender,
  * and the juice is poured into a can whose label carries the stickers and the wish. The can turns left and right.
  */
-export function Juicer({ fruit, fruitName, data, stickerSrcs, wish, onBack, onAgain, onContact, onStart, go }: Props) {
+export function Juicer({ fruit, fruitName, data, wish, gold, onBack, onAgain, onContact, onStart, go }: Props) {
   const { lang, t } = useLang();
   // the words painted in the 3D scene are read from here when it builds its textures, so the language is set before it mounts
   setSceneLang(lang);
   const api = useRef<JuiceApi | null>(null);
   const [done, setDone] = useState(false);
-  const [accent, accentSoft] = useMemo(() => {
+  const [found, setFound] = useState(0);
+  // back on the page: the film waits for the next wish
+  useEffect(() => {
+    if (!go) setDone(false);
+  }, [go]);
+  const finish = () => {
+    setFound(countFound(gold));
+    setDone(true);
+  };
+  // what stands on the shelf as this film begins: the new find is not there yet, it arrives in the film
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const shelf = useMemo(foundBefore, [wish, gold, go]);
+  const count = { n: String(found), all: String(recipes.length) };
+  const secret = gold ? t(found === recipes.length ? 'juicer.goldAll' : 'juicer.gold', { ...count, name: gold.name[lang] }) : t('juicer.secret', count);
+  const [accent, accentDeep] = useMemo(() => {
     const css = getComputedStyle(document.documentElement);
-    return [css.getPropertyValue('--accent').trim() || '#ff8a1f', css.getPropertyValue('--accent-soft').trim() || '#ffe2c4'];
-  }, []);
+    return [css.getPropertyValue('--accent').trim() || '#ff8a1f', css.getPropertyValue('--accent-deep').trim() || '#cb4a10'];
+    // read again for every fruit: the page's colours change with it
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fruit]);
 
   return (
-    <motion.div className={styles.page} data-waiting={!go || undefined} data-native-cursor initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.3 } }}>
-      <motion.div className={styles.bar} initial={{ opacity: 0 }} animate={{ opacity: go ? 1 : 0 }} transition={{ delay: 1.2, duration: 0.5 }}>
-        <WipeButton onClick={onBack} icon={<ArrowLeft />}>
+    <div className={styles.page} data-waiting={!go || undefined} data-native-cursor {...(go ? {} : { inert: '' })}>
+      <motion.div className={styles.bar} initial={{ opacity: 0 }} animate={{ opacity: go ? 1 : 0 }} transition={go ? { delay: 1.2, duration: 0.5 } : { duration: 0.2 }}>
+        <WipeButton onClick={onBack} icon={<ArrowLeft />} iconMove="back">
           {t('juicer.back')}
         </WipeButton>
         <div className={styles.right}>
@@ -75,27 +96,34 @@ export function Juicer({ fruit, fruitName, data, stickerSrcs, wish, onBack, onAg
         <Suspense fallback={null}>
           <JuiceScene
             fruit={fruit}
+            lang={lang}
             data={data}
-            stickerSrcs={stickerSrcs}
             wish={wish}
+            gold={gold}
+            shelf={shelf}
             fruitName={fruitName}
             accent={accent}
-            accentSoft={accentSoft}
+            accentDeep={accentDeep}
             apiRef={api}
             go={go}
-            onReady={() => setDone(true)}
+            onReady={finish}
             onStart={onStart}
           />
         </Suspense>
       </div>
 
+      <div className={styles.worn} style={wear} aria-hidden="true" />
+
       {/* the wish is drawn on the can; this says it in words */}
       <p className="sr-only" role="status">
-        {done ? wish : ''}
+        {done ? `${gold ? gold.wish[lang] : wish} ${secret}` : ''}
       </p>
 
       {done && (
         <>
+          <motion.p className={styles.secret} data-gold={!!gold || undefined} aria-hidden="true" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: gold ? 0.2 : 1.2 }}>
+            {secret}
+          </motion.p>
           <motion.p className={styles.hint} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.3 }}>
             <span className={styles.hintIcon} aria-hidden="true">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -111,6 +139,6 @@ export function Juicer({ fruit, fruitName, data, stickerSrcs, wish, onBack, onAg
           </motion.div>
         </>
       )}
-    </motion.div>
+    </div>
   );
 }

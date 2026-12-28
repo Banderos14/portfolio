@@ -9,6 +9,8 @@ interface Props {
   /** chip: white label button · solid: dark label button · accent: icon-only square */
   variant?: 'chip' | 'solid' | 'accent';
   icon?: ReactNode;
+  /** what the icon does under the pointer: a full turn (start again), or it leaves to the left and comes back in (go back) */
+  iconMove?: 'turn' | 'back' | 'none';
   /** adds the fruit-coloured arrow square attached to the label; 'down' draws the arrow pointing down (the slide on hover stays sideways, as on the reference) */
   arrow?: boolean | 'down';
   /** icon-only arrow square (no label) */
@@ -45,14 +47,19 @@ function ArrowSquare({ down }: { down?: boolean }) {
  * Same build as the reference buttons: a white 40px plate, a 32px outlined label, and an optional arrow square.
  * On hover a tilted dark slab rises from below the button, straightening from 15deg to 0, and the label turns white.
  */
-export function WipeButton({ children, onClick, href, external, variant = 'chip', icon, arrow, square, label, type = 'button', disabled }: Props) {
+export function WipeButton({ children, onClick, href, external, variant = 'chip', icon, iconMove = 'turn', arrow, square, label, type = 'button', disabled }: Props) {
   const cls = [styles.btn, styles[variant], square && !children ? styles.iconOnly : ''].join(' ');
   const inner = (
     <>
       <span className={styles.wipe} aria-hidden="true" />
       {(children || icon) && (
         <span className={styles.mask} data-bare={!children || undefined}>
-          {icon && <span className={styles.icon}>{icon}</span>}
+          {icon && (
+            <span className={styles.icon} data-move={iconMove}>
+              <span className={styles.iconOut}>{icon}</span>
+              {iconMove === 'back' && <span className={styles.iconIn}>{icon}</span>}
+            </span>
+          )}
           {children && <span className={styles.label}>{children}</span>}
         </span>
       )}

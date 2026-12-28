@@ -19,7 +19,9 @@
 }
 
 .title {
-  margin: 0;
+  // the same column as the board of cards under it
+  max-width: 1536px;
+  margin: 0 auto;
   font-size: var(--fs-display);
   line-height: 0.88;
 }

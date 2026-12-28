@@ -1,24 +1,55 @@
 // All colours and type sizes live here. Components read them through var().
-// Fruit themes override --accent / --accent-soft / --pop on <html data-fruit>.
+// Fruit themes override the --accent family on <html data-fruit>.
 // The type scale mirrors the reference site (Archivo 700 headings, Schibsted Grotesk text), measured at 1440px.
 
+// Known to the browser as colours, these can be faded from one fruit to the next (html[data-recolour] in global.scss).
+@each $name in (accent, accent-deep, accent-bright, accent-soft) {
+  @property --#{$name} {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+  }
+}
+
+// Each fruit is a small family, sampled from the real fruit and stepped alike in OKLCH, so the three feel like siblings:
+//   accent         the flesh: large fills only, with ink on it
+//   accent-deep    lines, links and small words on white (4.5:1 and more)
+//   accent-bright  the same on the dark sections
+//   accent-soft    a quiet ground behind pictures; wash: barely a tint of white
+//   rind, pith     the skin and the white under it, one small detail at a time; seed: a near-black of the fruit's own
+// Bright, as the fruit is, yet all three at the same height: a lightness of about 0.7 at the full strength a screen can show.
 :root,
 [data-fruit='orange'] {
-  --accent: #ff7a00;
-  --accent-soft: #f4d9bd;
-  --pop: #0b3d91;
+  --accent: #fc6d03;
+  --accent-deep: #b94202;
+  --accent-bright: #ff903d;
+  --accent-soft: #fdd8b7;
+  --wash: #fef8f3;
+  --rind: #f8ac3d;
+  --pith: #fff3df;
+  --seed: #291a12;
 }
 
 [data-fruit='watermelon'] {
-  --accent: #f0435a;
-  --accent-soft: #efc4c6;
-  --pop: #0f6b3a;
+  --accent: #f83851;
+  --accent-deep: #c11435;
+  --accent-bright: #ff6f7a;
+  --accent-soft: #fed1d2;
+  --wash: #fff7f7;
+  --rind: #246e3a;
+  --pith: #eef6d2;
+  --seed: #2a191a;
 }
 
 [data-fruit='kiwi'] {
-  --accent: #55a825;
-  --accent-soft: #cfe3bd;
-  --pop: #5a1f8a;
+  --accent: #7fc00d;
+  --accent-deep: #447215;
+  --accent-bright: #a1da44;
+  --accent-soft: #d9eeb7;
+  --wash: #f7fbf1;
+  --rind: #785130;
+  --pith: #e9f2c4;
+  --seed: #1a2112;
 }
 
 :root {
@@ -73,9 +104,10 @@
   --fs-talk: min(calc((100vw - 64px) / var(--talk-length)), 340px);
   --talk-length: 5.5;
   --fs-nav-big: clamp(24px, 2.23vw, 32px);
-  --fs-quote: 140px;
+  --fs-quote: 240px;
 
   --radius: 8px;
+  --radius-shot: 14px; // pictures of the projects
   --radius-lg: 20px;
   --pad: clamp(20px, 2.22vw, 40px);
   // side inset of a content block: the page padding, or what is left of the width beyond a 1536px column (measured on the reference)
@@ -83,6 +115,7 @@
   --fs-lead: clamp(16px, 1.25vw, 18px);
   --ease: cubic-bezier(0.76, 0, 0.24, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-soft: cubic-bezier(0.45, 0, 0.2, 1); // starts as gently as it ends
 }
 
 :root[lang='fr'],

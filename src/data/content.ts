@@ -39,7 +39,7 @@ export const services: Service[] = [
     title: 'Booking & payments',
     problem: 'Reservations handled by hand.',
     detail:
-      'Online booking, card payments through Stripe and QR tickets that staff scan at the door. It runs in production for a theatre in Nice: visitors book and pay on their own, sales grew 2.5×, and the team sees every booking as it happens.',
+      'Online booking, card payments through Stripe and QR tickets that staff scan at the door. It runs in production for a theatre in Nice: visitors book and pay on their own, ticket sales grew 2.5× between mid-August and December 2026, and the team sees every booking as it happens.',
     tags: ['Booking flow', 'Stripe payments', 'QR tickets'],
   },
   {
@@ -92,7 +92,7 @@ export const about = {
       id: 'product',
       title: 'Product work',
       paragraphs: [
-        'I wanted experience on real projects, so I began building and maintaining commercial web products: from landing pages to admin panels that teams use every day. I usually take a project end to end, from design and layout to payments and launch. The largest is the platform for Tête-à-Tête, a theatre in Nice. Visitors book and pay online and get tickets with a QR code. The team runs bookings, check-in and newsletters from a single admin panel. The system already has more than 250 registered users and more than 200 bookings, sales are up 2.5× and the site has earned back the cost of the productions within six months.',
+        'I wanted experience on real projects, so I began building and maintaining commercial web products: from landing pages to admin panels that teams use every day. I usually take a project end to end, from design and layout to payments and launch. The largest is the platform for Tête-à-Tête, a theatre in Nice. Visitors book and pay online and get tickets with a QR code. The team runs bookings, check-in and newsletters from a single admin panel. The system already has more than 250 registered users and more than 200 bookings, ticket sales are up 2.5× (mid-August to December 2026) and the site has earned back the cost of the productions within six months.',
       ],
     },
     {
@@ -172,11 +172,11 @@ export const askQuestions = [
   'What happens after launch?',
 ];
 
-// TODO: replace with real client reviews. These cards only use facts from the existing portfolio.
+// Results, in my own words. No client is quoted here: a card becomes a real review once the client has written and approved one.
 export const proofCards = [
-  { name: 'Tête-à-Tête', field: 'Industry · Theatre', back: 'Before: only social media. After: tickets booked and paid online, sales up 2.5×, productions paid back in half a year, a growing audience and new shows ahead.' },
-  { name: 'Soloway', field: 'Industry · Art studio & school', back: 'Landing page published on its own domain. The full commercial website for the art studio and school is still in development.' },
-  { name: 'BearlyCopy', field: 'Industry · Developer tools', back: 'macOS 14+, Apple Silicon. Works offline, no account. Keeps an AI agent’s final answer exactly as written.' },
+  { name: 'Tête-à-Tête', field: 'Industry · Theatre', back: 'Ticket sales grew 2.5× from the launch in mid-August to the end of December 2026. Every seat is now booked and paid for online.' },
+  { name: 'Soloway', field: 'Industry · Art studio & school', back: 'A studio’s own atmosphere, carried onto the screen: warm paper, quiet type, real photographs. One character in three languages.' },
+  { name: 'BearlyCopy', field: 'Industry · Developer tools', back: 'An AI agent’s final answer, kept word for word and one shortcut away. It works offline and asks for no account.' },
 ];
 
 export const askPrompt = `Review the portfolio of Anton Shyshenko at ${SITE}. What is verified, what is only a claim, and what should I ask him directly?`;
