@@ -12,8 +12,8 @@ export interface Project {
   /** One line for the cards. */
   short: string;
   /** The landing page's own words about it, paragraph by paragraph, and what stands out (the word or figure, then what it means). */
+  /** The landing page's own words about it, paragraph by paragraph. */
   landing?: string[];
-  figures?: Array<[string, string]>;
   tags: string[];
   image: string;
   focus: string;
@@ -39,11 +39,6 @@ export const projects: Project[] = [
     status: 'In production',
     context: 'Client project',
     short: 'Booking, payment and QR tickets for a theatre in Nice.',
-    figures: [
-      ['×2.5', 'ticket sales, mid-August to December 2026'],
-      ['Online', 'most bookings and payments happen here'],
-      ['6 months', 'to earn back the cost of the productions'],
-    ],
     desc: 'Tête-à-Tête stages plays in Russian in Nice. I designed and built the site where a visitor does everything in one go: chooses a play, books seats, pays by card and receives a ticket with a QR code. The team, for its part, runs bookings, welcomes guests at the door and sends invitations to new productions, all from a single panel.',
     landing: [
       'Tête-à-Tête stages plays in Russian in Nice. I designed and built the site that takes a visitor all the way, from A to Z: choose a play, book the seats, pay by card and receive a ticket with a QR code. The team runs bookings, welcomes guests at the door and invites them to new productions from a single panel.',
@@ -65,11 +60,6 @@ export const projects: Project[] = [
     status: 'In development',
     context: 'Client project',
     short: 'Website of an art studio and school in Nice.',
-    figures: [
-      ['Multilingual', 'Russian, Ukrainian and French'],
-      ['Instant', 'a request from the site reaches the team in Telegram'],
-      ['Online school', 'a platform of its own, already in development'],
-    ],
     desc: 'Soloway brings singing, dance, theatre, drawing and creative workshops together under one roof. The site shows what is taught here, who teaches it and what goes on behind the scenes: in short videos from classes and performances, and in the story of how the space itself came to be. It is already live. The next stage, a separate online platform for the Soloway school, is in development.',
     landing: [
       'A large art space in Nice that brings singing, dance, theatre, drawing and creative workshops together under one roof. The site shows what is taught here, who teaches it and how the studio lives behind the scenes: in short videos of classes and performances, and in the story of how the space itself was made.',
@@ -109,10 +99,6 @@ export const projects: Project[] = [
     status: 'Live',
     context: 'Own build',
     short: "Coffee house landing page with a 3D bean that turns as you scroll.",
-    figures: [
-      ['3D bean', 'built in Blender'],
-      ['7 sections', 'it leads you through'],
-    ],
     landing: [
       'I love experimenting with 3D: it gives a site its zest, as long as there is logic behind it. So I modelled a coffee bean in Blender, brought it to the web with Three.js and built the concept of a coffee house around it. The bean lives in one still scene behind the page, and the sections pass over it.',
       'There is 3D in the portfolio you are looking at, too. On its Wish page, models prepared in Blender come together in a cut-scene of their own.',

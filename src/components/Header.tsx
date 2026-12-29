@@ -210,7 +210,8 @@ export function Header() {
 
   useMotionValueEvent(scrollY, 'change', (v) => {
     // two thresholds, so a page resting near one of them does not type and delete the name in turn
-    setScrolled((was) => v > (was ? 40 : 100));
+    // (on Work the large title comes under it sooner than anything on the landing page)
+    setScrolled((was) => v > (was ? 40 : onWork ? 56 : 100));
     const before = lastY.current;
     if (Math.abs(v - before) < 4) return;
     lastY.current = v;
@@ -226,14 +227,6 @@ export function Header() {
       {/* Kept outside <header>: the menu leaves while the page is read, the logo always stays. */}
       <button type="button" className={styles.logo} data-chrome data-short={scrolled || narrow || onWish} onClick={() => nav.to('/')} aria-label={t('nav.logo')}>
         <Logo short={scrolled || narrow || onWish} />
-        {onWish && (
-          <span className={styles.back} aria-hidden="true">
-            <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M6 10V2M2.5 5.5 6 2l3.5 3.5" />
-            </svg>
-            <span className={styles.backLabel}>{t('nav.back')}</span>
-          </span>
-        )}
       </button>
       <header className={styles.header} data-chrome>
         {onWish ? (
@@ -246,9 +239,14 @@ export function Header() {
               </WipeButton>
             )}
             {/* on a phone only its fruit is left, so that Work, the thing people come for, has room */}
-            <WipeButton onClick={() => nav.to('/wish')} label={t('nav.wish')} icon={<CurrentFruit fruit={fruit} size={22} />}>
-              {!phone && t('nav.wish')}
-            </WipeButton>
+            <span className={styles.tipped}>
+              <WipeButton onClick={() => nav.to('/wish')} label={`${t('nav.wish')}: ${t('wish.title')}`} icon={<CurrentFruit fruit={fruit} size={22} />}>
+                {!phone && t('nav.wish')}
+              </WipeButton>
+              <span className={styles.tip} aria-hidden="true">
+                {t('wish.title')}
+              </span>
+            </span>
             {!(onWork && phone) && <WipeButton onClick={() => nav.to('/works')}>{t('nav.work')}</WipeButton>}
             <span className={styles.hideSm}>
               <WipeButton onClick={() => nav.section('ask')}>{t('nav.ask')}</WipeButton>

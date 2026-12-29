@@ -2,11 +2,20 @@
   position: fixed;
   inset: 0;
   z-index: 2000;
+  // (a popover comes with a box of its own)
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: none;
+  color: inherit;
   pointer-events: none;
-}
 
-:global(body[data-native-cursor]) .root {
-  display: none;
+  &[data-hidden] {
+    visibility: hidden;
+  }
 }
 
 .follow {
@@ -48,6 +57,18 @@
   border-radius: 50%;
   filter: none;
   transition: border-color 0.4s var(--ease-out);
+}
+
+:global(body[data-cursor-rim]) {
+  .dot {
+    box-shadow: 0 0 0 2px var(--paper);
+  }
+
+  .ring {
+    box-shadow:
+      0 0 0 1.5px var(--paper),
+      inset 0 0 0 1.5px var(--paper);
+  }
 }
 
 :global(body[data-cursor-ink]) {

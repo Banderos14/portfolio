@@ -79,12 +79,34 @@ function placeOf(g: BufferGeometry) {
   return { mid, turn, size };
 }
 
-/** Where the k-th of n stickers goes on the can: round its upper half from the front, three of them seen at once. */
+/**
+ * The first three go over the paper label, side by side, seen at once. All the others share the back of the can, where there is no
+ * label, from its shoulder to its foot. For so many stickers, the rows they lie in, from the top: how many in each.
+ */
+const FRONT = 3;
+const BACK_ROWS = [[], [1], [1, 1], [1, 1, 1], [2, 2], [2, 1, 2], [2, 2, 2], [2, 3, 2], [3, 2, 3], [3, 3, 3]];
+const BACK = { top: CAN_Y1 - 0.44, bottom: 0.5, half: 1.2 }; // heights of the first and last row; how far to each side of the middle, in radians
+
+/** Where the k-th of n stickers goes on the can. */
 function onCan(k: number, n: number) {
-  const gap = Math.min(0.8, (Math.PI * 2) / n);
-  const angle = (k - (n - 1) / 2) * gap + (n > 1 ? (rnd(k, 41) - 0.5) * gap * 0.2 : 0);
-  const y = CAN_Y1 - 0.44 - (n > 1 ? rnd(k, 42) * 0.24 : 0.12);
-  return { angle, y, lean: (rnd(k, 43) - 0.5) * (n > 1 ? 0.62 : 0.24), size: 0.62 };
+  const size = 0.62;
+  const front = Math.min(n, FRONT);
+  if (k < front) {
+    const angle = (k - (front - 1) / 2) * 0.8 + (front > 1 ? (rnd(k, 41) - 0.5) * 0.16 : 0);
+    const y = CAN_Y1 - 0.44 - (front > 1 ? rnd(k, 42) * 0.24 : 0.12);
+    return { angle, y, lean: (rnd(k, 43) - 0.5) * (front > 1 ? 0.62 : 0.24), size };
+  }
+  const rows = BACK_ROWS[n - front];
+  let i = k - front;
+  let row = 0;
+  while (i >= rows[row]) i -= rows[row++];
+  const many = rows[row];
+  // one alone in its row stands to the left or to the right by turns, unless there are pairs above and below it
+  const alone = rows.length === 1 || rows.some((c) => c > 1) ? 0 : row % 2 ? 0.45 : -0.45;
+  const across = many === 1 ? alone : (i / (many - 1)) * 2 - 1;
+  const reach = many === 2 ? BACK.half * 0.62 : BACK.half;
+  const y = rows.length === 1 ? (BACK.top + BACK.bottom) / 2 : MathUtils.lerp(BACK.top, BACK.bottom, row / (rows.length - 1));
+  return { angle: Math.PI + across * reach + (rnd(k, 41) - 0.5) * 0.14, y: y + (rnd(k, 42) - 0.5) * 0.1, lean: (rnd(k, 43) - 0.5) * 0.7, size };
 }
 /** Where it waits on the counter, beside the blender. */
 const rest = (k: number) => new Vector3(10.7 + (k % 4) * 0.62 + (rnd(k, 71) - 0.5) * 0.16, FLOOR + 0.012 + k * 0.002, 1.05 + Math.floor(k / 4) * 0.55 + (rnd(k, 72) - 0.5) * 0.2);
@@ -156,8 +178,12 @@ export function Labels({ data, cut, tRef, fruit }: { fruit: FruitId; data: Fruit
       const go = u * u * (2.2 - 1.2 * u);
       const a = to.angle + canTurn(t);
       const r = canRadius(to.y) + 0.012;
-      sheet.position.set(MathUtils.lerp(down.x, X_C + Math.sin(a) * r, go), MathUtils.lerp(down.y, FLOOR + to.y, easeOut(u)), MathUtils.lerp(down.z, Math.cos(a) * r, go) + Math.sin(Math.PI * u) * 0.5);
-      sheet.quaternion.copy(flat).slerp(q1.setFromAxisAngle(UP, a), easeOut(u));
+      // it goes round the can, never through it: the short way to where it belongs
+      const a0 = Math.atan2(down.x - X_C, down.z);
+      const way = a0 + Math.atan2(Math.sin(a - a0), Math.cos(a - a0)) * go;
+      const off = MathUtils.lerp(Math.hypot(down.x - X_C, down.z), r, go) + Math.sin(Math.PI * u) * 0.4;
+      sheet.position.set(X_C + Math.sin(way) * off, MathUtils.lerp(down.y, FLOOR + to.y, easeOut(u)), Math.cos(way) * off);
+      sheet.quaternion.copy(flat).slerp(q1.setFromAxisAngle(UP, way), easeOut(u));
       const size = MathUtils.lerp(0.54, to.size, go);
       bendSheet(l.sheet, size, size, MathUtils.lerp(0, 1 / canRadius(to.y), go), to.lean * go, 0.5 * Math.sin(Math.PI * u), t);
     });

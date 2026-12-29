@@ -6,7 +6,7 @@
 // plain padding around the sentence: the section moves with the page, nothing is pinned
 .pad {
   position: relative;
-  padding: clamp(110px, 24vh, 260px) 32px clamp(72px, 12vh, 140px);
+  padding: clamp(64px, 13vh, 130px) 32px clamp(72px, 12vh, 140px);
 
   @media (max-width: 810px) {
     padding-inline: 16px;

@@ -12,6 +12,13 @@
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   gap: clamp(32px, 3.4vw, 52px) clamp(28px, 4vw, 64px);
   margin-bottom: clamp(72px, 9vw, 128px);
+
+  // another project has been chosen (SWAP_MS)
+  &[data-swapping] {
+    opacity: 0;
+    transition: opacity 0.17s linear;
+    pointer-events: none;
+  }
 }
 
 .close {
@@ -36,7 +43,7 @@
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  overflow: hidden;
+  overflow: clip;
   border-radius: var(--radius-shot);
   background: var(--dark-2);
   will-change: transform;
@@ -92,7 +99,7 @@
   }
 
   [data-leaving] & {
-    transition: opacity 0.18s linear;
+    transition: opacity 0.09s linear;
     pointer-events: none;
   }
 }
@@ -158,12 +165,15 @@
   display: flex;
   flex-basis: 100%;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 14px 22px;
+  // the words stand beside the right key, in the lower row
+  align-items: flex-end;
+  gap: 14px 16px;
   margin-top: 10px;
 
   p {
-    max-width: 26ch;
+    display: flex;
+    align-items: center;
+    min-height: 27px;
     color: var(--work-dim);
     font-size: var(--fs-xs);
     line-height: 1.4;

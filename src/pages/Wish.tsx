@@ -12,7 +12,7 @@ import { Juicer } from '@/wish/Juicer';
 import type { FruitExport } from '@/wish/FruitScene';
 import { onRush, quietFor, rushed } from '@/wish/quiet';
 import { startRelease } from '@/wish/release';
-import { playStick, prepareSounds } from '@/wish/sound';
+import { armFilmSound, playOff, playStick, prepareSounds, stopFilmSound } from '@/wish/sound';
 import { findRecipe, type Recipe } from '@/wish/recipes';
 import { abilities, describeSite } from '@/wish/wishText';
 import { setOrder } from '@/wish/order';
@@ -72,6 +72,7 @@ export default function Wish({ active = true }: { active?: boolean }) {
   const settle = () => {
     undoRelease.current();
     undoRelease.current = () => undefined;
+    stopFilmSound();
     setReleased(false);
     setFruitGone(false);
     poise(false);
@@ -158,6 +159,7 @@ export default function Wish({ active = true }: { active?: boolean }) {
   const peel = (n: number) => {
     if (released) return;
     apiRef.current?.detach(n);
+    playOff();
     setStuck((list) => list.filter((_, i) => i !== n));
   };
   // a tap, a click or Enter sticks one too, each a little way round the middle of the fruit so they do not pile up
@@ -171,6 +173,7 @@ export default function Wish({ active = true }: { active?: boolean }) {
   };
 
   const reset = () => {
+    playOff();
     apiRef.current?.reset();
     setStuck([]);
     poise(false);
@@ -201,6 +204,7 @@ export default function Wish({ active = true }: { active?: boolean }) {
   const getWish = () => {
     if (released || !stage.current || !takeFruit()) return;
     // the fruit lets go of the floor and the page scrolls away at once; the film takes the fruit over a moment later
+    armFilmSound(fruit);
     undoRelease.current = startRelease(stage.current);
     setReleased(true);
   };
@@ -219,7 +223,7 @@ export default function Wish({ active = true }: { active?: boolean }) {
   };
 
   return (
-    <main className={styles.wish} data-native-cursor>
+    <main className={styles.wish} data-cursor-rim>
       <WornSheet />
       {/* never set to 'visible': that would show the fruit through the hidden, prebuilt page, on top of another one */}
       <div ref={stage} className={styles.stage} style={fruitGone ? { visibility: 'hidden' } : undefined}>

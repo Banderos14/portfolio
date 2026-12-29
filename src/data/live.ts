@@ -15,7 +15,11 @@ export interface LiveSite {
   top?: [number, number, number];
   /** What it keeps its theme under, and the one it opens with, whatever the visitor's system prefers. */
   theme?: [key: string, value: string];
-  /** Opens with a curtain: it is shown anew on every device. */
+  /** Photographs it would fetch only when they are asked for (name, widths): fetched beforehand, so that nothing opens empty. `sizes` as it has them. */
+  photos?: { path: string; sizes: string; files: Array<[name: string, widths: number[]]> };
+  /** The pointer it draws itself: here the portfolio's own one goes on over it. */
+  pointer?: string;
+  /** Opens with a curtain: not before somebody is looking. */
   curtain?: boolean;
   /** A game: it does not scroll by itself, and is shown in a smaller window, so larger to the eye. */
   game?: boolean;
@@ -27,7 +31,17 @@ export const LIVE: Record<string, LiveSite> = {
   tete_a_tete: { src: demo('theatre/index.html'), ground: 'theatre', curtain: true },
   soloway: { src: demo('soloway/ua.html'), ground: 'soloway' },
   nice_gadgets: { src: '/react_phone-catalog/', ground: 'gadgets', theme: ['nice_gadgets_theme', 'light'] },
-  nice_cafe: { src: '/nice-cafe-landing/', ground: 'savva' },
+  nice_cafe: {
+    src: '/nice-cafe-landing/',
+    ground: 'savva',
+    pointer: '.hero-stage__cursor',
+    photos: { path: '/nice-cafe-landing/photos/', sizes: 'max(100vw, 175vh)', files: [
+      ['barista-steam', [1280, 1920, 2880, 3840]],
+      ['pastry-case', [1280, 1920, 2880, 3840]],
+      ['matcha-duo', [1280, 1920, 2880, 3840]],
+      ['room-glass', [1280, 1920, 2880, 3840]],
+    ] },
+  },
   coffee_shop: { src: '/Coffee-shop/', ground: 'brewhaus' },
   mibike: { src: '/layout_landing-page/', ground: 'mibike', top: [23, 25, 26] },
   portfolio: { src: demo('portfolio/index.html'), ground: 'portfolio' },

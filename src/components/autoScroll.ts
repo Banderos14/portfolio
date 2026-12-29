@@ -9,6 +9,10 @@ const REST = { start: 1600, end: 1400 };
 const BACK_MS = 2600;
 const SCROLL_KEYS = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '];
 
+const speeds = new WeakMap<Document, () => number>();
+/** How fast a site is going by itself just now, its own pixels a second. */
+export const speedOf = (doc: Document) => speeds.get(doc)?.() ?? 0;
+
 const ease = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
 const isTyping = (doc: Document) => !!doc.activeElement?.matches('input:not([type="button"], [type="submit"], [type="checkbox"], [type="radio"]), textarea, select');
 
@@ -19,7 +23,8 @@ export function autoScroll(frame: HTMLIFrameElement, box: Element, first = REST.
   const doc = frame.contentDocument;
   if (!inside || !doc) return () => undefined;
   const root = (doc.scrollingElement as HTMLElement | null) ?? doc.documentElement;
-  const begun = performance.now() + first;
+  let begun = performance.now() + first;
+  let met = false;
   let y = inside.scrollY;
   let speed = 0;
   let until = begun;
@@ -30,6 +35,7 @@ export function autoScroll(frame: HTMLIFrameElement, box: Element, first = REST.
   let over = false;
   let busy = false;
   let checked = 0;
+  let looked = 0;
   let last = performance.now();
   let id = 0;
 
@@ -70,6 +76,19 @@ export function autoScroll(frame: HTMLIFrameElement, box: Element, first = REST.
     id = requestAnimationFrame(step);
     const dt = Math.min(now - last, 50) / 1000;
     last = now;
+    if (now - looked > 200) {
+      // measured, not told by an observer: one report that comes late must not hold the site for good
+      looked = now;
+      const r = box.getBoundingClientRect();
+      const shown = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
+      // it waits on its first screen until it is really looked at: half of it, or half of the window
+      seen = r.height > 0 && shown > Math.min(r.height, window.innerHeight) * (met ? 0.2 : 0.5);
+      if (seen && !met) {
+        met = true;
+        begun = now + first;
+        until = begun;
+      }
+    }
     if (!seen) return;
     const moved = Math.abs(inside.scrollY - y) > 2;
     if (moved) {
@@ -127,14 +146,10 @@ export function autoScroll(frame: HTMLIFrameElement, box: Element, first = REST.
   doc.addEventListener(GOES, itself);
   box.addEventListener('pointerenter', enter);
   box.addEventListener('pointerleave', leave);
-  const watch = new IntersectionObserver(([e]) => {
-    seen = e.isIntersecting;
-    last = performance.now();
-  });
-  watch.observe(box);
+  speeds.set(doc, () => (seen && !busy && performance.now() >= until && !back ? speed : 0));
   return () => {
     cancelAnimationFrame(id);
-    watch.disconnect();
+    speeds.delete(doc);
     doc.removeEventListener('wheel', byHand, quiet);
     doc.removeEventListener('touchmove', byFinger, quiet);
     doc.removeEventListener('pointerdown', pressed, quiet);

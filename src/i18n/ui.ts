@@ -18,7 +18,6 @@ export const ui = {
   'nav.sections': { en: 'Sections', fr: 'Sections', ru: 'Разделы' },
   'nav.logo': { en: 'Anton Shyshenko, back to the landing page', fr: 'Anton Shyshenko, retour à l’accueil', ru: 'Anton Shyshenko, на главную' },
   'nav.home': { en: 'Home', fr: 'Accueil', ru: 'Главная' },
-  'nav.back': { en: 'Portfolio', fr: 'Portfolio', ru: 'Портфолио' },
   'nav.fruit': { en: 'Choose your fruit', fr: 'Choisissez votre fruit', ru: 'Выберите фрукт' },
   'fruit.orange': { en: 'Orange', fr: 'Orange', ru: 'Апельсин' },
   'fruit.orange.line': { en: 'Juicy, sharp, round.', fr: 'Juteuse, vive, ronde.', ru: 'Сочный, яркий, круглый.' },
@@ -126,6 +125,7 @@ export const ui = {
   'works.close': { en: 'Close', fr: 'Fermer', ru: 'Закрыть' },
   'gallery.title': { en: 'A film and screens', fr: 'Film et écrans', ru: 'Ролик и экраны' },
   'gallery.film': { en: 'The film about the site', fr: 'Le film du site', ru: 'Ролик о сайте' },
+  'gallery.more': { en: '{n} more', fr: 'Encore {n}', ru: 'Ещё {n}' },
   'gallery.next': { en: 'Next', fr: 'Suivant', ru: 'Дальше' },
   'gallery.back': { en: 'Previous', fr: 'Précédent', ru: 'Назад' },
   'works.title': { en: 'All work.', fr: 'Tous les projets.', ru: 'Все работы.' },
@@ -137,10 +137,11 @@ export const ui = {
   // services
   'services.title': { en: 'Start where you are', fr: 'Partez de là où vous êtes', ru: 'Начните с того, что есть' },
   'services.lede': {
-    en: 'People rarely come just for “a website”. They come because bookings are still done by hand, nobody can use the admin panel, or a screen confuses visitors. Open the line that sounds like you: here are the problems I fix, and how.',
-    fr: 'On vient rarement juste pour « un site web ». On vient parce que les réservations se font encore à la main, que personne ne sait utiliser l’interface d’administration ou qu’un écran déroute les visiteurs. Ouvrez la ligne qui vous ressemble : voici les problèmes que je résous, et comment.',
-    ru: 'Просто за «сайтом» приходят редко. Приходят, потому что бронирование до сих пор ведётся вручную, в админке никто не может разобраться или экран сбивает посетителей с толку. Откройте строку, которая похожа на вашу ситуацию: вот проблемы, которые я решаю, и как.',
+    en: 'People rarely come just for “a website”. They come because bookings are still done by hand, the team lives in spreadsheets, or visitors leave without understanding what is on offer. Open the line that sounds like you: what I do about it, and where I have already done it.',
+    fr: 'On vient rarement juste pour « un site web ». On vient parce que les réservations se font encore à la main, que l’équipe vit dans des tableurs ou que les visiteurs repartent sans avoir compris ce qu’on leur propose. Ouvrez la ligne qui vous ressemble : ce que je fais, et où je l’ai déjà fait.',
+    ru: 'Просто за «сайтом» приходят редко. Приходят, потому что бронирование до сих пор ведётся вручную, команда живёт в таблицах или посетители уходят, так и не поняв, что им предлагают. Откройте строку, которая похожа на вашу ситуацию: что я с этим делаю и где уже сделал.',
   },
+  'services.proof': { en: 'Already done:', fr: 'Déjà réalisé :', ru: 'Уже сделано:' },
 
   // proof
   'proof.title1': { en: 'The results talk,', fr: 'Les résultats parlent,', ru: 'Говорят результаты,' },
@@ -226,7 +227,7 @@ export const ui = {
   'footer.note2': { en: 'His public facts only, nothing invented.', fr: 'Uniquement des faits publics, rien d’inventé.', ru: 'Только открытые факты, ничего выдуманного.' },
   'footer.social': { en: 'Social Media', fr: 'Réseaux sociaux', ru: 'Соцсети' },
   'footer.reply': { en: 'Reply within a few hours', fr: 'Réponse sous quelques heures', ru: 'Отвечаю в течение нескольких часов' },
-  'footer.role': { en: 'Frontend engineer · Web designer · Nice, France', fr: 'Ingénieur frontend · Designer web · Nice, France', ru: 'Фронтенд-инженер · Веб-дизайнер · Ницца, Франция' },
+  'footer.role': { en: 'Full-stack engineer, frontend-focused · Web designer', fr: 'Développeur full-stack, orienté frontend · Designer web', ru: 'Full-stack инженер, больше фронтенд · Веб-дизайнер' },
   'footer.kinds1': { en: 'SaaS, ecommerce, booking systems,', fr: 'SaaS, e-commerce, systèmes de réservation,', ru: 'SaaS, интернет-магазины, системы бронирования,' },
   'footer.kinds2': { en: 'admin panels, landing pages', fr: 'interfaces d’administration, pages d’atterrissage', ru: 'админки, лендинги' },
   'footer.credit': {
@@ -234,11 +235,11 @@ export const ui = {
   },
 
   // page title and description (the tab, search results and link previews)
-  'meta.title': { en: 'Anton Shyshenko — Frontend Engineer in Nice', fr: 'Anton Shyshenko — Ingénieur frontend à Nice', ru: 'Anton Shyshenko — фронтенд-инженер в Ницце' },
+  'meta.title': { en: 'Anton Shyshenko — Full-Stack Engineer, Frontend-Focused', fr: 'Anton Shyshenko — Développeur full-stack, orienté frontend', ru: 'Anton Shyshenko — full-stack инженер, больше фронтенд' },
   'meta.description': {
-    en: 'Frontend engineer in Nice, France. I build web products end to end — booking systems, payments, admin panels — and stay for what happens after launch.',
-    fr: 'Ingénieur frontend à Nice, France. Je construis des produits web de bout en bout — réservation, paiements, interfaces d’administration — et je reste pour l’après-lancement.',
-    ru: 'Фронтенд-инженер в Ницце, Франция. Делаю веб-продукты от начала до конца — бронирование, платежи, админки — и остаюсь, когда сайт уже запущен.',
+    en: 'Full-stack engineer, frontend-focused. I build web products end to end — booking systems, payments, admin panels — and stay for what happens after launch.',
+    fr: 'Développeur full-stack, orienté frontend. Je construis des produits web de bout en bout — réservation, paiements, interfaces d’administration — et je reste pour l’après-lancement.',
+    ru: 'Full-stack инженер с уклоном во фронтенд. Делаю веб-продукты от начала до конца — бронирование, платежи, админки — и остаюсь, когда сайт уже запущен.',
   },
 
   // when something did not load

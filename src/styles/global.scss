@@ -10,6 +10,8 @@ html {
   position: relative; // motion measures scroll offsets against it
   overflow-x: clip;
   scroll-behavior: smooth;
+  // no spring past the first line: in the strip it opens there is no page, and the name over it has nothing to blend with
+  overscroll-behavior-y: none;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -115,20 +117,15 @@ svg {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  body.has-cursor,
-  body.has-cursor a,
-  body.has-cursor button {
+  // the site draws its own (components/Cursor.tsx), everywhere
+  html body.has-cursor,
+  html body.has-cursor * {
     cursor: none;
   }
 
-  // Stages that keep the system cursor (the Wish page).
-  body.has-cursor[data-native-cursor] {
+  // a film over the whole screen lies above it
+  html body.has-cursor video:fullscreen {
     cursor: auto;
-  }
-
-  body.has-cursor[data-native-cursor] a,
-  body.has-cursor[data-native-cursor] button {
-    cursor: pointer;
   }
 }
 

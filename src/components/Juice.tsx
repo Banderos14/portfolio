@@ -195,8 +195,8 @@ export function useNav() {
   return useMemo(
     () => ({
       to: (path: string) => go(path),
-      /** One project by itself, and the way back to the row that led to it. */
-      details: (path: string) => go(path, undefined, { alone: `row-${path.split('/').pop()}` }),
+      /** One project by itself, and the way back to what led to it: its own row, or the element with the id `from`. */
+      details: (path: string, from?: string) => go(path, undefined, { alone: from ?? `row-${path.split('/').pop()}` }),
       back,
       section: (id: string) => {
         if (pathname === '/') scrollToId(id);

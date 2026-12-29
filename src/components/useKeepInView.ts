@@ -1,11 +1,8 @@
 import { useEffect, useRef, type RefObject } from 'react';
-import { wantsCalm } from './calm';
-import { GROWS, type Device } from './deviceChange';
+import { growth, type Device } from './deviceChange';
 
 const MARGIN = 32;
 const HEADER = 76;
-
-const ease = (k: number) => 1 - Math.pow(1 - k, 3);
 
 /**
  * A phone needs a taller block than a laptop. While the block grows the page goes along with its lower edge, so that all of it and the links
@@ -26,11 +23,10 @@ export function useKeepInView(block: RefObject<HTMLElement>, device: Device, nar
       from.current = null;
       if (home === null) return;
     }
-    const t0 = performance.now();
     let id = 0;
-    const step = (now: number) => {
-      const k = wantsCalm() ? 1 : Math.min((now - t0) / (GROWS + 30), 1);
-      if (home !== null) window.scrollTo({ top: start + (home - start) * ease(k), behavior: 'instant' });
+    const step = () => {
+      const k = growth();
+      if (home !== null) window.scrollTo({ top: start + (home - start) * k, behavior: 'instant' });
       else {
         const box = block.current?.getBoundingClientRect();
         if (!box) return;

@@ -1,7 +1,8 @@
 .block {
   position: absolute;
   inset: 0;
-  overflow: hidden;
+  // not `hidden`: a selection dragged past the edge would scroll the site away from its place
+  overflow: clip;
 
   iframe {
     display: block;
@@ -11,9 +12,17 @@
   &:not([data-shape='desktop']) iframe {
     margin-top: -2px;
   }
+}
 
-  &[data-ground] {
-    background: var(--dark-2) var(--ground) center / cover;
+.ground {
+  position: absolute;
+  inset: 0;
+  background: var(--dark-2) var(--ground) center / cover;
+
+  // the block opens over it from the top: it is not stretched along
+  [data-moving] > & {
+    bottom: auto;
+    height: var(--tall);
   }
 }
 
@@ -24,6 +33,28 @@
   z-index: 3;
 }
 
+// a sheet of the site's own colour, in the outline of the device: it goes over from one device into the next
+.sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  clip-path: var(--outline);
+  background: var(--sheet, var(--paper));
+  opacity: 0;
+  // first the site stands behind it, whole, then it goes: the ground does not shine through the two
+  transition: opacity 0.21s ease-in-out 0.04s;
+  pointer-events: none;
+
+  [data-moving] > & {
+    will-change: clip-path, opacity;
+  }
+
+  [data-away] > & {
+    opacity: 1;
+    transition: opacity 0.09s linear;
+  }
+}
+
 // everything inside is laid out in the site's own pixels and drawn at the size of the block
 .body {
   position: absolute;
@@ -31,71 +62,108 @@
   left: 0;
   transform: scale(var(--k));
   transform-origin: 0 0;
-  // comes from a little below, and goes the same way, quicker (deviceChange.ts)
-  transition:
-    opacity 0.18s var(--ease-out),
-    translate 0.28s var(--ease-out);
+  // behind the sheet it is laid out anew, and comes out of it in its place (deviceChange.ts)
+  transition: opacity 0.07s linear;
+
+  [data-moving] & {
+    will-change: transform, opacity;
+  }
 
   [data-away] & {
-    opacity: 0;
-    translate: 0 12px;
-    transition-duration: 0.09s;
-    transition-timing-function: linear, cubic-bezier(0.4, 0, 1, 1);
     pointer-events: none;
+  }
+
+  [data-away='in'] & {
+    opacity: 0;
+    transition: none;
+  }
+
+  // a laptop's site keeps to the middle too for as long as the block is closing round it
+  [data-moving][data-shape='desktop'] & {
+    top: calc(50% - var(--half));
   }
 
   [data-shape='phone'] &,
   [data-shape='tablet'] & {
     top: 50%;
     left: 50%;
-    padding: 14px;
-    border-radius: 70px;
-    // the black edge of the glass inside a metal frame, lit from the upper left
-    background:
-      linear-gradient(#050505, #050505) padding-box,
-      linear-gradient(125deg, #e8e4dd, #7d7a75 18%, #c9c5bd 38%, #55534f 60%, #a9a59e 82%, #6b6863) border-box;
+    padding: 7px;
     border: 4px solid transparent;
+    border-radius: 71px;
+    // a thin black edge of the glass in a band of brushed metal: bright along its two rims, darker between, lit from the upper left
+    background:
+      linear-gradient(#040404, #040404) padding-box,
+      linear-gradient(128deg, #f1efeb, #a7a49e 9%, #6f6d69 24%, #b9b6b0 41%, #5a5855 58%, #8f8c87 74%, #d6d3cd 90%, #83807b) border-box;
     box-shadow:
-      0 0 0 1px rgba(0, 0, 0, 0.55),
-      0 50px 90px rgba(0, 0, 0, 0.5),
-      0 14px 28px rgba(0, 0, 0, 0.35);
+      inset 0 0 0 1px #1f1e1d,
+      0 0 0 0.75px rgba(0, 0, 0, 0.6),
+      0 44px 80px -12px rgba(0, 0, 0, 0.5),
+      0 14px 28px rgba(0, 0, 0, 0.28);
     transform: translate(-50%, -50%) scale(var(--k));
     transform-origin: 50% 50%;
   }
 
   [data-shape='tablet'] & {
-    padding: 26px;
-    border-radius: 58px;
+    padding: 18px;
+    border-width: 3px;
+    border-radius: 42px;
   }
 
-  // the keys on the sides
+  // the keys: they stand out of the band by a hair
   [data-shape='phone'] &::before,
-  [data-shape='phone'] &::after {
+  [data-shape='phone'] &::after,
+  [data-shape='tablet'] &::before {
+    --key: linear-gradient(#cfccc6, #7b7974 6%, #8d8a85 94%, #4c4a47);
+
     content: '';
     position: absolute;
-    z-index: -1;
-    width: 5px;
-    background: linear-gradient(90deg, #6b6863, #b8b4ac);
+    background-repeat: no-repeat;
   }
 
+  // the action key and the two for the sound
   [data-shape='phone'] &::before {
-    top: 172px;
-    left: -8px;
-    height: 34px;
-    border-radius: 3px 0 0 3px;
-    // the two volume keys are the same key again, lower
-    box-shadow:
-      0 66px 0 #918e88,
-      0 90px 0 #918e88,
-      0 156px 0 #918e88,
-      0 180px 0 #918e88;
+    top: 164px;
+    left: -6.5px;
+    width: 2.5px;
+    height: 202px;
+    border-radius: 2px 0 0 2px;
+    background-image: var(--key), var(--key), var(--key);
+    background-position: 0 0, 0 62px, 0 140px;
+    background-size: 100% 33px, 100% 62px, 100% 62px;
   }
 
+  // the side key and the one of the camera
   [data-shape='phone'] &::after {
-    top: 262px;
-    right: -8px;
-    height: 104px;
-    border-radius: 0 3px 3px 0;
+    top: 236px;
+    right: -6.5px;
+    width: 2.5px;
+    height: 370px;
+    border-radius: 0 2px 2px 0;
+    background-image: var(--key), var(--key);
+    background-position: 0 0, 0 304px;
+    background-size: 100% 100px, 100% 66px;
+  }
+
+  // on a tablet the top key, and the camera in the edge of the glass
+  [data-shape='tablet'] &::before {
+    top: -5px;
+    right: 56px;
+    width: 58px;
+    height: 2px;
+    border-radius: 2px 2px 0 0;
+    background-image: linear-gradient(90deg, #cfccc6, #7b7974 6%, #8d8a85 94%, #4c4a47);
+  }
+
+  [data-shape='tablet'] &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 5.5px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 42% 38%, #33405f 0 14%, #111827 34%, #0a0a0c 70%);
+    translate: 0 -50%;
   }
 }
 
@@ -104,13 +172,12 @@
   [data-shape='tablet'] & {
     position: relative;
     overflow: hidden;
-    border-radius: 54px;
+    border-radius: 60px;
     background: var(--bar);
-    transition: background-color 0.25s;
   }
 
   [data-shape='tablet'] & {
-    border-radius: 30px;
+    border-radius: 21px;
   }
 
   // the line along the lower edge
@@ -120,7 +187,7 @@
     position: absolute;
     bottom: 8px;
     left: 50%;
-    width: 134px;
+    width: 138px;
     height: 5px;
     border-radius: 3px;
     background: #fff;
@@ -135,26 +202,27 @@
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: 1fr 118px 1fr;
+  grid-template-columns: 1fr 108px 1fr;
   align-items: center;
   justify-items: center;
-  height: 54px;
+  height: 58px;
+  padding-top: 4px;
   background: var(--bar);
   color: var(--on-bar);
-  font-family: var(--font-body);
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
   font-size: var(--fs-sm);
-  font-weight: 700;
-  transition:
-    color 0.25s,
-    background-color 0.25s;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 
-  // the island of the camera, with the glint of its lens; seen on black too
+  // the island of the camera, the only black thing there, with the glint of its lens; seen on a black site too
   i {
-    width: 118px;
-    height: 34px;
-    border-radius: 20px;
-    background: radial-gradient(circle at 98px 17px, #26304a 0 3px, #0d1220 4px 7px, transparent 8px) #000;
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.09);
+    width: 108px;
+    height: 32px;
+    border-radius: 16px;
+    background:
+      radial-gradient(circle at 91px 14.500px, #7f93c4 0 0.7px, transparent 1.6px),
+      radial-gradient(circle at 92px 16px, #1d2742 0 3px, #0b101d 4px 6px, #14161b 6.5px 7px, transparent 7.5px) #000;
+    box-shadow: 0 0 0 0.75px rgba(255, 255, 255, 0.08);
   }
 
   svg {
@@ -164,8 +232,8 @@
 
   [data-shape='tablet'] & {
     grid-template-columns: 1fr auto;
-    height: 28px;
-    padding: 0 28px;
+    height: 30px;
+    padding: 0 24px;
     font-size: var(--fs-2xs);
 
     span {
@@ -179,7 +247,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .body {
+  .body,
+  .sheet,
+  [data-away] > .sheet {
     transition: none;
   }
 }

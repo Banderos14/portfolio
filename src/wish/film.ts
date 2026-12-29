@@ -69,6 +69,12 @@ export const rnd = (i: number, k: number) => {
 /** The film runs slower for a moment at the burst. */
 export const speedAt = (t: number) => 1 - 0.4 * seg(t, T_HIT - 0.06, T_HIT) * (1 - seg(t, T_HIT + 0.12, T_HIT + 0.5));
 
+const SLOW_END = T_HIT + 0.5;
+const SLOW = Array.from({ length: Math.round(SLOW_END * 1000) + 1 }, () => 0);
+for (let i = 1; i < SLOW.length; i++) SLOW[i] = SLOW[i - 1] + 0.001 / speedAt((i - 0.5) / 1000);
+/** How many real seconds after its start the film comes to this moment: what its soundtrack goes by. */
+export const wallAt = (t: number) => (t >= SLOW_END ? SLOW[SLOW.length - 1] + t - SLOW_END : SLOW[Math.max(0, Math.round(t * 1000))]);
+
 /** Where the jug is: lifted off its base, brought over the can with its lip above the mouth, tipped slowly further as it empties, and set back. */
 export const sstep = (x: number) => {
   const c = MathUtils.clamp(x, 0, 1);
