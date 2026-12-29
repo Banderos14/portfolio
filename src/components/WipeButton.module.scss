@@ -46,7 +46,7 @@
   padding: 0 11px;
   border: 1px solid var(--ink);
   border-radius: 4px;
-  transition: border-color 0.35s var(--ease-out);
+  transition: border-color 0.5s var(--ease-smooth);
 }
 
 .mask[data-bare] {
@@ -66,7 +66,7 @@
   letter-spacing: 0.08em;
   line-height: 1.3;
   text-transform: uppercase;
-  transition: color 0.5s var(--ease-out);
+  transition: color 0.5s var(--ease-smooth);
 }
 
 .icon {
@@ -77,7 +77,7 @@
   margin-left: -4px;
   overflow: hidden;
   // it stays readable while the dark slab is under it
-  transition: color 0.35s var(--ease-out);
+  transition: color 0.5s var(--ease-smooth);
 }
 
 .iconOut,
@@ -85,29 +85,34 @@
   grid-area: 1 / 1;
   display: grid;
   place-items: center;
-  transition: transform 0.5s var(--ease);
+  transition: transform 0.7s var(--ease-soft);
+
+  // a fruit is in no hurry to turn
+  [data-move='turn'] > & {
+    transition-duration: 1.5s;
+  }
 }
 
 .iconIn {
   transform: translateX(150%);
 }
 
-// The wipe, measured on the reference: a slab the size of the whole button, tilted 15deg and parked below it.
-// On hover it rises and straightens in about 0.35s; on leave it drops back in about 0.5s (expo ease-out).
+// The wipe: a slab the size of the whole button, tilted 15deg and parked just below it. It rises and straightens, and drops back, in the
+// same unhurried time, so the edge can be followed with the eye.
 .wipe {
   position: absolute;
   inset: 0;
   z-index: 0;
   background: var(--ink);
   transform: translateY(250%) rotate(15deg);
-  transition: transform 0.5s var(--ease-out);
+  transition: transform 0.75s var(--ease-smooth);
 }
 
 .btn {
   @include lit {
     // Once the slab has covered the plate, the plate takes its colour too, so no pale edge shows at the corners.
     background-color: var(--ink);
-    transition: background-color 0s 0.3s, transform 0.3s var(--ease-out);
+    transition: background-color 0s 0.6s, transform 0.3s var(--ease-out);
   }
 }
 
@@ -115,7 +120,6 @@
   @include lit {
     .wipe {
       transform: translateY(0) rotate(0);
-      transition-duration: 0.35s;
     }
   }
 }
@@ -224,7 +228,7 @@
   grid-area: 1 / 1;
   display: grid;
   place-items: center;
-  transition: transform 0.5s var(--ease);
+  transition: transform 0.75s var(--ease-soft);
 }
 
 .arrowIn {

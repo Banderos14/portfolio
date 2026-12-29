@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { asset } from '@/data/projects';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AnimatePresence, motion, type MotionStyle } from 'motion/react';
 import type { Texture } from 'three';
 import { useNav } from '@/components/Juice';
@@ -11,15 +10,16 @@ import { useFruit } from '@/theme/FruitContext';
 import FruitScene, { type SceneApi } from '@/wish/FruitScene';
 import { Juicer } from '@/wish/Juicer';
 import type { FruitExport } from '@/wish/FruitScene';
-import { quietFor } from '@/wish/quiet';
+import { onRush, quietFor, rushed } from '@/wish/quiet';
 import { startRelease } from '@/wish/release';
-import { allowLater, playPeel, playStick, prepareSounds } from '@/wish/sound';
+import { playStick, prepareSounds } from '@/wish/sound';
 import { findRecipe, type Recipe } from '@/wish/recipes';
 import { abilities, describeSite } from '@/wish/wishText';
 import { setOrder } from '@/wish/order';
 import { stickerOf, stickers, type StickerId } from '@/wish/stickerData';
 import { loadAllStickerTextures } from '@/wish/stickers';
 import { signalWishReady } from '@/wish/warm';
+import { WornSheet } from '@/wish/WornSheet';
 import styles from './Wish.module.scss';
 
 // Where each sticker rests until it is picked up: scattered round the fruit, close to it, a little different every time
@@ -37,7 +37,6 @@ const spotFor = (i: number) => {
   return { '--x': `${x}%`, '--y': `${y}%` };
 };
 
-const wear = { '--wear-paper': `url(${asset('img/wear/paper.webp')})`, '--wear-mask': `url(${asset('img/wear/mask.webp')})` } as CSSProperties;
 
 const ResetIcon = () => (
   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -104,6 +103,9 @@ export default function Wish({ active = true }: { active?: boolean }) {
     };
   }, []);
 
+  // the loading bar is on screen: everything is got ready at once, the film too
+  const rush = useSyncExternalStore(onRush, rushed);
+
   // Tell the juice wipe the page is ready: the fruit is in the scene, the stickers are loaded and a few frames are drawn.
   const loaded = Object.keys(textures).length === stickers.length;
   useEffect(() => {
@@ -125,12 +127,12 @@ export default function Wish({ active = true }: { active?: boolean }) {
 
   // The film's code and models are fetched as soon as the fruit is on screen: by the first sticker they are usually in.
   useEffect(() => {
-    if (!active || !loaded) return;
+    if (!(active || rush) || !loaded) return;
     const id = window.setTimeout(() => {
       import('@/wish/JuiceScene').then((m) => m.preloadJuice(fruit)).catch(() => undefined);
-    }, 400);
+    }, rush ? 0 : 400);
     return () => window.clearTimeout(id);
-  }, [fruit, active, loaded]);
+  }, [fruit, active, loaded, rush]);
 
   // A new fruit starts clean: the previous one's stickers do not carry over.
   useEffect(() => {
@@ -156,7 +158,6 @@ export default function Wish({ active = true }: { active?: boolean }) {
   const peel = (n: number) => {
     if (released) return;
     apiRef.current?.detach(n);
-    playPeel();
     setStuck((list) => list.filter((_, i) => i !== n));
   };
   // a tap, a click or Enter sticks one too, each a little way round the middle of the fruit so they do not pile up
@@ -184,24 +185,23 @@ export default function Wish({ active = true }: { active?: boolean }) {
     return true;
   };
 
-  // Build the film behind the page while nobody is touching it, so neither the stickers nor the button have to wait for it.
+  // Build the film behind the loading bar, or (another fruit, another language) while nobody is touching the page, so neither the stickers nor the button have to wait for it.
   const built = film?.fruit === fruit && filmLang.current === lang;
   useEffect(() => {
-    if (built || !active || !loaded || released) return;
+    if (built || !(active || rush) || !loaded || released) return;
     const start = performance.now();
     const id = window.setInterval(() => {
       const waited = performance.now() - start;
       // a hand that never rests does not put it off for ever
-      if ((waited > 900 && quietFor(500)) || waited > 6000) takeFruit();
-    }, 120);
+      if (rush || (waited > 900 && quietFor(500)) || waited > 6000) takeFruit();
+    }, rush ? 30 : 120);
     return () => window.clearInterval(id);
-  }, [built, active, loaded, released, fruit, lang, stuck]);
+  }, [built, active, rush, loaded, released, fruit, lang, stuck]);
 
   const getWish = () => {
     if (released || !stage.current || !takeFruit()) return;
     // the fruit lets go of the floor and the page scrolls away at once; the film takes the fruit over a moment later
     undoRelease.current = startRelease(stage.current);
-    allowLater();
     setReleased(true);
   };
 
@@ -219,11 +219,11 @@ export default function Wish({ active = true }: { active?: boolean }) {
   };
 
   return (
-    <main className={styles.wish} style={wear} data-native-cursor>
-      <div className={styles.rim} aria-hidden="true" />
+    <main className={styles.wish} data-native-cursor>
+      <WornSheet />
       {/* never set to 'visible': that would show the fruit through the hidden, prebuilt page, on top of another one */}
       <div ref={stage} className={styles.stage} style={fruitGone ? { visibility: 'hidden' } : undefined}>
-        <FruitScene fruit={fruit} apiRef={apiRef} onSticker={peel} active={active} />
+        <FruitScene fruit={fruit} apiRef={apiRef} onSticker={peel} active={active && !fruitGone} />
       </div>
 
       <div className={styles.layer} data-released={released || undefined} data-poised={poised || undefined} {...(released ? { inert: '' } : {})}>

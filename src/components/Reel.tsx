@@ -1,15 +1,18 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
 import { asset } from '@/data/projects';
+import { REEL_CHAPTERS } from '@/data/reel';
 import { useT } from '@/i18n';
+import { useContent } from '@/i18n/content';
 import { wantsCalm } from './calm';
+import { Film } from './Film';
 import { useMedia } from './useMedia';
 import { WORK_ADVANCE, WORK_CAP, WORK_PATH, WORK_STEM } from './workOutline';
 import styles from './Reel.module.scss';
 
-const SHOWREEL = '/video/showreel.mp4';
-// 960px wide, half the size: plenty behind the letters on a phone
-const SHOWREEL_SMALL = '/video/showreel-sm.mp4';
+const SHOWREEL = '/video/showreel';
+// cut for a phone held upright: the same shots, each site across the width
+const SHOWREEL_SMALL = '/video/showreel-sm';
 // Zoom into the stem of the R: the word keeps growing until its letter body fills the screen.
 // The video is full screen at 88% of the scroll, and the page lets go right after: it never stands on a finished picture.
 const ZOOM_END = 1;
@@ -27,6 +30,25 @@ export function Reel() {
   const sheet = useRef<SVGRectElement>(null);
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] });
   const videoRef = useRef<HTMLVideoElement>(null);
+  const { projects } = useContent();
+  // whose site is on the screen: the caption changes on the very cut
+  const [slug, setSlug] = useState(REEL_CHAPTERS[0][1]);
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    const tell = () => setSlug((REEL_CHAPTERS.filter(([from]) => v.currentTime >= from - 0.01).pop() ?? REEL_CHAPTERS[0])[1]);
+    if (!('requestVideoFrameCallback' in v)) {
+      (v as HTMLVideoElement).addEventListener('timeupdate', tell);
+      return () => (v as HTMLVideoElement).removeEventListener('timeupdate', tell);
+    }
+    let id = 0;
+    const next = () => {
+      tell();
+      id = v.requestVideoFrameCallback(next);
+    };
+    id = v.requestVideoFrameCallback(next);
+    return () => v.cancelVideoFrameCallback(id);
+  }, []);
 
   // The showreel is fetched and played only once the visitor has started to scroll towards it, never with the first screen.
   useEffect(() => {
@@ -92,12 +114,10 @@ export function Reel() {
       <div className={styles.pin}>
         <div className={styles.media}>
           <motion.div className={styles.stack} style={{ scale }}>
-            <video ref={videoRef} className={styles.media2} src={asset(small ? SHOWREEL_SMALL : SHOWREEL)} muted loop playsInline preload="none" poster={asset('/img/shots/showreel-poster.jpg')} />
+            <Film ref={videoRef} name={small ? SHOWREEL_SMALL : SHOWREEL} big className={styles.media2} preload="none" poster={asset(small ? '/img/shots/showreel-poster-sm.jpg' : '/img/shots/showreel-poster.jpg')} />
           </motion.div>
-          <div className={styles.shade} />
           <motion.p className={styles.caption} style={{ opacity: capOpacity }}>
-            <span className="label">{t('reel.label')}</span>
-            <strong>Tête-à-Tête · Soloway · MiBike · Nice Gadgets · Nice Café</strong>
+            {projects.find((p) => p.slug === slug)?.title}
           </motion.p>
         </div>
 

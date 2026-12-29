@@ -111,10 +111,11 @@ export function Footer() {
           <h3 className={`${styles.h} ${styles.hGap}`}>{t('footer.social')}</h3>
           <div className={styles.socials}>
             {socials.map((s) => (
-              <a key={s.id} className={styles.social} href={s.href} target="_blank" rel="noreferrer noopener" aria-label={s.label}>
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+              <a key={s.id} className={styles.social} href={s.href} target="_blank" rel="noreferrer noopener" aria-label={t('about.newTab', { name: s.label })}>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
                   <path d={BRAND[MARK[s.id]]} />
                 </svg>
+                {s.label}
               </a>
             ))}
           </div>

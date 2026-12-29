@@ -25,7 +25,7 @@ const Wish = lazy(() => import('@/pages/Wish'));
  */
 function useArrival() {
   const { key, pathname, state } = useLocation();
-  const open = !!(state as { open?: string } | null)?.open;
+  const open = !!(state as { open?: string } | null)?.open || pathname.startsWith('/works/');
   const how = useNavigationType();
   const places = useRef(new Map<string, number>());
   const here = useRef<string | null>(null);
@@ -44,7 +44,7 @@ function useArrival() {
     if (here.current === key) return;
     here.current = key;
     // a project lifted out of the Work board, or put back: the same page, and the board looks after its own place
-    const sameBoard = was.current.pathname === pathname && (open || was.current.open);
+    const sameBoard = was.current.pathname.startsWith('/works') && pathname.startsWith('/works') && (open || was.current.open);
     was.current = { pathname, open };
     if (first || sameBoard) return;
     window.scrollTo({ top: how === 'POP' ? (places.current.get(key) ?? 0) : 0, behavior: 'instant' });

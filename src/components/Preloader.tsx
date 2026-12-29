@@ -18,6 +18,7 @@ export function Preloader() {
   const { setReady } = useReady();
   const { fruit } = useFruit();
   const t = useT();
+  const slogan = t('loading.slogan');
   const reduce = useReducedMotion();
   const { pathname } = useLocation();
   const [gone, setGone] = useState(false);
@@ -41,9 +42,10 @@ export function Preloader() {
       // underneath (never longer than 2.2 s); then it fills to the top and the site simply opens.
       const ready = Promise.race([Promise.all([fonts, warm]), sleep(2200)]);
       // the word is drawn in the display font, so have it before the first drop shows
-      await Promise.race([document.fonts?.load("700 64px Archivo", "ANTON") ?? Promise.resolve(), sleep(500)]).catch(() => undefined);
+      await Promise.race([document.fonts?.load('700 64px Archivo', 'ANTON') ?? Promise.resolve(), sleep(500)]).catch(() => undefined);
+      void document.fonts?.load("500 20px 'Schibsted Grotesk', 'Golos Text'", slogan).catch(() => undefined);
       await wipe.current?.rise(0.62, 1300);
-      await wipe.current?.hold(ready, 450);
+      await wipe.current?.hold(ready, 800);
       await wipe.current?.rise(1, 550, true);
       if (!live) return;
       setLeaving(true);
@@ -61,7 +63,7 @@ export function Preloader() {
 
   return (
     <motion.div role="status" aria-label={t('loading')} className={styles.root} style={leaving ? { background: 'transparent' } : undefined}>
-      <JuiceWipe ref={wipe} fruit={fruit} z={1} label="ANTON" />
+      <JuiceWipe ref={wipe} fruit={fruit} z={1} label="ANTON" under={slogan} />
     </motion.div>
   );
 }

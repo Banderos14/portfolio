@@ -44,7 +44,7 @@ export function AskDock() {
       <span className={styles.label}>{t('ask.dock')}</span>
       <div className={styles.icons}>
         {askTargets.map((target) => (
-          <AiLink key={target.id} id={target.id} label={target.label} href={target.url(q)} />
+          <AiLink key={target.id} id={target.id} label={target.label} href={target.url(q)} above />
         ))}
       </div>
     </motion.div>

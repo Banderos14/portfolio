@@ -3,33 +3,54 @@ import { flushSync } from 'react-dom';
 import { useReducedMotion } from 'motion/react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useFruit } from '@/theme/FruitContext';
+import { rush } from '@/wish/quiet';
+import { filmReady } from '@/wish/filmReady';
 import { requestWishBuild, warmWish, wishReady } from '@/wish/warm';
 import { scrollStyle } from './calm';
 import { JuiceWipe, type Flow, type WipeHandle } from './JuiceWipe';
 import { LoadingBar } from './LoadingBar';
 
-type Go = (to: string, after?: () => void) => void;
+type Go = (to: string, after?: () => void, state?: Passed) => void;
+/** `alone`: the project is shown by itself, and closing it leads back to where it was asked for. */
+export interface Passed {
+  alone?: string;
+}
 
-const JuiceContext = createContext<Go>(() => undefined);
+const JuiceContext = createContext<{ go: Go; back: (row: string) => void }>({ go: () => undefined, back: () => undefined });
 
 export function scrollToId(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: scrollStyle(), block: 'start' });
 }
 
 /** Opening a page, the juice runs down over the screen; going back to where you came from, it runs up again. */
-function wayTo(from: string, to: string): Flow {
-  if (to === '/') return 'up';
-  return from.startsWith('/works/') && to === '/works' ? 'up' : 'down';
+function wayTo(to: string): Flow {
+  return to === '/' ? 'up' : 'down';
 }
 
+/** Waits until the new page draws evenly: three frames in a row with nothing long between them, or a third of a second at most. */
+const calm = () =>
+  new Promise<void>((resolve) => {
+    const from = performance.now();
+    let last = from;
+    let even = 0;
+    const look = () => {
+      const now = performance.now();
+      even = now - last < 24 ? even + 1 : 0;
+      last = now;
+      if (even >= 3 || now - from > 350) resolve();
+      else requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+
 /**
- * Full-screen "juice" wipe between pages (every route change). One sheet of fruit-coloured juice runs down the screen ending in fat drips
- * with a few seeds; the route changes while the screen is covered, then the juice runs off the bottom. About 0.85 s.
+ * Full-screen "juice" wipe between pages (every route change). One sheet of fruit-coloured juice runs down the
+ * screen in fat drips; the route changes while the screen is covered, then the juice runs off. A little over 0.7 s.
  */
 export function JuiceProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const { pathname, state } = useLocation();
-  const opened = !!(state as { open?: string } | null)?.open;
+  const opened = !!(state as { open?: string } | null)?.open || pathname.startsWith('/works/');
   const reduce = useReducedMotion();
   const { fruit } = useFruit();
   const busy = useRef(false);
@@ -39,9 +60,9 @@ export function JuiceProvider({ children }: { children: ReactNode }) {
   const wishLoaded = useRef(new Set<string>());
 
   const go = useCallback<Go>(
-    (to, after) => {
+    (to, after, passed) => {
       if (busy.current) return;
-      if (to === pathname) {
+      if (to === pathname || (opened && to === '/works')) {
         if (after) return after();
         // already here: the same button brings you back to the top, and puts an opened project away
         if (opened) navigate(to);
@@ -49,7 +70,7 @@ export function JuiceProvider({ children }: { children: ReactNode }) {
         return;
       }
       if (reduce) {
-        navigate(to);
+        navigate(to, { state: passed });
         window.scrollTo(0, 0);
         after?.();
         return;
@@ -61,34 +82,46 @@ export function JuiceProvider({ children }: { children: ReactNode }) {
           // Wish is heavy and is fetched only now, on request: the visitor sees a bar fill, and the juice pours when it is full.
           if (to === '/wish' && !wishLoaded.current.has(fruit)) {
             setLoading(0);
-            const ready = warmWish(fruit, (done) => setLoading((v) => Math.max(v ?? 0, done)))
+            rush(true);
+            const ready = warmWish(fruit, (done) => setLoading((v) => Math.max(v ?? 0, done * 0.7)))
               .then(() => {
                 requestWishBuild();
-                return Promise.race([wishReady(), sleep(5000)]);
+                return Promise.race([wishReady().then(() => true), sleep(5000).then(() => false)]);
               })
-              .then(() => wishLoaded.current.add(fruit))
+              .then(async (drawn) => {
+                wishLoaded.current.add(fruit);
+                // nothing drawn: no 3D on this machine, and no film to wait for
+                if (!drawn) return;
+                // the film behind the button is built here too, so the page has nothing left to do once it is seen
+                const creep = window.setInterval(() => setLoading((v) => (v === null ? v : v + (0.97 - v) * 0.14)), 200);
+                await Promise.race([filmReady(fruit), sleep(7000)]);
+                window.clearInterval(creep);
+              })
               .catch((error: unknown) => console.error(error));
             // a slow or broken connection is not held here for ever
             await Promise.race([ready, sleep(20000)]);
+            rush(false);
             setLoading(1);
-            await sleep(350);
+            await sleep(420);
           }
           const warm = to.startsWith('/works') ? import('@/pages/Works').catch(() => undefined) : Promise.resolve();
-          const dir = wayTo(pathname, to);
+          const dir = wayTo(to);
           await Promise.all([wipe.current?.cover(300, dir), warm]);
           setLoading(null);
-          // the page is switched in the very frame the juice closes, and the juice starts to leave at once: no pause
-          flushSync(() => navigate(to));
+          // the page is switched while the juice covers everything, and is laid out and painted under it: the frame that takes is not seen
+          flushSync(() => navigate(to, { state: passed }));
           window.scrollTo({ top: 0, behavior: 'instant' });
+          await calm();
           await wipe.current?.reveal(400);
           wipe.current?.set(false);
         } catch (error) {
           // whatever went wrong with the juice, the visitor still gets the page
           console.error(error);
           setLoading(null);
-          navigate(to);
+          navigate(to, { state: passed });
           wipe.current?.set(false);
         } finally {
+          rush(false);
           busy.current = false;
         }
         after?.();
@@ -97,7 +130,42 @@ export function JuiceProvider({ children }: { children: ReactNode }) {
     [navigate, opened, pathname, reduce, fruit],
   );
 
-  const value = useMemo(() => go, [go]);
+  // a step back in the history under the juice; the page it leads to puts itself where it was left (see useArrival in App)
+  const back = useCallback(
+    (row: string) => {
+      if (busy.current) return;
+      busy.current = true;
+      const step = () =>
+        new Promise<void>((resolve) => {
+          const there = () => {
+            window.removeEventListener('popstate', there);
+            window.clearTimeout(late);
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+          };
+          const late = window.setTimeout(there, 600);
+          window.addEventListener('popstate', there);
+          navigate(-1);
+        });
+      void (async () => {
+        try {
+          if (!reduce) await wipe.current?.cover(300, 'up');
+          await step();
+          // after a reload the place is not known any more: the row itself is
+          const at = document.getElementById(row)?.getBoundingClientRect();
+          if (at && (at.bottom < 0 || at.top > window.innerHeight)) document.getElementById(row)?.scrollIntoView({ behavior: 'instant', block: 'center' });
+          if (reduce) return;
+          await calm();
+          await wipe.current?.reveal(400);
+        } finally {
+          wipe.current?.set(false);
+          busy.current = false;
+        }
+      })();
+    },
+    [navigate, reduce],
+  );
+
+  const value = useMemo(() => ({ go, back }), [go, back]);
 
   return (
     <JuiceContext.Provider value={value}>
@@ -112,16 +180,19 @@ export const useJuice = () => useContext(JuiceContext);
 
 /** Navigation helpers: route changes go through the juice wipe, anchors scroll within the home page. */
 export function useNav() {
-  const go = useJuice();
+  const { go, back } = useJuice();
   const { pathname } = useLocation();
   return useMemo(
     () => ({
       to: (path: string) => go(path),
+      /** One project by itself, and the way back to the row that led to it. */
+      details: (path: string) => go(path, undefined, { alone: `row-${path.split('/').pop()}` }),
+      back,
       section: (id: string) => {
         if (pathname === '/') scrollToId(id);
         else go('/', () => window.setTimeout(() => scrollToId(id), 60));
       },
     }),
-    [go, pathname],
+    [go, back, pathname],
   );
 }

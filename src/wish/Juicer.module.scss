@@ -144,10 +144,103 @@
   line-height: 1.4;
   text-shadow: 0 1px 6px rgb(0 0 0 / 60%);
   text-wrap: balance;
-  pointer-events: none;
+
+  p {
+    margin: 0;
+  }
+
+  ul {
+    display: flex;
+    gap: 8px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  button {
+    position: relative;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--paper);
+    border-radius: 6px;
+    font-weight: 700;
+    transition: background-color 0.25s var(--ease-out), color 0.25s var(--ease-out);
+
+    // easy to hit with a finger
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -6px -4px;
+    }
+
+    &:hover,
+    &[aria-pressed='true'] {
+      background: var(--paper);
+      color: var(--ink);
+      text-shadow: none;
+    }
+
+    &[data-found] {
+      border-color: var(--rind-gold);
+      background: var(--rind-gold);
+      color: var(--ink);
+      text-shadow: none;
+    }
+  }
 
   &[data-gold] {
     font-weight: 600;
+  }
+}
+
+.tag {
+  position: absolute;
+  top: -14px;
+  left: 0;
+  z-index: 2;
+  width: 230px;
+  margin: 0 0 0 -115px;
+  padding: 12px 14px 13px;
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+  text-wrap: balance;
+  box-shadow: 0 10px 26px rgb(0 0 0 / 34%);
+  // it hangs above the can by a corner of its own
+  transform: translateY(-100%);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.2s var(--ease-out);
+  pointer-events: none;
+
+  strong {
+    display: block;
+    margin-bottom: 3px;
+    font-family: var(--font-display);
+    font-size: var(--fs-sm);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -8px;
+    border: 8px solid transparent;
+    border-top-color: var(--paper);
+    border-bottom: 0;
+  }
+
+  &[data-on] {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  // the rack is not in a phone's picture
+  @media (max-width: 700px) {
+    display: none;
   }
 }
 
@@ -158,6 +251,10 @@
     bottom: 144px;
     max-width: none;
     text-align: center;
+
+    ul {
+      justify-content: center;
+    }
   }
 }
 

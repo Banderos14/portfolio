@@ -16,7 +16,7 @@
 //   accent-deep    lines, links and small words on white (4.5:1 and more)
 //   accent-bright  the same on the dark sections
 //   accent-soft    a quiet ground behind pictures; wash: barely a tint of white
-//   rind, pith     the skin and the white under it, one small detail at a time; seed: a near-black of the fruit's own
+//   rind, pith     the skin and the white under it, one small detail at a time (with the flesh: the thin cut round a project); seed: a near-black of the fruit's own
 // Bright, as the fruit is, yet all three at the same height: a lightness of about 0.7 at the full strength a screen can show.
 :root,
 [data-fruit='orange'] {
@@ -54,6 +54,8 @@
 
 :root {
   --paper: #ffffff;
+
+  --rind-gold: #f0b93a; // a found secret recipe
   --off: #f5f5f3;
   --ink: #141414;
   --ink-2: #6b6b6b;
@@ -63,8 +65,19 @@
   --line: rgba(20, 20, 20, 0.2);
   --line-light: rgba(255, 255, 255, 0.2);
   --shadow: rgba(20, 20, 20, 0.18);
+  // the arrow keys beside the game
+  --key: #1d1d1f;
+  --key-top: #2c2c2f;
+  --key-side: #050506;
+  --key-edge: rgba(255, 255, 255, 0.14);
   --newsprint: #ecebe4;
   --newsprint-edge: #d9d7cc;
+
+  // what the worn look of the Wish page is made of
+  --wear-dust: url('/img/wear/dust.webp');
+  --wear-scratches: url('/img/wear/scratches.webp');
+  --wear-frame: url('/img/wear/frame.webp');
+  --wear-mask: url('/img/wear/mask.webp');
 
   --font-mono: 'Courier New', Courier, monospace;
   --font-display: 'Archivo', 'Golos Text', 'Arial Black', sans-serif;
@@ -81,7 +94,8 @@
   --fs-lg: clamp(22px, 2.23vw, 32px);
   --fs-card: clamp(20px, 1.67vw, 24px);
   --fs-case: clamp(28px, 2.78vw, 40px);
-  --fs-case-lead: clamp(32px, 4vw, 64px);
+  --fs-project: clamp(32px, 3.6vw, 56px);
+  --fs-figure: clamp(24px, 2.1vw, 32px);
   --fs-intro: clamp(22px, 2.1vw, 30px);
   --fs-stat: clamp(72px, 9.4vw, 150px);
   --fs-hero: clamp(30px, 3.34vw, 48px);
@@ -115,6 +129,7 @@
   --fs-lead: clamp(16px, 1.25vw, 18px);
   --ease: cubic-bezier(0.76, 0, 0.24, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-smooth: cubic-bezier(0.25, 0.7, 0.25, 1); // fills of buttons: under way at once, and long in coming to rest
   --ease-soft: cubic-bezier(0.45, 0, 0.2, 1); // starts as gently as it ends
 }
 

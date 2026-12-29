@@ -37,17 +37,19 @@ interface Props {
   id: string;
   label: string;
   href: string;
+  /** the name comes out over it instead, for a row at the foot of the screen */
+  above?: boolean;
 }
 
-/** 32px square icon link. On hover a dark tile with the assistant's name fades in over the icon. */
-export function AiLink({ id, label, href }: Props) {
+/** 32px square icon link. On hover the assistant's name comes out under it. */
+export function AiLink({ id, label, href, above }: Props) {
   const t = useT();
   return (
-    <a className={styles.link} href={href} target="_blank" rel="noreferrer noopener" aria-label={t('about.newTab', { name: label })}>
+    <a className={styles.link} data-above={above || undefined} href={href} target="_blank" rel="noreferrer noopener" aria-label={t('about.newTab', { name: label })}>
       <svg className={styles.icon} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
         {BRAND[id] ? <path d={BRAND[id]} fill="currentColor" fillRule="evenodd" stroke="none" /> : GLYPHS[id]}
       </svg>
-      <span className={styles.tile} aria-hidden="true">
+      <span className={styles.name} aria-hidden="true">
         {label}
       </span>
     </a>

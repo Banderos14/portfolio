@@ -1,5 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { asset } from '@/data/projects';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { WipeButton } from '@/components/WipeButton';
 import { useLang } from '@/i18n';
@@ -28,8 +27,6 @@ interface Props {
   onStart: () => void;
 }
 
-const wear = { '--wear-frame': `url(${asset('img/wear/frame.webp')})`, '--wear-scratches': `url(${asset('img/wear/scratches.webp')})` } as CSSProperties;
-
 const ArrowLeft = () => (
   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M19 12H5M11 6l-6 6 6 6" />
@@ -52,9 +49,15 @@ export function Juicer({ fruit, fruitName, data, wish, gold, onBack, onAgain, on
   const api = useRef<JuiceApi | null>(null);
   const [done, setDone] = useState(false);
   const [found, setFound] = useState(0);
+  // the small can being looked at: in the rack with the pointer, or by its number below
+  const [picked, setPicked] = useState<string | null>(null);
+  const tag = useRef<HTMLParagraphElement>(null);
   // back on the page: the film waits for the next wish
   useEffect(() => {
-    if (!go) setDone(false);
+    if (!go) {
+      setDone(false);
+      setPicked(null);
+    }
   }, [go]);
   const finish = () => {
     setFound(countFound(gold));
@@ -65,6 +68,10 @@ export function Juicer({ fruit, fruitName, data, wish, gold, onBack, onAgain, on
   const shelf = useMemo(foundBefore, [wish, gold, go]);
   const count = { n: String(found), all: String(recipes.length) };
   const secret = gold ? t(found === recipes.length ? 'juicer.goldAll' : 'juicer.gold', { ...count, name: gold.name[lang] }) : t('juicer.secret', count);
+  const known = useMemo(() => (done ? foundBefore() : []), [done]);
+  const told = done ? recipes.find((r) => r.id === picked) : undefined;
+  // a riddle until it is found, and then its own words
+  const riddle = (r: Recipe) => (known.includes(r.id) ? r.wish : r.hint)[lang];
   const [accent, accentDeep] = useMemo(() => {
     const css = getComputedStyle(document.documentElement);
     return [css.getPropertyValue('--accent').trim() || '#ff8a1f', css.getPropertyValue('--accent-deep').trim() || '#cb4a10'];
@@ -108,11 +115,14 @@ export function Juicer({ fruit, fruitName, data, wish, gold, onBack, onAgain, on
             go={go}
             onReady={finish}
             onStart={onStart}
+            picked={done ? picked : null}
+            onPick={setPicked}
+            tagRef={tag}
           />
         </Suspense>
       </div>
 
-      <div className={styles.worn} style={wear} aria-hidden="true" />
+      <div className={styles.worn} aria-hidden="true" />
 
       {/* the wish is drawn on the can; this says it in words */}
       <p className="sr-only" role="status">
@@ -121,9 +131,33 @@ export function Juicer({ fruit, fruitName, data, wish, gold, onBack, onAgain, on
 
       {done && (
         <>
-          <motion.p className={styles.secret} data-gold={!!gold || undefined} aria-hidden="true" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: gold ? 0.2 : 1.2 }}>
-            {secret}
-          </motion.p>
+          <motion.div className={styles.secret} data-gold={!!gold || undefined} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: gold ? 0.2 : 1.2 }}>
+            <p aria-live="polite">{told ? `№ ${told.no}. ${riddle(told)}` : secret}</p>
+            <ul>
+              {recipes.map((r) => (
+                <li key={r.id}>
+                  <button
+                    type="button"
+                    data-found={known.includes(r.id) || undefined}
+                    aria-pressed={picked === r.id}
+                    aria-label={t('juicer.recipe', { n: String(r.no) })}
+                    onClick={() => setPicked((id) => (id === r.id ? null : r.id))}
+                  >
+                    {r.no}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </motion.div>
+          {/* the same words on a tag beside the can in the rack */}
+          <p ref={tag} className={styles.tag} data-on={!!told || undefined} aria-hidden="true">
+            {told && (
+              <>
+                <strong>{known.includes(told.id) ? told.name[lang] : t('juicer.mix', { n: String(told.mix.length) })}</strong>
+                {riddle(told)}
+              </>
+            )}
+          </p>
           <motion.p className={styles.hint} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.3 }}>
             <span className={styles.hintIcon} aria-hidden="true">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">

@@ -15,7 +15,25 @@
 }
 
 .head {
-  padding: 128px var(--pad) 32px;
+  padding: 128px var(--pad) 56px;
+}
+
+// one project by itself: only its own words are on the page
+.page[data-alone] {
+  padding-bottom: 40px;
+
+  .head {
+    padding: 112px 0 0;
+
+    .title {
+      display: none;
+    }
+  }
+
+  .closingBox,
+  .legal {
+    display: none;
+  }
 }
 
 .title {

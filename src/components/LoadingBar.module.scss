@@ -28,5 +28,7 @@
   height: 100%;
   background: var(--accent);
   transform-origin: left;
-  transition: transform 0.4s var(--ease-out);
+  // run by the graphics card: it goes on filling while the page behind it is being built
+  transition: transform 0.4s linear;
+  will-change: transform;
 }

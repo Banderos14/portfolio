@@ -5,10 +5,9 @@ import { socials } from '@/data/content';
 import { useContent } from '@/i18n/content';
 import { useT } from '@/i18n';
 import { BRAND } from '@/components/brandIcons';
-import { useNav } from '@/components/Juice';
+import { useNav, type Passed } from '@/components/Juice';
 import { WorkBoard } from '@/components/WorkBoard';
 import { WipeButton } from '@/components/WipeButton';
-import { ProjectPage } from './ProjectPage';
 import { stickers } from '@/wish/stickerData';
 import styles from './Works.module.scss';
 
@@ -71,16 +70,21 @@ export default function Works() {
   const [dark, setDark] = useState(false);
   const { pathname, state } = useLocation();
   const navigate = useNavigate();
+  // The project lifted out of the board: by its own address (from the landing page, or a link sent to somebody), or by a click on its card.
+  // The latter is a step in the browser's history, so Back puts it away and does not leave the page.
   const slug = pathname.startsWith('/works/') ? pathname.slice('/works/'.length) : null;
-  const project = projects.find((p) => p.slug === slug);
-  // The project lifted out of the board. It is a step in the browser's history, so Back puts it away and does not leave the page.
-  const selected = pathname === '/works' ? ((state as { open?: string } | null)?.open ?? null) : null;
+  const asked = slug ?? (state as { open?: string } | null)?.open ?? null;
+  const selected = projects.some((p) => p.slug === asked) ? asked : null;
+  // asked for on the landing page: the project by itself, down to its tools, and Close leads back there
+  const alone = (selected && (state as Passed | null)?.alone) || null;
   const select = useCallback(
     (next: string | null) => {
-      if (next) navigate('/works', { state: { open: next }, replace: !!selected });
+      if (alone) nav.back(alone);
+      else if (next) navigate('/works', { state: { open: next }, replace: !!selected });
+      else if (slug) navigate('/works', { replace: true });
       else if (selected) navigate(-1);
     },
-    [navigate, selected],
+    [alone, nav, navigate, selected, slug],
   );
   const closing = useRef<HTMLDivElement>(null);
 
@@ -96,23 +100,17 @@ export default function Works() {
   }, []);
 
   return (
-    <main className={styles.page} data-tone={dark ? 'dark' : 'paper'}>
-      {project ? (
-        <ProjectPage key={project.slug} project={project} />
-      ) : (
-        <>
-          <header className={styles.head}>
-            <motion.h1 className={styles.title} initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.9, ease: EASE }}>
-              {t('works.title')}
-            </motion.h1>
-          </header>
-          <div className={styles.grid}>
-            <WorkBoard projects={projects} selected={selected} onSelect={select} />
-          </div>
-        </>
-      )}
+    <main className={styles.page} data-tone={dark && !alone ? 'dark' : 'paper'} data-alone={!!alone || undefined}>
+      <header className={styles.head} data-fly="title">
+        <motion.h1 className={styles.title} initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.9, ease: EASE }}>
+          {t('works.title')}
+        </motion.h1>
+      </header>
+      <div className={styles.grid}>
+        <WorkBoard projects={projects} selected={selected} onSelect={select} alone={!!alone} />
+      </div>
 
-      <div ref={closing}>
+      <div ref={closing} className={styles.closingBox}>
         <StickerTrail>
           <h2 id="works-cta" className={styles.cta}>
             {t('works.ctaLine1')}

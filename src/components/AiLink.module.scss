@@ -1,4 +1,4 @@
-// 32px square, radius 4. The name tile fades in over the icon on hover, like the reference.
+// 32px square, radius 4. The icon stays as it is; the assistant's name comes out from under it.
 .link {
   position: relative;
   display: grid;
@@ -8,43 +8,52 @@
   flex: none;
   border-radius: 4px;
   color: var(--ink);
-  transition: transform 0.3s var(--ease-out);
-
-  &:hover,
-  &:focus-visible {
-    transform: translateY(-2px);
-  }
 }
 
 .icon {
-  transition: opacity 0.3s var(--ease-out);
+  transition: transform 0.4s var(--ease-smooth);
 }
 
-.tile {
+.name {
   position: absolute;
-  inset: 0;
   z-index: 1;
-  display: grid;
-  place-items: center;
-  min-width: max-content;
-  padding: 0 10px;
-  margin: 0 auto;
+  // clear of the ring of the cursor
+  top: calc(100% + 8px);
   left: 50%;
   translate: -50% 0;
+  padding: 0 7px;
   border-radius: 4px;
   background: var(--ink);
   color: var(--paper);
-  font-size: var(--fs-btn);
+  font-size: var(--fs-2xs);
   font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  line-height: 20px;
   white-space: nowrap;
   opacity: 0;
+  transform: translateY(-5px);
   pointer-events: none;
-  transition: opacity 0.3s var(--ease-out);
+  transition: opacity 0.25s var(--ease-smooth), transform 0.4s var(--ease-smooth);
 }
 
-.link:hover .tile,
-.link:focus-visible .tile {
-  opacity: 1;
+.link:hover,
+.link:focus-visible {
+  .icon {
+    transform: translateY(-2px);
+  }
+
+  .name {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+// at the foot of the screen there is no room under it
+.link[data-above] .name {
+  top: auto;
+  bottom: calc(100% + 8px);
+  transform: translateY(5px);
+}
+
+.link[data-above]:is(:hover, :focus-visible) .name {
+  transform: none;
 }

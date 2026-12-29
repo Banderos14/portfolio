@@ -7,8 +7,10 @@ import styles from './Cursor.module.scss';
 
 type Mode = 'idle' | 'hover' | 'label';
 
+const OPENS = { duration: 0.45, ease: [0.22, 1, 0.36, 1] } as const;
+
 /**
- * A small dot in the fruit colour. It grows over links.
+ * A small dot in the fruit colour. Over anything that can be pressed it opens into a ring, so the word under it stays readable.
  * Elements can ask for a text bubble with data-cursor="drag | open | close | view".
  * It sits exactly under the real pointer, with no lag.
  */
@@ -53,7 +55,11 @@ export function Cursor() {
       }
       setMode(kind === 'hover' || t?.closest('a, button, input, textarea, label') ? 'hover' : 'idle');
     };
-    const over = (e: PointerEvent) => read(e.target as Element | null);
+    const over = (e: PointerEvent) => {
+      // a frame keeps the moves over it to itself: this is the last that is heard of the pointer there
+      if (e.target instanceof HTMLIFrameElement) move(e);
+      read(e.target as Element | null);
+    };
     // the page can move under a still pointer (scroll, another page): look again at what is there now
     const scrolled = () => {
       tint();
@@ -102,14 +108,15 @@ export function Cursor() {
               {label ? t(`cursor.${label}` as UiKey) : ''}
             </motion.div>
           ) : (
-            <motion.div
-              key="dot"
-              className={styles.dot}
-              initial={{ scale: 0.3, opacity: 0 }}
-              animate={{ scale: down ? 0.8 : mode === 'hover' ? 1.8 : 1, opacity: 1 }}
-              exit={{ scale: 0.3, opacity: 0 }}
-              transition={{ type: 'spring', stiffness: 420, damping: 26 }}
-            />
+            <motion.div key="dot" className={styles.mark} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+              <motion.span className={styles.dot} initial={false} animate={{ scale: mode === 'hover' ? 0 : down ? 0.8 : 1 }} transition={OPENS} />
+              <motion.span
+                className={styles.ring}
+                initial={false}
+                animate={mode === 'hover' ? { scale: down ? 0.86 : 1, opacity: 1 } : { scale: 0.3, opacity: 0 }}
+                transition={OPENS}
+              />
+            </motion.div>
           )}
         </AnimatePresence>
       </motion.div>

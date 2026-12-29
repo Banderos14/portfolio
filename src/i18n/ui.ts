@@ -55,6 +55,8 @@ export const ui = {
     fr: 'Recette secrète « {name} ». Tu as trouvé les {all} !',
     ru: 'Тайный рецепт «{name}». Найдены все {all}!',
   },
+  'juicer.recipe': { en: 'Secret recipe no. {n}', fr: 'Recette secrète n° {n}', ru: 'Тайный рецепт № {n}' },
+  'juicer.mix': { en: 'A mix of {n} stickers', fr: 'Un mélange de {n} autocollants', ru: 'Стикеров в наборе: {n}' },
   'juicer.again': { en: 'Another can', fr: 'Une autre canette', ru: 'Ещё одна банка' },
 
   'lang.label': { en: 'Language', fr: 'Langue', ru: 'Язык' },
@@ -72,7 +74,6 @@ export const ui = {
   'hero.pick': { en: 'Pick the site’s colour', fr: 'Choisissez la couleur du site', ru: 'Выберите цвет сайта' },
   'hero.scroll': { en: 'Scroll', fr: 'Défiler', ru: 'Вниз' },
   'hero.scrollDown': { en: 'Scroll down', fr: 'Défiler vers le bas', ru: 'Прокрутить вниз' },
-  'reel.label': { en: 'Showreel', fr: 'Showreel', ru: 'Шоурил' },
   'reel.selected': { en: 'Selected work', fr: 'Projets sélectionnés', ru: 'Избранные работы' },
   'cursor.open': { en: 'OPEN', fr: 'OUVRIR', ru: 'ОТКРЫТЬ' },
   'cursor.close': { en: 'CLOSE', fr: 'FERMER', ru: 'ЗАКРЫТЬ' },
@@ -81,18 +82,37 @@ export const ui = {
 
   // projects
   'cases.title': { en: 'Real projects. One job each.', fr: 'De vrais projets. Une mission chacun.', ru: 'Настоящие проекты. У каждого своя задача.' },
-  'project.next': { en: 'Next project', fr: 'Projet suivant', ru: 'Следующий проект' },
   'project.kind': { en: 'Project', fr: 'Projet', ru: 'Проект' },
   'project.year': { en: 'Year', fr: 'Année', ru: 'Год' },
   'project.role': { en: 'Role', fr: 'Rôle', ru: 'Роль' },
+  'project.why': { en: 'Why', fr: 'Pourquoi', ru: 'Зачем' },
+  'project.built': { en: 'How it is built', fr: 'Comment c’est fait', ru: 'Как устроено' },
+  'project.result': { en: 'The result', fr: 'Le résultat', ru: 'Результат' },
   'project.status': { en: 'Status', fr: 'Statut', ru: 'Статус' },
-  'wish.loading': { en: 'Squeezing the juice', fr: 'On presse le jus', ru: 'Выжимаю сок' },
+  'wish.loading': { en: 'Loading…', fr: 'Chargement…', ru: 'Загрузка…' },
+  'live.desktop': { en: 'On a computer', fr: 'Sur ordinateur', ru: 'На компьютере' },
+  'live.tablet': { en: 'On a tablet', fr: 'Sur tablette', ru: 'На планшете' },
+  'live.phone': { en: 'On a phone', fr: 'Sur téléphone', ru: 'На телефоне' },
+  'live.device': { en: 'How the site is shown', fr: 'Affichage du site', ru: 'Как показать сайт' },
+  'live.site': { en: '{title}, the site itself', fr: '{title}, le site lui-même', ru: '{title}, сам сайт' },
+  'live.hint': { en: 'This is the working site. Scroll it and press anything', fr: 'C’est le vrai site. Faites défiler et cliquez où vous voulez', ru: 'Это рабочий сайт. Листайте и нажимайте прямо здесь' },
+  'live.hintTouch': { en: 'This is the working site. Tap it, then scroll', fr: 'C’est le vrai site. Touchez-le, puis faites défiler', ru: 'Это рабочий сайт. Коснитесь его и листайте' },
+  'live.mac': { en: 'The app itself on a MacBook. Watch, or point at the notch and press anything', fr: 'L’app elle-même sur un MacBook. Regardez, ou survolez l’encoche et cliquez', ru: 'Приложение на MacBook. Смотрите или наведите на вырез и нажимайте' },
+  'live.macTouch': { en: 'The app itself on a MacBook. Watch, or tap the notch and press anything', fr: 'L’app elle-même sur un MacBook. Regardez, ou touchez l’encoche', ru: 'Приложение на MacBook. Смотрите или нажмите на вырез' },
+  'live.play': { en: 'Play right here: the first arrow starts the game', fr: 'Jouez ici même : la première flèche lance la partie', ru: 'Играйте прямо здесь: первая же стрелка начнёт игру' },
+  'live.playTouch': { en: 'Play right here, with swipes or with these keys', fr: 'Jouez ici même, en balayant ou avec ces touches', ru: 'Играйте прямо здесь, свайпами или этими клавишами' },
+  'keys.title': { en: 'Arrow keys', fr: 'Touches fléchées', ru: 'Стрелки' },
+  'keys.hint': { en: 'Play with the arrows on your keyboard, or press them here', fr: 'Jouez avec les flèches du clavier, ou appuyez ici', ru: 'Играйте стрелками на клавиатуре или нажимайте их здесь' },
+  'keys.up': { en: 'Up', fr: 'Haut', ru: 'Вверх' },
+  'keys.down': { en: 'Down', fr: 'Bas', ru: 'Вниз' },
+  'keys.left': { en: 'Left', fr: 'Gauche', ru: 'Влево' },
+  'keys.right': { en: 'Right', fr: 'Droite', ru: 'Вправо' },
   'cases.all': { en: 'All work', fr: 'Tous les projets', ru: 'Все работы' },
-  'cases.whatItDoes': { en: 'What it does', fr: 'Ce que ça fait', ru: 'Что он делает' },
+  'cases.more': { en: 'Read more', fr: 'En savoir plus', ru: 'Подробнее' },
+  'cases.whatItDoes': { en: 'What it does', fr: 'Fonctionnalités', ru: 'Что умеет' },
   'cases.builtWith': { en: 'Built with', fr: 'Réalisé avec', ru: 'Технологии' },
   'cases.notPublic': { en: 'Not public yet', fr: 'Pas encore public', ru: 'Пока не опубликован' },
   'cases.openSite': { en: 'Open site', fr: 'Ouvrir le site', ru: 'Открыть сайт' },
-  'cases.githubTitle': { en: 'Source on GitHub', fr: 'Code source sur GitHub', ru: 'Исходники на GitHub' },
   'cases.details': { en: '{title}: details and gallery', fr: '{title} : détails et galerie', ru: '{title}: подробности и галерея' },
   'status.In production': { en: 'In production', fr: 'En production', ru: 'В продакшене' },
   'status.In development': { en: 'In development', fr: 'En développement', ru: 'В разработке' },
@@ -102,7 +122,10 @@ export const ui = {
 
   // all-work page
   'works.close': { en: 'Close', fr: 'Fermer', ru: 'Закрыть' },
-  'works.fullPage': { en: 'Full story', fr: 'Voir en détail', ru: 'Подробнее' },
+  'gallery.title': { en: 'A film and screens', fr: 'Film et écrans', ru: 'Ролик и экраны' },
+  'gallery.film': { en: 'The film about the site', fr: 'Le film du site', ru: 'Ролик о сайте' },
+  'gallery.next': { en: 'Next', fr: 'Suivant', ru: 'Дальше' },
+  'gallery.back': { en: 'Previous', fr: 'Précédent', ru: 'Назад' },
   'works.title': { en: 'All work.', fr: 'Tous les projets.', ru: 'Все работы.' },
   'works.how': { en: 'How it works', fr: 'Comment ça marche', ru: 'Как это работает' },
   'works.who': { en: 'Who it is for', fr: 'Pour qui', ru: 'Для кого' },
@@ -156,17 +179,17 @@ export const ui = {
   'ask.context': { en: 'Context', fr: 'Contexte', ru: 'Контекст' },
 
   // contact
-  'contact.title': { en: 'Send a link.', fr: 'Envoyez un lien.', ru: 'Пришлите ссылку.' },
+  'contact.title': { en: 'Tell me about your project.', fr: 'Parlez-moi de votre projet.', ru: 'Расскажите о проекте.' },
   'contact.lede': {
-    en: 'Your Figma file, your current site, or a project you want built. Send it, and we’ll talk through what it needs.',
-    fr: 'Votre fichier Figma, votre site actuel ou un projet à réaliser. Envoyez-le, et nous verrons ensemble ce qu’il faut.',
-    ru: 'Ваш файл Figma, ваш нынешний сайт или проект, который нужно сделать. Пришлите его, и мы обсудим, что для него нужно.',
+    en: 'Need a new site, or a better one? Send your Figma file, your current site or a few words about the idea. I’ll reply by email with where to start and what it will take.',
+    fr: 'Un nouveau site, ou un meilleur ? Envoyez votre fichier Figma, votre site actuel ou quelques mots sur l’idée. Je répondrai par e-mail : par où commencer et ce qu’il faudra.',
+    ru: 'Нужен новый сайт или хочется улучшить нынешний? Пришлите макет в Figma, ссылку на сайт или пару слов об идее. Я отвечу на почту: с чего начать и что для этого понадобится.',
   },
   'contact.name': { en: 'Name', fr: 'Nom', ru: 'Имя' },
   'contact.namePh': { en: 'Your name', fr: 'Votre nom', ru: 'Ваше имя' },
   'contact.email': { en: 'Email', fr: 'E-mail', ru: 'Эл. почта' },
   'contact.emailPh': { en: 'Your email', fr: 'Votre e-mail', ru: 'Ваша почта' },
-  'contact.link': { en: 'Link', fr: 'Lien', ru: 'Ссылка' },
+  'contact.link': { en: 'Link, if you have one', fr: 'Lien, si vous en avez un', ru: 'Ссылка, если есть' },
   'contact.linkPh': { en: 'Figma file, current site or a project', fr: 'Fichier Figma, site actuel ou projet', ru: 'Файл Figma, нынешний сайт или проект' },
   'contact.message': { en: 'Message', fr: 'Message', ru: 'Сообщение' },
   'contact.messagePh': { en: 'What should the new site do better?', fr: 'Que doit faire de mieux le nouveau site ?', ru: 'Что новый сайт должен делать лучше?' },
@@ -201,7 +224,7 @@ export const ui = {
     ru: 'Откроет вашего ассистента с запросом об Антоне: что подтверждено, что лишь заявлено и что спросить у него напрямую.',
   },
   'footer.note2': { en: 'His public facts only, nothing invented.', fr: 'Uniquement des faits publics, rien d’inventé.', ru: 'Только открытые факты, ничего выдуманного.' },
-  'footer.social': { en: 'Social Media', fr: 'Réseaux sociaux', ru: 'Соцсети' },
+  'footer.social': { en: 'Find me online', fr: 'Me retrouver en ligne', ru: 'Мои профили' },
   'footer.reply': { en: 'Reply within a few hours', fr: 'Réponse sous quelques heures', ru: 'Отвечаю в течение нескольких часов' },
   'footer.noPay': {
     en: 'No payments, no orders: a personal portfolio',
@@ -212,9 +235,7 @@ export const ui = {
   'footer.kinds1': { en: 'SaaS, ecommerce, booking systems,', fr: 'SaaS, e-commerce, systèmes de réservation,', ru: 'SaaS, интернет-магазины, системы бронирования,' },
   'footer.kinds2': { en: 'admin panels, landing pages', fr: 'interfaces d’administration, pages d’atterrissage', ru: 'админки, лендинги' },
   'footer.credit': {
-    en: 'Designed and built by Anton Shyshenko',
-    fr: 'Conçu et réalisé par Anton Shyshenko',
-    ru: 'Дизайн и вёрстка: Anton Shyshenko',
+    en: 'Design & build by Anton Shyshenko',
   },
 
   // page title and description (the tab, search results and link previews)
@@ -231,6 +252,7 @@ export const ui = {
   'failed.retry': { en: 'Try again', fr: 'Réessayer', ru: 'Попробовать ещё раз' },
 
   // misc
+  'loading.slogan': { en: 'Ideas that work.', fr: 'Des idées qui marchent.', ru: 'Идеи, которые работают.' },
   'loading': { en: 'Loading', fr: 'Chargement', ru: 'Загрузка' },
 } as const satisfies Record<string, Entry>;
 

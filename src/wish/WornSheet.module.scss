@@ -1,0 +1,41 @@
+.worn {
+  --reach: 44px;
+
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--wear-dust) center / cover no-repeat;
+  pointer-events: none;
+
+  @media (max-width: 700px) {
+    --reach: 21px;
+  }
+}
+
+.rim {
+  position: absolute;
+  inset: 8px;
+  border: 3px solid var(--accent);
+  border-radius: 16px;
+  mask: var(--wear-mask) center / cover;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border: 1px solid var(--accent-deep);
+    border-radius: 10px;
+  }
+
+  @media (max-width: 700px) {
+    inset: 4px;
+    border-width: 2px;
+  }
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+  border: var(--reach) solid transparent;
+  border-image: var(--wear-frame) 96 / var(--reach) / 0 round;
+}

@@ -1,0 +1,139 @@
+// Muted text and edges come from the page around (--work-dim, --work-edge).
+.list {
+  display: grid;
+  gap: clamp(56px, 7vw, 104px);
+  justify-items: start;
+}
+
+.rows {
+  display: grid;
+  gap: clamp(72px, 9vw, 136px);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(28px, 4vw, 64px);
+  align-items: center;
+
+  &:nth-child(even) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+
+    .picture {
+      order: 1;
+    }
+  }
+}
+
+// the whole first screen of the site, and never taller than the window it is looked at in
+.picture {
+  width: min(100%, calc((100vh - 140px) * 16 / 9));
+}
+
+.row:nth-child(even) .picture {
+  justify-self: end;
+}
+
+.words {
+  display: grid;
+  gap: 18px;
+}
+
+// the facts on the left, the devices at the right end of the same line
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+
+  p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    color: var(--work-dim);
+    font-size: var(--fs-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  p span:first-child {
+    color: currentcolor;
+  }
+}
+
+// set as the heading of the block, a size smaller
+.name {
+  font-size: var(--fs-project);
+  line-height: 1;
+
+  a {
+    color: inherit;
+  }
+}
+
+// and the text as the one under "About"
+.story {
+  max-width: 62ch;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  text-wrap: pretty;
+
+  + .story {
+    margin-top: -6px;
+  }
+}
+
+.figures {
+  display: grid;
+  margin: 8px 0 0;
+  border-top: 1px solid var(--work-edge);
+
+  // the word on the left, what it means on the right
+  div {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
+    gap: 4px 20px;
+    align-items: baseline;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--work-edge);
+  }
+
+  dd {
+    grid-row: 1;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--fs-card);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  dt {
+    grid-area: 1 / 2;
+    color: var(--work-dim);
+    font-size: var(--fs-xs);
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+}
+
+.more {
+  margin-top: 4px;
+}
+
+@media (max-width: 900px) {
+  .row:nth-child(n) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+
+    .picture {
+      order: 0;
+      justify-self: start;
+    }
+  }
+}

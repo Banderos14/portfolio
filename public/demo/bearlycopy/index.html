@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="robots" content="noindex">
+<title>BearlyCopy on a MacBook</title>
+<!-- A MacBook with BearlyCopy at its notch. The desk, the two windows and the bear are drawn here; every view of the app is a picture made by the
+     app itself (mock/bearlycopy/app, PortfolioShots.swift) with invented content. It plays its story by itself; the pointer takes over at once. -->
+<style>
+  * { margin: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; background: #2a1c12; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  button { all: unset; box-sizing: border-box; cursor: pointer; }
+  /* the camera: comes up to the notch while the app is open, so that it can be read in a small block too */
+  .camera { position: absolute; inset: 0; transform-origin: 50% var(--top, 0); transition: transform .62s cubic-bezier(.33, .8, .25, 1); }
+  .stage { position: absolute; top: 50%; left: 50%; width: 1440px; height: 810px; transform: translate(-50%, -50%) scale(var(--fit, 1)); background: radial-gradient(60% 70% at 50% 38%, #b98355 0, #7d5232 46%, #452b1a 100%); }
+  .stage::after { content: ""; position: absolute; left: 90px; right: 90px; bottom: 4px; height: 26px; border-radius: 50%; background: #000; opacity: .5; filter: blur(16px); z-index: 0; }
+
+  /* the machine */
+  .lid { position: absolute; z-index: 1; left: 128px; top: 16px; width: 1184px; height: 751px; padding: 12px; border-radius: 28px 28px 10px 10px; background: #060606; box-shadow: 0 0 0 2px #4b4c4f, 0 0 0 3px #1b1b1c, 0 30px 60px rgba(0, 0, 0, .45); }
+  .deck { position: absolute; z-index: 1; left: 34px; top: 767px; width: 1372px; height: 19px; border-radius: 3px 3px 16px 16px; background: linear-gradient(#d3d4d7, #a6a8ac 30%, #77797d 78%, #505256); box-shadow: 0 16px 26px rgba(0, 0, 0, .4); }
+  .deck::before { content: ""; position: absolute; left: 50%; top: 0; width: 190px; height: 9px; margin-left: -95px; border-radius: 0 0 9px 9px; background: linear-gradient(#87898d, #b9bbbe); }
+  .screen { position: relative; width: 1160px; height: 727px; overflow: hidden; border-radius: 17px 17px 4px 4px; background: #d9a066; isolation: isolate; }
+  .wall { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
+
+  .menu { position: absolute; inset: 0 0 auto; height: 32px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; color: #2b1a0e; font-size: 13px; }
+  .menu div { display: flex; align-items: center; gap: 18px; }
+  .menu b { font-weight: 650; }
+  .menu svg { display: block; height: 12px; }
+
+  /* windows */
+  .win { position: absolute; display: flex; flex-direction: column; overflow: hidden; border-radius: 13px; background: #fff; color: #1f1b16; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .28), 0 22px 50px rgba(50, 24, 6, .34); transition: opacity .35s, transform .45s cubic-bezier(.2, .8, .2, 1); }
+  .bar { display: flex; align-items: center; gap: 8px; flex: none; height: 40px; padding: 0 14px; border-bottom: 1px solid rgba(0, 0, 0, .08); font-size: 12.5px; font-weight: 600; color: #5c554b; }
+  .bar i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; } .bar i + i { background: #febc2e; } .bar i + i + i { background: #28c840; margin-right: 8px; }
+  .agent { left: 30px; top: 58px; width: 566px; height: 566px; background: #faf8f3; }
+  .chat { left: 618px; top: 84px; width: 512px; height: 540px; }
+  .away { opacity: .0; transform: scale(.97); pointer-events: none; }
+  .flow { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 13px; padding: 20px 22px; overflow: hidden; font-size: 14px; line-height: 1.5; }
+  .me { align-self: flex-end; max-width: 84%; padding: 10px 15px; border-radius: 17px; background: #ece7dc; }
+  .chat .me { background: #eef0f3; }
+  #talk:empty::before { content: "What should I review?"; margin: auto; color: #a9a39a; font-size: 19px; font-weight: 600; }
+  .step { display: flex; align-items: center; gap: 9px; color: #7d7467; font-size: 13px; }
+  .step svg { width: 14px; height: 14px; }
+  .step code, .answer code { font: 12.5px ui-monospace, "SF Mono", Menlo, monospace; }
+  .answer code { padding: 1px 5px; border-radius: 5px; background: #eee9de; }
+  .answer h3 { font-size: 18px; margin-bottom: 6px; } .answer h4 { font-size: 14px; margin: 10px 0 3px; } .answer li { margin-left: 18px; }
+  .in { opacity: 0; transform: translateY(9px); transition: opacity .3s, transform .42s cubic-bezier(.2, .8, .2, 1); } .in.on { opacity: 1; transform: none; }
+  .gone { display: none; }
+  .spin { width: 13px; height: 13px; border: 2px solid #d8cdbb; border-top-color: #c98a51; border-radius: 50%; animation: spin .8s linear infinite; } @keyframes spin { to { rotate: 1turn; } }
+  .ask { flex: none; margin: 0 16px 16px; padding: 13px 16px; border: 1px solid rgba(0, 0, 0, .13); border-radius: 19px; background: #fff; color: #978f84; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+  .chat .ask { width: auto; cursor: text; }
+  .ask kbd { padding: 3px 8px; border-radius: 6px; background: #1d1d1f; color: #fff; font: 600 12px -apple-system, sans-serif; opacity: 0; transform: scale(.8); transition: .18s; } .ask kbd.on { opacity: 1; transform: none; }
+  .paste { font-size: 12.8px; line-height: 1.46; }
+  .paste b { display: block; font-size: 13.5px; } .tag { color: #a7683a; font-weight: 600; }
+  .files { display: flex; gap: 8px; margin-top: 9px; } .files span { display: flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 9px; background: #fff; font-size: 12px; font-weight: 600; box-shadow: 0 0 0 1px rgba(0, 0, 0, .09); } .files img { width: 34px; height: 22px; object-fit: cover; border-radius: 4px; }
+  .pics { display: flex; flex-wrap: wrap; justify-content: flex-end; width: 392px; gap: 7px; padding: 0; background: none !important; max-width: none; } .pics img { width: 126px; height: 79px; object-fit: cover; border-radius: 10px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .1); }
+
+  .browser { left: 150px; top: 66px; width: 860px; height: 524px; background: #f1efec; }
+  .browser .page { position: relative; flex: 1; } .browser img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; opacity: 0; } .browser img.on { opacity: 1; }
+  .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+  .thumb { position: absolute; right: 18px; bottom: 18px; width: 176px; height: 107px; border: 3px solid #fff; border-radius: 10px; object-fit: cover; box-shadow: 0 12px 30px rgba(0, 0, 0, .35); opacity: 0; z-index: 3; }
+
+  .dock { position: absolute; left: 50%; bottom: 8px; display: flex; gap: 10px; padding: 7px 10px; border-radius: 20px; background: rgba(255, 246, 235, .36); box-shadow: 0 0 0 .5px rgba(255, 255, 255, .55) inset; backdrop-filter: blur(16px); transform: translateX(-50%); }
+  .dock span, .dock img { width: 46px; height: 46px; border-radius: 11px; display: grid; place-items: center; }
+  .dock svg { width: 25px; }
+
+  /* the island: the very outline of the app's own, set frame by frame below */
+  .island { position: absolute; z-index: 5; top: 0; left: 50%; background: #000; }
+  .island > .view { position: absolute; left: 50%; top: 0; transform: translateX(-50%); opacity: 0; pointer-events: none; transition: opacity .13s linear; } .island > .view.on { opacity: 1; pointer-events: auto; transition: opacity .2s linear .06s; }
+  .island > .view.was { opacity: 1; transition: none; } .island > .view.on { z-index: 1; }
+  .view > img { display: block; width: 100%; }
+  .view > button { position: absolute; border-radius: 16px; } .view > button:focus-visible { outline: 2px solid #e6b27c; }
+  .tick { position: absolute; top: 67px; width: 102px; height: 70px; background-size: 640px auto; }
+  .press > button.down { background: rgba(255, 255, 255, .22); }
+  .set { overflow: hidden; } .set .head { position: absolute; inset: 0 0 auto; height: 44px; background-size: 640px auto; z-index: 1; } .set .roll { position: absolute; inset: 44px 0 14px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; } .set .roll::-webkit-scrollbar { display: none; } .set .roll div { height: 1408px; background-size: 640px auto; background-position: 0 -190px; }
+  .ears { position: absolute; inset: 0; opacity: 0; transition: opacity .12s; } .ears.on { opacity: 1; transition-delay: .16s; }
+  .ears img { position: absolute; left: 14px; top: 4px; width: 25px; height: 25px; opacity: 0; } .ears img.on { opacity: 1; } .ears .hop { animation: hop .5s cubic-bezier(.3, .7, .3, 1) 2; } @keyframes hop { 40% { translate: 0 -3px; rotate: 7deg; } }
+  .sign { position: absolute; right: 17px; top: 13px; } .sign.dot { width: 7px; height: 7px; border-radius: 50%; background: #7fd08a; animation: pop .4s cubic-bezier(.2, 1.7, .4, 1); } @keyframes pop { from { scale: .2; } }
+  .sign.dots { display: flex; gap: 3px; top: 14px; right: 14px; } .sign.dots u { width: 4px; height: 4px; border-radius: 50%; background: #cfcac3; animation: dots 1s infinite; } .sign.dots u:nth-child(2) { animation-delay: .16s; } .sign.dots u:nth-child(3) { animation-delay: .32s; } @keyframes dots { 0%, 60%, 100% { opacity: .3; } 30% { opacity: 1; } }
+
+  .pointer { position: absolute; z-index: 9; left: 0; top: 0; width: 19px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .4)); pointer-events: none; transition: opacity .2s; }
+  .yours .pointer { opacity: 0; }
+</style>
+</head>
+<body>
+<div class="camera" id="camera"><div class="stage" id="stage">
+  <div class="lid"><div class="screen" id="screen">
+    <svg class="wall" viewBox="0 0 1160 727" preserveAspectRatio="none"><defs>
+      <linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe3b3"/><stop offset=".5" stop-color="#f3b778"/><stop offset="1" stop-color="#d98a4e"/></linearGradient>
+      <linearGradient id="b" x1="0" y1="0" x2="1" y2=".6"><stop stop-color="#f6c184"/><stop offset="1" stop-color="#c9713a"/></linearGradient>
+      <linearGradient id="c" x1="0" y1="0" x2="1" y2=".4"><stop stop-color="#d58648"/><stop offset="1" stop-color="#8f4a25"/></linearGradient>
+      <linearGradient id="d" x1="0" y1="0" x2="1" y2=".3"><stop stop-color="#a65b30"/><stop offset="1" stop-color="#5a2c17"/></linearGradient></defs>
+      <path fill="url(#a)" d="M0 0h1160v727H0z"/><circle cx="905" cy="170" r="112" fill="#fff1d4" opacity=".75"/>
+      <path fill="url(#b)" d="M0 330C190 235 330 300 520 372S900 500 1160 330V727H0z"/><path fill="url(#c)" d="M0 470C220 400 400 560 640 520S980 400 1160 500V727H0z"/><path fill="url(#d)" d="M0 640C260 520 460 700 720 640S1020 570 1160 640V727H0z"/></svg>
+    <div class="menu"><div><svg viewBox="0 0 14 17" style="height:15px" fill="currentColor"><path d="M11.600 9c0-1.700 1.400-2.500 1.400-2.600-.8-1.100-2-1.300-2.400-1.300-1-.1-2 .6-2.500.6S6.800 5.100 6 5.100C4.800 5.100 3.800 5.800 3.200 6.700 2 8.700 2.900 11.800 4 13.400c.6.800 1.200 1.700 2.100 1.700.8 0 1.200-.6 2.200-.6s1.300.6 2.200.5c.9 0 1.500-.8 2-1.600.7-.9.9-1.800.9-1.900 0 0-1.800-.7-1.800-2.500zM9.900 4c.5-.6.8-1.300.7-2.100-.7 0-1.500.5-2 1-.4.5-.8 1.300-.7 2 .8.1 1.500-.4 2-.9z"/></svg><b>Claude</b><span>File</span><span>Edit</span><span>View</span></div>
+      <div><svg viewBox="0 0 18 13" fill="currentColor"><path d="M9 12.500 6.700 9.800a3.500 3.500 0 0 1 4.600 0zM4.700 7.600a6.400 6.400 0 0 1 8.600 0l1.500-1.700a8.700 8.700 0 0 0-11.600 0zM1.500 4a11.200 11.200 0 0 1 15 0L18 2.300a13.500 13.500 0 0 0-18 0z"/></svg><svg viewBox="0 0 27 13"><rect x=".6" y=".6" width="22" height="11.600" rx="3.300" fill="none" stroke="currentColor" opacity=".55"/><rect x="2.200" y="2.200" width="16" height="8.400" rx="1.900" fill="currentColor"/><path d="M24.300 4.300v4.200c1.500-.5 1.500-3.700 0-4.200z" fill="currentColor" opacity=".6"/></svg><b>Tue 29 Dec&ensp;9:41</b></div></div>
+
+    <div class="win agent" id="agent"><div class="bar"><i></i><i></i><i></i>Claude Code · acme-web</div>
+      <div class="flow"><div class="me">Add a dark-mode toggle to the settings page and make sure all tests pass.</div>
+        <div class="step in" id="s1"><span class="spin"></span>Reading <code>SettingsPage.tsx</code></div>
+        <div class="step in" id="s2"><span class="spin"></span>Writing <code>ThemeToggle.tsx</code></div>
+        <div class="step in" id="s3"><span class="spin"></span>Running <code>npm test</code></div>
+        <div class="answer in" id="answer"><h3>Dark mode is in</h3>I added a <b>dark-mode toggle</b> to the settings page and wired it to the saved preferences.<h4>What changed</h4><ul><li><code>SettingsPage.tsx</code>: new <code>ThemeToggle</code></li><li><code>useTheme.ts</code>: reads and writes the choice</li><li><code>settings.test.tsx</code>: 6 new tests</li></ul><h4>Result</h4>All 42 tests pass (<code>npm test</code>). I also wrote a short note for the release: <code>release-notes.md</code>.</div></div>
+      <div class="ask">Ask Claude to change something</div></div>
+
+    <div class="win chat" id="chat"><div class="bar"><i></i><i></i><i></i>New chat · review with another AI</div>
+      <div class="flow" id="talk"></div>
+      <button class="ask" id="ask" aria-label="Paste into the chat"><span>Message</span><kbd id="keys">⌘V</kbd></button></div>
+
+    <div class="win browser away" id="browser"><div class="bar"><i></i><i></i><i></i><span id="where"></span></div><div class="page" id="page"></div></div>
+    <div class="flash" id="flash"></div><img class="thumb" id="thumb" alt="">
+
+    <div class="dock"><span style="background:linear-gradient(#5db4ff,#1a6fe0)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M7 9v1.500M17 9v1.500M6.500 15.500c3 2.600 8 2.600 11 0"/></svg></span><span style="background:#fff"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#2f8bf0"/><path d="m16.500 7.500-3 6-6 3 3-6z" fill="#fff"/></svg></span><span style="background:#d97757"><svg viewBox="0 0 24 24" stroke="#fff" stroke-width="2.300" stroke-linecap="round"><path d="M12 3v18M3 12h18M5.600 5.600l12.800 12.800M18.400 5.600 5.600 18.400"/></svg></span><span style="background:#1c1c1e"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 4 4-4 4M12.500 16.500H19"/></svg></span><img src="img/icon.webp" alt=""></div>
+
+    <div class="island" id="island"><div class="ears on" id="ears"><span class="sign" id="sign"></span></div></div>
+    <svg class="pointer" id="pointer" viewBox="0 0 19 28"><path d="M1.200 1.200v20.300l4.700-4.500 3 7.200 3.700-1.500-3-7h6.700z" fill="#111" stroke="#fff" stroke-width="1.600" stroke-linejoin="round"/></svg>
+  </div></div>
+  <div class="deck"></div>
+</div></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const img = (n) => `img/${n}.webp`;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let fits = 1;
+const fit = () => { fits = Math.min(innerWidth / 1440, innerHeight / 810); $('stage').style.setProperty('--fit', fits); $('camera').style.setProperty('--top', `${(innerHeight - 810 * fits) / 2 + 24 * fits}px`); }; addEventListener('resize', fit); fit();
+
+// ---- the views of the app: size in points, and what can be pressed where
+const back = [68, 4, 54, 26, 'Back', () => open('details')];
+const foot = [[471, 440, 26, 26, 'Results Inbox', () => open('inbox')], [499, 440, 26, 26, 'History', () => open('history')], [527, 440, 26, 26, 'Clipboard', () => open('clip-5')], [555, 440, 26, 26, 'Settings', () => open('settings')]];
+const files = [[350, 227, 236, 30, 'release-notes.md', () => {}], [350, 260, 236, 30, 'settings-dark-mode.png', () => open('attachment')]];
+const picks = [0, 1, 2, 3, 4].map((i) => [38 + 104 * i, 70, 96, 64, `Screenshot ${i + 1}`, () => choose(i)]);
+/** The screenshots that are ticked, newest first. */
+let chosen = [];
+const clip = (copied) => { open(chosen.length ? `clip-${copied ? 'copied' : 'chosen'}-${chosen.length}` : 'clip-5', chosen); };
+function choose(i) { chosen = chosen.includes(i) ? chosen.filter((n) => n !== i) : [...chosen, i].sort(); clip(false); }
+const tabs = [[62, 36, 66, 26, 'Text', () => open('clip-text')], [128, 36, 68, 26, 'Images', () => open('clip-5')]];
+const ctx = (y, x) => [x, y, 166, 30, 'Copy with Context', () => open('context')];
+const VIEWS = {
+  peek: [520, 142, [[34, 100, 134, 30, 'Copy Answer', () => copy('answer', 'peek-copied')], ctx(100, 177), [410, 100, 78, 30, 'Details', () => open('details')]]],
+  'peek-copied': [520, 142, [ctx(100, 140), [410, 100, 78, 30, 'Details', () => open('details')]]],
+  details: [640, 480, [[38, 438, 134, 30, 'Copy Answer', () => copy('answer', 'details-copied')], ctx(438, 182), [566, 68, 30, 30, 'Preview', () => open('context')], ...foot, ...files]],
+  'details-copied': [640, 480, [ctx(438, 144), ...foot, ...files]],
+  context: [640, 480, [back, [38, 438, 166, 30, 'Copy with Context', () => copy('context', 'context-copied')], [506, 438, 56, 30, 'Back', () => open('details')]]],
+  'context-copied': [640, 480, [back, [506, 438, 56, 30, 'Back', () => open('details')]]],
+  attachment: [640, 480, [back]],
+  'clip-5': [640, 220, [back, ...tabs, ...picks]],
+  'clip-text': [640, 237, [back, ...tabs]],
+  inbox: [640, 266, [back, [40, 74, 560, 42, 'Open the answer', () => open('details')]]],
+  history: [640, 454, [back]],
+  settings: [640, 464, [back]],
+};
+for (let n = 1; n <= 5; n++) {
+  VIEWS[`clip-chosen-${n}`] = [640, 220, [back, ...tabs, ...picks, [38, 178, 94, 30, `Copy ${n}`, () => { held = 'pics'; pasted = chosen.length ? [...chosen] : [0, 1, 2, 3, 4]; clip(true); bear('pleased'); }]]];
+  VIEWS[`clip-copied-${n}`] = [640, 220, [back, ...tabs, ...picks]];
+}
+let pasted = [0, 1, 2, 3, 4];
+/** The app drew the first one, two, three… ticked. Any other choice is laid over that: each picture as it looks with a tick, or without. */
+function ticks(e, on) {
+  for (let i = 0; i < 5; i++) {
+    const p = e.children[i + 1]?.matches?.('i') ? e.children[i + 1] : e.insertBefore(Object.assign(document.createElement('i'), { className: 'tick' }), e.children[i + 1] ?? null);
+    Object.assign(p.style, { left: `${35 + 104 * i}px`, backgroundPosition: `${-35 - 104 * i}px -67px`, backgroundImage: `url(${img(on.includes(i) ? 'clip-chosen-5' : 'clip-5')})` });
+  }
+}
+
+const island = $('island');
+const built = {};
+function view(name) {
+  if (built[name]) return built[name];
+  const [w, h, spots] = VIEWS[name];
+  const e = document.createElement('div');
+  e.className = `view press${name === 'settings' ? ' set' : ''}`;
+  Object.assign(e.style, { width: `${w}px`, height: `${h}px` });
+  if (name === 'settings') {
+    const src = `url(${img('settings-tall')})`;
+    e.innerHTML = '<div class="head"></div><div class="roll"><div></div></div>';
+    e.children[0].style.backgroundImage = e.querySelector('.roll div').style.backgroundImage = src;
+  } else e.innerHTML = `<img src="${img(name)}" alt="">`;
+  for (const [x, y, sw, sh, label, act] of spots) {
+    const b = document.createElement('button');
+    b.ariaLabel = label; b.tabIndex = -1; Object.assign(b.style, { left: `${x}px`, top: `${y}px`, width: `${sw}px`, height: `${sh}px`, zIndex: 2 });
+    b.onclick = act; e.append(b);
+  }
+  island.append(e);
+  return (built[name] = e);
+}
+
+// ---- the island grows and shrinks on a spring, its outline as the app draws it
+const CLOSED = [251, 32, 10, 6];
+const size = CLOSED.map((v) => ({ v, to: v, s: 0 }));
+let turning = 0, then = 0;
+function outline() {
+  const [w, h, rb, rt] = size.map((q) => q.v);
+  Object.assign(island.style, { width: `${w}px`, height: `${h}px`, marginLeft: `${-w / 2}px`, clipPath: `path('M0 0Q${rt} 0 ${rt} ${rt}V${h - rb}Q${rt} ${h} ${rt + rb} ${h}H${w - rt - rb}Q${w - rt} ${h} ${w - rt} ${h - rb}V${rt}Q${w - rt} 0 ${w} 0Z')` });
+}
+function turn(now) {
+  let dt = Math.min(now - then, 34) / 1000; then = now;
+  let still = true;
+  for (let k = 0; k < 4; k++) for (const q of size) { q.s += ((q.to - q.v) * 260 - q.s * 27) * (dt / 4); q.v += q.s * (dt / 4); if (Math.abs(q.to - q.v) > 0.2 || Math.abs(q.s) > 2) still = false; }
+  if (still) size.forEach((q) => { q.v = q.to; q.s = 0; });
+  outline();
+  turning = still ? 0 : requestAnimationFrame(turn);
+}
+function resize(to) { size.forEach((q, i) => (q.to = to[i])); if (!turning) { then = performance.now(); turning = requestAnimationFrame(turn); } }
+let at = null, opened = 0;
+function open(name, on) {
+  const e = view(name);
+  if (name.startsWith('clip-c')) ticks(e, on ?? [0, 1, 2, 3, 4].slice(0, +name.at(-1)));
+  else chosen = [];
+  at = name;
+  // the one before stays under it until it is covered: nothing goes dark on the way
+  for (const q of Object.values(built)) { const was = q !== e && q.classList.contains('on'); q.classList.toggle('on', q === e); q.classList.toggle('was', was); if (was) setTimeout(() => q.classList.remove('was'), 280); }
+  $('ears').classList.remove('on');
+  resize([VIEWS[name][0], VIEWS[name][1], 26, 14]); camera(near(name)); opened = performance.now();
+  if (name === 'settings') e.querySelector('.roll').scrollTop = 0;
+}
+const camera = (z) => ($('camera').style.transform = z === 1 ? 'none' : `scale(${z})`);
+/** As near as the open view allows, with some of the desk round it. */
+const near = (name) => Math.min(1.75, 1440 / (VIEWS[name][0] + 130), 786 / (VIEWS[name][1] + 26));
+function shut() { at = null; camera(1); Object.values(built).forEach((q) => q.classList.remove('on', 'was')); $('ears').classList.add('on'); resize(CLOSED); }
+
+const faces = Object.fromEntries(['idle', 'curious', 'pleased', 'left', 'down', 'smile'].map((n) => { const e = new Image(); e.src = img(`bear-${n}`); $('ears').append(e); return [n, e]; }));
+function bear(n, hop) { for (const [k, e] of Object.entries(faces)) { e.className = k === n ? `on${hop ? ' hop' : ''}` : ''; } }
+function sign(kind) { const s = $('sign'); s.className = `sign ${kind ?? ''}`; s.innerHTML = kind === 'dots' ? '<u></u><u></u><u></u>' : ''; }
+
+// ---- the clipboard, and the chat it goes into
+let held = null;
+function copy(what, shown) { held = what; open(shown); bear('pleased'); }
+const PASTE = {
+  answer: '<div class="me paste in"><b>Dark mode is in</b>I added a dark-mode toggle to the settings page and wired it to the saved preferences. All 42 tests pass…</div>',
+  context: `<div class="me paste in"><b>Copy with Context: Claude Code result for review</b>Project: acme-web <span class="tag">[Confirmed locally]</span><br>Request: Add a dark-mode toggle… <span class="tag">[Confirmed locally]</span><br>Answer: All 42 tests pass <span class="tag">[Reported by Claude]</span><br>npm test, exit code 0 <span class="tag">[Confirmed locally]</span><div class="files"><span>release-notes.md</span><span><img src="${img('attachment')}" alt="">settings-dark-mode.png</span></div></div>`,
+  get pics() { return `<div class="me pics in">${pasted.map((n) => `<img src="${img(`site-${5 - n}`)}" alt="">`).join('')}</div>`; },
+};
+function paste() {
+  if (!held) return;
+  $('keys').classList.add('on'); setTimeout(() => $('keys').classList.remove('on'), 700);
+  const talk = $('talk');
+  talk.insertAdjacentHTML('beforeend', PASTE[held]);
+  const e = talk.lastElementChild; void e.offsetHeight; e.classList.add('on');
+  while (talk.scrollHeight > talk.clientHeight + 2 && talk.children.length > 1) talk.firstElementChild.remove();
+}
+
+const TICK = '<svg viewBox="0 0 14 14" fill="none" stroke="#5f9e62" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2.500 7.500 3 3 6-7"/></svg>';
+function desk(done) {
+  shut(); held = null; $('talk').innerHTML = ''; browser(false); $('thumb').style.opacity = 0;
+  for (const n of ['s1', 's2', 's3']) { const e = $(n); e.classList.toggle('on', done); e.firstElementChild?.remove(); e.insertAdjacentHTML('afterbegin', done ? TICK : '<span class="spin"></span>'); }
+  $('answer').classList.toggle('on', done);
+  bear(done ? 'idle' : 'down'); sign(done ? 'dot' : 'dots');
+}
+const tick = (n) => { $(n).firstElementChild.outerHTML = TICK; };
+
+const SITES = ['Tête-à-Tête Theatre', 'Soloway', 'Nice Gadgets', 'SAVVA', 'Brewhaus'];
+$('page').innerHTML = SITES.map((_, i) => `<img src="${img(`site-${i + 1}`)}" alt="">`).join('');
+function browser(on) { $('browser').classList.toggle('away', !on); for (const w of ['agent', 'chat']) $(w).classList.toggle('away', on); }
+
+// ---- the story, played by a pointer of its own until somebody comes
+let run = 0;
+let px = 720, py = 470;
+const place = () => ($('pointer').style.transform = `translate(${px}px, ${py}px)`);
+const left = Symbol('left');
+async function story() {
+  const mine = ++run;
+  const wait = (ms) => new Promise((ok, no) => setTimeout(() => (mine === run ? ok() : no(left)), ms));
+  const go = (x, y, ms = 620) => new Promise((ok, no) => {
+    const [x0, y0, t0] = [px, py, performance.now()]; const bend = Math.min(60, Math.hypot(x - x0, y - y0) * 0.12);
+    const f = (now) => {
+      if (mine !== run) return no(left);
+      const k = Math.min(Math.max(now - t0, 0) / ms, 1), e = k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2, side = Math.sin(e * Math.PI) * bend;
+      px = x0 + (x - x0) * e + side * 0.4; py = y0 + (y - y0) * e + side; place();
+      k < 1 ? requestAnimationFrame(f) : ok();
+    };
+    requestAnimationFrame(f);
+  });
+  /** Goes to a button of the open view, by its name, and presses it. */
+  const press = async (name, ms = 560) => {
+    const v = VIEWS[at], s = v[2].find((q) => q[4] === name);
+    await go(580 - v[0] / 2 + s[0] + s[2] * 0.52, s[1] + s[3] * 0.55, ms);
+    await wait(110);
+    const b = [...built[at].querySelectorAll('button')].find((q) => q.ariaLabel === name);
+    b.classList.add('down'); await wait(110); b.classList.remove('down');
+    s[5]();
+  };
+  const notch = async (ms) => { await go(596, 14, ms); await wait(90); open('peek'); };
+  const putInto = async () => { shut(); await wait(180); await go(870, 588, 640); await wait(120); paste(); };
+  const mark = (n) => window.__marks?.push([n, performance.now()]);
+  const parts = [async () => {
+      px = 720; py = 470; place(); desk(false); mark('work');
+      await wait(500); $('s1').classList.add('on'); await wait(620); tick('s1'); $('s2').classList.add('on'); await wait(700); tick('s2'); $('s3').classList.add('on'); await wait(800); tick('s3');
+      $('answer').classList.add('on'); sign('dot'); bear('curious', true); mark('answer'); await wait(1500);
+      // one: the answer, word for word
+      await notch(800); mark('peek'); await wait(1150); await press('Copy Answer'); mark('copied'); await wait(900); await putInto(); mark('pasted'); await wait(1500); bear('idle');
+    }, async () => {
+      // two: the details, the files, and the whole context
+      await notch(700); await wait(450); await press('Details'); mark('details'); await wait(2000); await press('settings-dark-mode.png'); mark('attachment'); await wait(1600); await press('Back', 600); await wait(450);
+      await press('Preview', 520); mark('context'); await wait(1900); await press('Copy with Context'); await wait(800); await putInto(); mark('context-pasted'); await wait(2200);
+    }, async () => {
+      // three: five screenshots, one after another, and all of them again
+      const pics = [...$('page').children]; pics.forEach((q, j) => q.classList.toggle('on', !j)); $('where').textContent = SITES[0];
+      browser(true); await go(930, 520, 450); mark('screens');
+      for (let i = 0; i < 5; i++) {
+        pics.forEach((q, j) => q.classList.toggle('on', j === i)); $('where').textContent = SITES[i];
+        await wait(i ? 330 : 620);
+        $('flash').animate([{ opacity: 0.85 }, { opacity: 0 }], { duration: 260, easing: 'ease-out' });
+        $('thumb').src = img(`site-${i + 1}`); $('thumb').animate([{ opacity: 0, transform: 'translate(-60px, -30px) scale(1.5)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
+        bear(i % 2 ? 'left' : 'curious'); await wait(360);
+      }
+      await wait(250); $('thumb').animate([{ opacity: 1 }, { opacity: 0, transform: 'translateX(60px)' }], { duration: 250, fill: 'forwards' });
+      await go(596, 14, 620); await wait(80); open('clip-5'); mark('clipboard'); await wait(1300);
+      for (let i = 1; i <= 5; i++) { await press(`Screenshot ${i}`, i > 1 ? 210 : 480); await wait(40); }
+      await wait(350); await press('Copy 5', 560); mark('five'); await wait(850); browser(false); await putInto(); mark('five-pasted'); await wait(1900); bear('idle');
+    }, async () => {
+      // four: what else it keeps, and its settings
+      await notch(680); await wait(300); await press('Details', 480); await wait(500); await press('Results Inbox', 560); mark('inbox'); await wait(1500); await press('Back', 520); await wait(350); await press('Settings', 620); mark('settings'); await wait(900);
+      const roll = built.settings.querySelector('.roll'); const end = roll.scrollHeight - roll.clientHeight; const t0 = performance.now(); await go(640, 300, 400);
+      await new Promise((ok, no) => { const f = (now) => { if (mine !== run) return no(left); const k = Math.min((now - t0) / 5200, 1); roll.scrollTop = end * (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2); k < 1 ? requestAnimationFrame(f) : ok(); }; requestAnimationFrame(f); });
+      mark('settings-end'); await wait(900); await go(760, 560, 500); shut(); bear('smile'); mark('end'); await wait(1500);
+    }];
+  try {
+    if (only !== null) { await parts[only](); window.__done = true; return; }
+    for (;;) for (const part of parts) await part();
+  } catch (e) { if (e !== left) throw e; }
+}
+
+// ---- in the visitor's hands
+let away = 0, closing = 0;
+function yours() {
+  clearTimeout(away);
+  if (!run || document.body.classList.contains('yours')) return;
+  document.body.classList.add('yours'); run++;
+  const now = at; if (!$('answer').classList.contains('on') || !$('browser').classList.contains('away')) desk(true);
+  if (now) open(now);
+}
+function again() { clearTimeout(away); away = setTimeout(() => { document.body.classList.remove('yours'); if (!calm) story(); }, 1800); }
+if (!location.search.includes('film')) {
+  addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || e.movementX || e.movementY) yours(); });
+  addEventListener('pointerdown', yours, true);
+  document.documentElement.addEventListener('pointerleave', again);
+  addEventListener('touchend', again);
+  island.addEventListener('pointerenter', () => { clearTimeout(closing); if (document.body.classList.contains('yours') && !at) open('peek'); });
+  // a view that has become smaller under a press stays open, until the pointer really goes away from it
+  const closes = () => { closing = setTimeout(() => document.body.classList.contains('yours') && shut(), 420); };
+  const far = (e) => { const b = island.getBoundingClientRect(); return Math.hypot(Math.max(b.left - e.clientX, 0, e.clientX - b.right), Math.max(0, e.clientY - b.bottom)); };
+  let held_ = null;
+  island.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'mouse') return; if (performance.now() - opened < 900) held_ = Infinity; else closes(); });
+  addEventListener('pointermove', (e) => { if (held_ === null || !at) return; const d = far(e); if (d < 1) held_ = null; else if (performance.now() - opened > 900) { held_ = Math.min(held_, d); if (d > held_ + 70 * fits) { held_ = null; shut(); } } });
+  island.addEventListener('click', () => { if (!at) open('peek'); });
+  $('ask').onclick = paste;
+  addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'v' && (e.metaKey || e.ctrlKey)) { yours(); paste(); } if (e.key === 'Escape') shut(); });
+  addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' && at && !island.contains(e.target)) shut(); });
+}
+
+// for the camera: one part of the story, on the desk as the parts before it have left it
+const only = new URLSearchParams(location.search).has('part') ? +new URLSearchParams(location.search).get('part') : null;
+if (only) { desk(true); px = 870; py = 588; place(); for (const what of ['answer', 'context', 'pics'].slice(0, only)) { held = what; paste(); } $('keys').classList.remove('on'); }
+outline(); view('peek'); ['peek-copied', 'details', 'context', 'context-copied', 'attachment', 'clip-5', 'inbox', 'settings', ...[1, 2, 3, 4, 5].flatMap((n) => [`clip-chosen-${n}`, `clip-copied-${n}`])].forEach((n, i) => setTimeout(() => view(n), 200 + i * 60));
+if (calm) { run = 1; desk(true); open('peek'); } else if (only !== null) { if (!only) { desk(false); px = 720; py = 470; place(); } window.__go = () => void story(); } else story();
+</script>
+</body>
+</html>

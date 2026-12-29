@@ -1,0 +1,33 @@
+// this page's own control, drawn as its buttons are
+.bar {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid currentcolor;
+  border-radius: var(--radius);
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 36px;
+    border-radius: 5px;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+
+  button[aria-pressed='true'] {
+    // black on white pages, white on dark ones, and right on the way between them
+    background: currentcolor;
+
+    svg {
+      filter: invert(1);
+    }
+  }
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}

@@ -17,7 +17,12 @@
   height: 0;
 }
 
+.mark {
+  position: absolute;
+}
+
 .dot,
+.ring,
 .bubble {
   position: absolute;
   display: grid;
@@ -35,8 +40,24 @@
   transition: background-color 0.4s var(--ease-out);
 }
 
-:global(body[data-cursor-ink]) .dot {
-  background: var(--ink);
+.ring {
+  box-sizing: border-box;
+  width: 46px;
+  height: 46px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  filter: none;
+  transition: border-color 0.4s var(--ease-out);
+}
+
+:global(body[data-cursor-ink]) {
+  .dot {
+    background: var(--ink);
+  }
+
+  .ring {
+    border-color: var(--ink);
+  }
 }
 
 .bubble {

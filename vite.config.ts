@@ -21,7 +21,13 @@ function siteFiles(): Plugin {
   };
 }
 
+// The sites on GitHub Pages stand on the same host as this one once it is published, so an open project can show them live and press
+// their switches (data/live.ts). While developing they are fetched through this server, to be on the same host here too.
+const neighbours = { '^/(react_phone-catalog|nice-cafe-landing|Coffee-shop|layout_landing-page|js_2048_game)/': { target: SITE_URL, changeOrigin: true } };
+
 export default defineConfig({
+  server: { proxy: neighbours },
+  preview: { proxy: neighbours },
   plugins: [react(), siteFiles()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },

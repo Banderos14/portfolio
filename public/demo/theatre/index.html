@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ru">
+  <head><meta name="robots" content="noindex"><script>(() => {
+  // settings of the copy live under names of their own: it shares the storage with the portfolio it is shown in
+  const P = Storage.prototype, k = (n) => 'theatre-demo:' + n, { getItem, setItem, removeItem } = P;
+  P.getItem = function (n) { return getItem.call(this, k(n)); };
+  P.setItem = function (n, v) { setItem.call(this, k(n), v); };
+  P.removeItem = function (n) { removeItem.call(this, k(n)); };
+  if (!localStorage.getItem('lang')) localStorage.setItem('lang', 'RU');
+  localStorage.setItem('cookie-consent', 'denied');
+  // the server's answers, invented here: no booking, payment or letter
+  const seats = (n) => ({ capacity: 55, sold: 55 - n, remaining: n, bookingEnabled: true });
+  const title = { RU: '«Фунтик: Новогодний переполох»', FR: '«Fountik : panique au Nouvel An»' };
+  const real = window.fetch;
+  window.fetch = async (input, init) => {
+    const path = new URL(typeof input === 'string' ? input : input.url, location.href).pathname;
+    if (!path.startsWith('/api/')) return real(input, init);
+    const say = (json, status = 200) => new Response(JSON.stringify(json), { status, headers: { 'Content-Type': 'application/json' } });
+    if (path === '/api/show-availability') return say({ ok: true, shows: { 'funtik-2027-01-10-1500': seats(41), 'sladosti-2027-01-10-1100': seats(47) } });
+    if (path === '/api/create-booking') return say({ ok: true, bookingId: 'demo', ticketCode: 'DEMO-2026', checkoutUrl: location.origin + location.pathname + '?checkout=success&booking=demo' });
+    if (path === '/api/public-ticket') return say({ ok: true, ticket: { code: 'DEMO-2026', state: 'active', showId: 'funtik-2027-01-10-1500', title, date: { RU: '10 января 2027', FR: '10 janvier 2027' }, time: '15:00', seats: 2, lines: [{ type: 'funtik_std_1a1c', quantity: 1 }], payment: 'paid' } });
+    return say({}, 404);
+  };
+})();
+</script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Critical font preloads — must be first resource hints to maximise download window.
+         All three fonts are used in Hero above the fold; preload prevents FOUT on first paint.
+         Ekaterina (68 KB) is used for accentLetter and subAccent — both in the first viewport. -->
+    <link rel="preload" href="/demo/theatre/fonts/Forum.woff2"                as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/demo/theatre/fonts/bad-russian.woff2"          as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/demo/theatre/fonts/ekaterinavelikayatwo.woff2" as="font" type="font/woff2" crossorigin />
+
+    <!-- Critical inline CSS: registers @font-face and :root variables immediately,
+         so the page has correct colours/fonts from first paint even while the
+         main CSS bundle (index-*.css) is still downloading on a cold cache. -->
+    <style>@font-face{font-family:Bad Russian;src:url(/demo/theatre/fonts/bad-russian.woff2)format("woff2"),url(/demo/theatre/fonts/bad-russian.woff)format("woff");font-weight:400;font-style:normal;font-display:fallback}@font-face{font-family:Forum;src:url(/demo/theatre/fonts/Forum.woff2)format("woff2");font-weight:400;font-style:normal;font-display:fallback}@font-face{font-family:Ekaterina Velikaya Two;src:url(/demo/theatre/fonts/ekaterinavelikayatwo.woff2)format("woff2");font-weight:400;font-style:normal;font-display:fallback}@font-face{font-family:Great Vibes;src:url(/demo/theatre/fonts/great-vibes-latin.woff2)format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+??,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+304,U+308,U+329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:Great Vibes;src:url(/demo/theatre/fonts/great-vibes-latin-ext.woff2)format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+100-2BA,U+2BD-2C5,U+2C7-2CC,U+2CE-2D7,U+2DD-2FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:Dela Gothic One;src:url(/demo/theatre/fonts/dela-gothic-one-latin.woff2)format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+??,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+304,U+308,U+329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:Dela Gothic One;src:url(/demo/theatre/fonts/dela-gothic-one-latin-ext.woff2)format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+100-2BA,U+2BD-2C5,U+2C7-2CC,U+2CE-2D7,U+2DD-2FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:Dela Gothic One;src:url(/demo/theatre/fonts/dela-gothic-one-cyrillic.woff2)format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+301,U+400-45F,U+490-491,U+4B0-4B1,U+2116}:root{--bg:#000;--bg-2:#14100e;--bg-3:#1c1714;--fg:#f5f1ea;--fg-dim:#b8b0a4;--fg-mute:#6b6359;--accent:#b80000;--accent-bright:#a01818;--accent-glow:#c8102e;--line:#f5f1ea1a;--line-strong:#f5f1ea38;--grain-opacity:.06;--font-display:"Bad Russian","Forum",serif;--font-title:"Forum",sans-serif;--font-title-blocks:"Dela Gothic One",sans-serif;--font-sub:"Ekaterina Velikaya Two",serif;--font-display-spacing:.08em;--font-body:"Inter",-apple-system,system-ui,sans-serif;--font-mono:"Dela Gothic One",sans-serif;--radius-xxs:4px;--radius-xs:8px;--radius-s:12px;--radius-sm:16px;--radius-md:24px;--radius-lg:32px;--radius-xl:40px}[data-theme=light]{--bg:#f7f3ec;--bg-2:#ede6d8;--bg-3:#e2d8c6;--fg:#1a1715;--fg-dim:#3d3830;--fg-mute:#7a7268;--accent:#b80000;--accent-bright:#930000;--accent-glow:#d40000;--line:#1a17151a;--line-strong:#1a171538;--grain-opacity:.03}html[lang=fr]{--font-display:"Great Vibes",cursive;--font-display-spacing:.02em}*,:before,:after{box-sizing:border-box;margin:0;padding:0}html,body{background:var(--bg);color:var(--fg);font-family:var(--font-body);-webkit-font-smoothing:antialiased;font-size:16px;line-height:1.55;overflow-x:hidden}</style>
+
+    <!-- Режим высокого контраста: если посетитель включил тумблер, атрибут ставится на <html>
+         до первой отрисовки (без мерцания). Ключ localStorage — 'contrast', см.
+         src/utils/a11yPrefs.ts. По умолчанию режим выключен. -->
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem('contrast') === 'high') {
+            document.documentElement.setAttribute('data-contrast', 'high');
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <meta name="description" content="Театр ТЕТ-А-ТЕТ в Ницце. Афиша спектаклей, онлайн-бронирование билетов, новости театра и мероприятия для зрителей во Франции." />
+    <link rel="canonical" href="https://www.theatre-teteatete.fr/" />
+
+    <!-- OpenGraph / Social sharing -->
+    <meta property="og:type"        content="website" />
+    <meta property="og:locale"      content="fr_FR" />
+    <meta property="og:locale:alternate" content="ru_RU" />
+    <meta property="og:site_name"   content="Théâtre Tête-à-Tête" />
+    <meta property="og:title"       content="Théâtre Tête-à-Tête" />
+    <meta property="og:description" content="Театр в Ницце: спектакли, афиша, репертуар и онлайн-бронирование билетов." />
+    <meta property="og:url"         content="https://www.theatre-teteatete.fr/" />
+    <!-- og:image намеренно нет: главная делится текстовой карточкой без фотографии
+         (WhatsApp, Telegram). Не подставлять сюда постеры, фото зала или труппы —
+         и не указывать их как "image" в JSON-LD ниже: Telegram при отсутствии
+         og:image берёт картинку оттуда (так в превью попадало старое групповое фото). -->
+
+    <!-- Twitter Card: summary — маленькая карточка, не summary_large_image -->
+    <meta name="twitter:card"        content="summary" />
+    <meta name="twitter:title"       content="Théâtre Tête-à-Tête" />
+    <meta name="twitter:description" content="Театр в Ницце: спектакли, афиша, репертуар и онлайн-бронирование билетов." />
+
+    <title>Théâtre Tête-à-Tête à Nice — Spectacles en russe et billetterie</title>
+    <!-- Favicons: фирменный знак театра — тот же, что в шапке сайта
+         (public/images/favicon-source.png), сплошным силуэтом на прозрачном фоне,
+         без подложки и контура. favicon.svg — для вкладок: чёрный знак в светлой
+         теме, белый в тёмной. favicon-96x96.png (основной для Google, кратно 48px)
+         и favicon.ico (16/32/48) — чёрный знак. Растр не умеет prefers-color-scheme,
+         поэтому на тёмном фоне вне вкладок чёрный силуэт менее контрастен.
+         У ICO явные sizes, не "any": иначе Chrome выбирает ICO вместо SVG. -->
+    <link rel="icon" type="image/png" sizes="96x96" href="/demo/theatre/favicon-96x96.png" />
+    <link rel="icon" type="image/svg+xml" href="/demo/theatre/favicon.svg" />
+    <link rel="icon" href="/demo/theatre/favicon.ico" sizes="16x16 32x32 48x48" />
+    <!-- apple-touch-icon намеренно НЕ объявлен: Google выбирал для выдачи именно
+         его (кеш faviconV2 совпадал с ним, а не с favicon-96x96.png), поэтому в
+         поиске показывался не прозрачный знак. Файл /apple-touch-icon.png лежит по
+         стандартному пути — iOS находит его сам, без ссылки (белый знак на чёрном,
+         как iOS и показывает иконки). -->
+    <link rel="manifest" href="/demo/theatre/site.webmanifest" />
+
+    <!-- Schema.org structured data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://www.theatre-teteatete.fr/#website",
+            "name": "Théâtre Tête-à-Tête",
+            "alternateName": "Tête-à-Tête",
+            "url": "https://www.theatre-teteatete.fr/",
+            "inLanguage": ["fr", "ru"],
+            "publisher": { "@id": "https://www.theatre-teteatete.fr/#theatre" }
+          },
+          {
+            "@type": "PerformingArtsTheater",
+            "@id": "https://www.theatre-teteatete.fr/#theatre",
+            "name": "Théâtre Tête-à-Tête",
+            "alternateName": ["Tête-à-Tête", "Театр Тет-а-Тет"],
+            "url": "https://www.theatre-teteatete.fr/",
+            "description": "Театр ТЕТ-А-ТЕТ в Ницце. Спектакли, афиша и онлайн-бронирование билетов.",
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "24 Rue Rossini",
+              "addressLocality": "Nice",
+              "postalCode": "06000",
+              "addressCountry": "FR"
+            },
+            "areaServed": ["Nice", "Côte d'Azur", "France"],
+            "sameAs": [
+              "https://www.instagram.com/theatre_tete_a_tete/",
+              "https://www.facebook.com/TheatreTeteAtete/"
+            ],
+            "logo": "https://www.theatre-teteatete.fr/images/favicon-source.png"
+          }
+        ]
+      }
+    </script>
+
+    <!-- Google Analytics 4.
+         Скрипт НЕ подключается здесь: GA4 ставит cookie, а театр работает во
+         Франции, где для этого нужно согласие пользователя (GDPR / рекомендации
+         CNIL). Загрузка выполняется из src/services/analytics.ts и только после
+         явного согласия; отказ действительно означает, что gtag.js не грузится.
+         Идентификатор измерения хранится тут же, чтобы его было легко заменить. -->
+    
+    <script type="module" crossorigin src="/demo/theatre/assets/index-Cw1LOo9x.js"></script>
+    <link rel="stylesheet" crossorigin href="/demo/theatre/assets/index-BwB1vX4F.css">
+  </head>
+  <body>
+    <noscript>
+      Для работы сайта нужен JavaScript. Включите его в настройках браузера. /
+      Ce site nécessite JavaScript. Veuillez l’activer dans votre navigateur.
+    </noscript>
+    <div id="root"></div>
+  </body>
+</html>

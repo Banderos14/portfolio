@@ -180,7 +180,7 @@
   // The same outlined look as the buttons beside it, instead of a pale tint of the fruit colour; it fills with the colour on hover.
   background: transparent;
   cursor: pointer;
-  transition: background-color 0.35s var(--ease-out), border-color 0.35s var(--ease-out);
+  transition: background-color 0.5s var(--ease-smooth), border-color 0.5s var(--ease-smooth);
 
   &:hover,
   &:focus-visible {
@@ -230,7 +230,7 @@
   font-weight: 500;
   letter-spacing: 0.08em;
   color: var(--ink-2);
-  transition: color 0.3s var(--ease-out), border-color 0.3s var(--ease-out);
+  transition: color 0.5s var(--ease-smooth), border-color 0.5s var(--ease-smooth);
 
   &:hover {
     color: var(--ink);
@@ -250,7 +250,7 @@
   font-weight: 500;
   letter-spacing: 0.08em;
   color: var(--ink);
-  transition: background-color 0.35s var(--ease-out), color 0.35s var(--ease-out);
+  transition: background-color 0.5s var(--ease-smooth), color 0.5s var(--ease-smooth);
 
   &:hover,
   &:focus-visible,

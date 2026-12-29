@@ -19,10 +19,10 @@ export interface ContentOverlay {
     stats: [string, string, string];
   };
   askQuestions: string[];
-  proofCards: { field: string; back: string }[];
+  proofCards: { field: string; back: string; by: string }[];
   askPrompt: (site: string) => string;
-  projects: Record<string, { context: string; short: string; desc: string; tags?: string[]; image?: string }>;
-  details: Record<string, { role: string; features?: string[]; how?: string[]; audience?: string; captions?: string[] }>;
+  projects: Record<string, { context: string; short: string; desc: string; tags?: string[]; image?: string; landing?: string[]; figures?: Array<[string, string]> }>;
+  details: Record<string, { role: string; why: string; built: string; result?: string; stack: Array<[string, string]>; features?: Array<string | [string, string]>; how?: string[]; audience?: string; captions?: string[] }>;
 }
 
 const overlays: Partial<Record<Lang, ContentOverlay>> = { fr, ru };
@@ -68,6 +68,10 @@ function build(lang: Lang): LocalContent {
           {
             ...d,
             role: t.role,
+            why: t.why,
+            built: t.built,
+            result: t.result,
+            stack: t.stack,
             features: t.features ?? d.features,
             how: t.how ?? d.how,
             audience: t.audience ?? d.audience,

@@ -55,30 +55,17 @@
   display: block;
 }
 
-.shade {
-  position: absolute;
-  inset: 0;
-  z-index: 10;
-  // dark enough at the bottom for the caption to be read over whatever the video shows there
-  background: linear-gradient(180deg, var(--shadow) 0%, transparent 30%, transparent 60%, color-mix(in srgb, var(--dark) 92%, transparent) 88%);
-  pointer-events: none;
-}
-
 .caption {
   margin: 0;
   position: absolute;
   z-index: 11;
   left: var(--pad);
-  bottom: 36px;
-  display: flex;
-  align-items: baseline;
-  gap: 16px;
-  flex-wrap: wrap;
-
-  strong {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: var(--fs-lg);
-    letter-spacing: -0.03em;
-  }
+  // on the coloured ground under the site, which the film keeps free
+  bottom: clamp(14px, 1.7vw, 32px);
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-lg);
+  line-height: 1;
+  letter-spacing: -0.03em;
 }

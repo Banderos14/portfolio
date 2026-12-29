@@ -3,122 +3,201 @@
   margin: 0 auto;
 }
 
+// One block: the picture, and beside it, from its top edge to its bottom one, Close, the words and the links. The story runs under both.
 .stage {
-  display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-  gap: clamp(24px, 3vw, 48px);
-  align-items: start;
-  margin-bottom: clamp(56px, 8vw, 96px);
-}
-
-.lifted {
   position: relative;
-  z-index: 3;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-radius: var(--radius);
-  background: var(--dark-2);
-
-  video,
-  img {
-    width: 100%;
-    height: 100%;
-    max-width: none;
-    object-fit: cover;
-  }
-}
-
-.details {
+  // the page follows the block by itself when it grows (useKeepInView)
+  overflow-anchor: none;
   display: grid;
-  gap: 16px;
-  justify-items: start;
-
-  h3 {
-    margin: 8px 0 0;
-    font-size: var(--fs-card);
-  }
-
-  p {
-    margin: 0;
-  }
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(32px, 3.4vw, 52px) clamp(28px, 4vw, 64px);
+  margin-bottom: clamp(72px, 9vw, 128px);
 }
 
 .close {
-  justify-self: end;
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 4;
+  line-height: 1.4;
   font-size: var(--fs-2xs);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   border-bottom: 1px solid currentColor;
 }
 
+.screen {
+  position: relative;
+  z-index: 3;
+  align-self: start;
+}
+
+.lifted {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-shot);
+  background: var(--dark-2);
+  will-change: transform;
+
+  // room for a phone or a tablet standing upright, but never more than the window has under its header
+  &[data-device='phone'],
+  &[data-device='tablet'] {
+    aspect-ratio: 1.18;
+    max-height: calc(100svh - 148px);
+  }
+
+  // the same hairline as on the cards, so the edge does not change on the way
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    // over the site too: many of them are as white as this page
+    z-index: 4;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent);
+    pointer-events: none;
+  }
+
+  video,
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+  }
+
+  .sharp {
+    opacity: 0;
+    transition: opacity 0.6s var(--ease-out);
+
+    &[data-on] {
+      opacity: 1;
+    }
+  }
+}
+
+.live {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.4s var(--ease-out);
+
+  &[data-on] {
+    opacity: 1;
+  }
+
+  [data-leaving] & {
+    transition: opacity 0.18s linear;
+    pointer-events: none;
+  }
+}
+
+.back {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: 1;
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.under {
+  grid-column: 1 / -1;
+}
+
 .title {
-  margin: 0;
-  font-size: var(--fs-xl);
+  // below the line that Close stands on
+  margin: 44px 0 0;
+  font-size: var(--fs-project);
   line-height: 1;
 }
 
 .short {
+  margin: 20px 0 0;
   font-family: var(--font-display);
   font-weight: 700;
   font-size: var(--fs-md);
-  line-height: 1.2;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 
-.tags {
+.about {
+  max-width: 56ch;
+  margin: 16px 0 0;
+  font-size: var(--fs-lead);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.switches {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  li {
-    padding: 7px 12px;
-    border: 1px solid var(--work-edge);
-    border-radius: 5px;
-    font-size: var(--fs-2xs);
-    letter-spacing: 0.1em;
-    line-height: 1;
-    text-transform: uppercase;
-  }
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
 }
 
-.facts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  justify-self: stretch;
-  margin: 0;
-  padding: 16px 0;
-  border-block: 1px solid var(--work-edge);
+// under the devices: what the game is played with
+.keys {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+  margin-top: 10px;
 
-  dt {
+  p {
+    max-width: 26ch;
     color: var(--work-dim);
-    font-size: var(--fs-2xs);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-
-  dd {
-    margin: 4px 0 0;
+    font-size: var(--fs-xs);
+    line-height: 1.4;
   }
 }
 
-.list {
-  margin: 0;
-  padding-left: 20px;
+.hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin: 14px 0 0;
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+
+  > span {
+    color: var(--work-dim);
+  }
+}
+
+.gallery {
+  width: 100%;
+  margin-top: 20px;
 }
 
 .links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  margin-top: 8px;
+  gap: 12px 8px;
+  margin-top: auto;
+  padding-top: 24px;
 }
 
 // A calm gallery: straight rows, equal gaps, nothing tilted. All the movement is kept for the card under the pointer.
-.grid {
+.grid[hidden] {
+  display: none;
+}
+
+.grid:not([hidden]) {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 56px 24px;
@@ -133,19 +212,34 @@
   align-content: start;
 }
 
+.slot {
+  position: relative;
+}
+
 .card {
   position: relative;
   z-index: 1;
+
+  &[data-away] {
+    visibility: hidden;
+  }
 }
 
 .hit {
   position: absolute;
   inset: 0;
   z-index: 3;
+  // the keyboard's outline follows the corners of the picture, and waits until it has landed
+  border-radius: var(--radius-shot);
+
+  [data-flying] & {
+    outline-color: transparent;
+  }
 }
 
 .empty {
-  aspect-ratio: 16 / 9;
+  position: absolute;
+  inset: 0;
   border: 1px dashed var(--work-edge);
   border-radius: var(--radius-shot);
 }
@@ -173,6 +267,16 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  // one under another: Close goes back above the picture
+  .close {
+    top: auto;
+    bottom: calc(100% + 14px);
+  }
+
+  .title {
+    margin-top: 0;
+  }
+
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 40px 20px;
@@ -184,6 +288,14 @@
 }
 
 @media (max-width: 560px) {
+  .lifted[data-device='phone'] {
+    aspect-ratio: 0.56;
+  }
+
+  .lifted[data-device='tablet'] {
+    aspect-ratio: 0.74;
+  }
+
   .grid {
     grid-template-columns: minmax(0, 1fr);
   }

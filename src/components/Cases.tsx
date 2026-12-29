@@ -4,7 +4,7 @@ import { HOME_SLUGS } from '@/data/projects';
 import { useContent } from '@/i18n/content';
 import { useT } from '@/i18n';
 import { useNav } from './Juice';
-import { ScatterGrid } from './ScatterGrid';
+import { ProjectRows } from './ProjectRows';
 import { WipeButton } from './WipeButton';
 import styles from './Cases.module.scss';
 
@@ -43,7 +43,7 @@ export function Cases() {
       </div>
 
       <div id="work-list">
-        <ScatterGrid
+        <ProjectRows
           projects={projects}
           more={
             <WipeButton arrow onClick={() => nav.to('/works')}>

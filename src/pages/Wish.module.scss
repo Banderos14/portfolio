@@ -3,27 +3,10 @@
   height: 100vh;
   height: 100svh;
   overflow: hidden;
-  // an old sheet of label paper: folded once, handled a lot
-  background: var(--paper) var(--wear-paper) center / cover no-repeat;
-}
+  // the paper of old labels, on this page only
+  --paper: #faf6ec;
 
-// the page is a label too: a printed double rim in the fruit's colour, rubbed off in places
-.rim {
-  position: absolute;
-  inset: 6px;
-  z-index: 0;
-  border: 3px solid var(--accent);
-  border-radius: 16px;
-  pointer-events: none;
-  mask: var(--wear-mask) center / cover;
-
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 3px;
-    border: 1px solid var(--accent-deep);
-    border-radius: 10px;
-  }
+  background: var(--paper);
 }
 
 .hint {
@@ -56,8 +39,10 @@
   letter-spacing: -0.03em;
   color: var(--ink);
   pointer-events: none;
+
   // letterpress that has been scratched since
   mask: var(--wear-mask) 12% 58% / 900px auto, linear-gradient(rgb(0 0 0 / 74%), rgb(0 0 0 / 74%));
+  mask-clip: no-clip; // the letters may reach out of their line
 }
 
 .layer {

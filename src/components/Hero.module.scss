@@ -35,7 +35,8 @@
 
 .pan {
   position: absolute;
-  inset: -520px;
+  // still under the pointer when the desk is pulled as far as it goes
+  inset: -60vh -60vw;
   z-index: 1;
   touch-action: none;
 }

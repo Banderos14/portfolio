@@ -22,6 +22,7 @@ import { modelUrl, prepareFruit, restRotation } from './fruits/build';
 import { trustShaders } from './renderer';
 import { wantsCalm } from '@/components/calm';
 import { quietFor } from './quiet';
+import { PAGE, sharpness } from './sharpness';
 import { fadeShadow, isReleased } from './release';
 import { FloorShadow } from './floorShadow';
 import { loadAllStickerTextures } from './stickers';
@@ -433,6 +434,12 @@ export function preloadFruitModels(ids: FruitId[]) {
 }
 
 export default function FruitScene({ fruit, apiRef, onSticker, active = true }: Props) {
+  const [dpr, setDpr] = useState(() => sharpness(window.innerWidth, window.innerHeight, PAGE));
+  useEffect(() => {
+    const fit = () => setDpr(sharpness(window.innerWidth, window.innerHeight, PAGE));
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, []);
   // the other two fruits come once the page has settled
   const [settled, setSettled] = useState(false);
   useEffect(() => {
@@ -479,7 +486,7 @@ export default function FruitScene({ fruit, apiRef, onSticker, active = true }: 
   }, [fruit, active]);
   return (
     <div ref={box} style={{ width: '100%', height: '100%' }}>
-    <Canvas frameloop={active ? 'always' : 'demand'} camera={{ position: [0, 1.3, 5.2], fov: 35 }} dpr={[1, 1.5]} gl={{ alpha: true, antialias: true }} onCreated={trustShaders} style={{ touchAction: 'none' }}>
+    <Canvas frameloop={active ? 'always' : 'demand'} camera={{ position: [0, 1.3, 5.2], fov: 35 }} dpr={dpr} gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }} onCreated={trustShaders} style={{ touchAction: 'none' }}>
       {/* Light falls from above: a strong key overhead, a cool sky fill and a faint warm bounce from the floor. */}
       <hemisphereLight args={['#ffffff', '#d9c9a8', 0.9]} />
       <directionalLight position={[0.5, 7, 2.5]} intensity={3.2} />

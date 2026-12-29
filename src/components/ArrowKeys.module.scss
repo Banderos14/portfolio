@@ -1,0 +1,65 @@
+.keys {
+  display: grid;
+  grid-template:
+    '. up .' 34px
+    'left down right' 34px / 58px 58px 58px;
+  gap: 5px;
+  width: max-content;
+}
+
+// a flat black cap in its well: pressed, it goes down to the bottom of it
+.key {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: linear-gradient(var(--key-top), var(--key));
+  color: var(--paper);
+  box-shadow:
+    inset 0 1px 0 var(--key-edge),
+    0 3px 0 var(--key-side),
+    0 4px 7px var(--shadow);
+  transition:
+    transform 0.16s var(--ease-out),
+    box-shadow 0.16s var(--ease-out),
+    color 0.16s;
+  touch-action: manipulation;
+
+  &[data-key='ArrowUp'] {
+    grid-area: up;
+  }
+
+  &[data-key='ArrowLeft'] {
+    grid-area: left;
+  }
+
+  &[data-key='ArrowDown'] {
+    grid-area: down;
+  }
+
+  &[data-key='ArrowRight'] {
+    grid-area: right;
+  }
+
+  svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  &[data-down],
+  &:active {
+    transform: translateY(3px);
+    color: var(--accent-bright);
+    box-shadow:
+      inset 0 1px 3px var(--key-side),
+      0 0 0 var(--key-side),
+      0 1px 2px var(--shadow);
+    transition-duration: 0.04s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .key {
+    transition: none;
+  }
+}

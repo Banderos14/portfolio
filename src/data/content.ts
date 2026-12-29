@@ -85,7 +85,7 @@ export const about = {
       id: 'profile',
       title: 'Profile',
       paragraphs: [
-        'I’m a frontend engineer, 21, born in Ukraine and currently living in Nice. I’m finishing a Master’s in Computer Science and, alongside it, a full-stack programme at Mate Academy. I started working on real projects early, to learn what courses and books don’t teach: requirements that keep changing, real users, and responsibility for a product after launch. I have two commercial projects. The first is the platform for Tête-à-Tête, a theatre in Nice. The second is the website of Soloway, an art studio and school, which is currently in development.',
+        'I’m a frontend engineer, 22, born in Ukraine and currently living in Nice. I’m finishing a Master’s in Computer Science and, alongside it, a full-stack programme at Mate Academy. I started working on real projects early, to learn what courses and books don’t teach: requirements that keep changing, real users, and responsibility for a product after launch. I have two commercial projects. The first is the platform for Tête-à-Tête, a theatre in Nice. The second is the website of Soloway, an art studio and school, which is currently in development.',
       ],
     },
     {
@@ -172,11 +172,11 @@ export const askQuestions = [
   'What happens after launch?',
 ];
 
-// Results, in my own words. No client is quoted here: a card becomes a real review once the client has written and approved one.
+// Results, told like reviews but signed as what they are (`by`): no client is quoted here until they have written and approved the words.
 export const proofCards = [
-  { name: 'Tête-à-Tête', field: 'Industry · Theatre', back: 'Ticket sales grew 2.5× from the launch in mid-August to the end of December 2026. Every seat is now booked and paid for online.' },
-  { name: 'Soloway', field: 'Industry · Art studio & school', back: 'A studio’s own atmosphere, carried onto the screen: warm paper, quiet type, real photographs. One character in three languages.' },
-  { name: 'BearlyCopy', field: 'Industry · Developer tools', back: 'An AI agent’s final answer, kept word for word and one shortcut away. It works offline and asks for no account.' },
+  { name: 'Tête-à-Tête', field: 'Industry · Theatre', by: 'The result of the platform', back: 'We launched in mid-August, and by the end of December 2026 ticket sales had grown 2.5 times. Any seat can now be booked and paid for online, at any hour of the day.' },
+  { name: 'Soloway', field: 'Industry · Art studio & school', by: 'The result of the site', back: 'The atmosphere of the studio has moved onto the screen, and people have come to recognise the school. Original illustrations and a design we worked out together led us to this result.' },
+  { name: 'BearlyCopy', field: 'Industry · Developer tools', by: 'Anton, its author and first user', back: 'I made this tool for myself: I was tired of finding and copying the AI’s answers by hand. Now the last one is always within reach. I use it myself, and I really like it.' },
 ];
 
 export const askPrompt = `Review the portfolio of Anton Shyshenko at ${SITE}. What is verified, what is only a claim, and what should I ask him directly?`;

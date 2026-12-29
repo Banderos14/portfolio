@@ -1,0 +1,64 @@
+.block {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-shot);
+  background: var(--dark-2);
+
+  // room for a phone or a tablet standing upright, but never more than the window has under its header
+  &[data-device='phone'],
+  &[data-device='tablet'] {
+    aspect-ratio: 1.18;
+    max-height: calc(100svh - 148px);
+  }
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+  }
+
+  // a hairline round it; under the pointer it is cut open, very thinly, in the one colour of the fruit that is chosen
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentcolor 14%, transparent);
+    transition: box-shadow 0.45s var(--ease-out);
+    pointer-events: none;
+  }
+
+  &:has([data-open])::after {
+    box-shadow:
+      inset 0 0 0 0.5px var(--accent-deep),
+      inset 0 0 0 1px var(--pith),
+      inset 0 0 0 2.5px var(--accent);
+  }
+}
+
+.site {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.4s var(--ease-out);
+
+  &[data-on] {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 560px) {
+  .block[data-device='phone'] {
+    aspect-ratio: 0.56;
+  }
+
+  .block[data-device='tablet'] {
+    aspect-ratio: 0.74;
+  }
+}

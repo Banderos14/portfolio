@@ -30,14 +30,24 @@ function Card({ card, index }: { card: CardData; index: number }) {
             </span>
             <span className={styles.meta}>
               <span className={styles.name}>{card.name}</span>
-              <span className={styles.field}>{card.field}</span>
+              <span className={styles.row}>
+                <span>{card.field}</span>
+                <span className={styles.turn}>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" />
+                  </svg>
+                  {t('proof.turn')}
+                </span>
+              </span>
             </span>
-            <span className={styles.turn}>{t('proof.turn')}</span>
             <span className={styles.fold} aria-hidden="true" />
           </span>
           <span className={`${styles.face} ${styles.back}`}>
             <span className={styles.text}>{card.back}</span>
-            <span className={styles.who}>{card.name}</span>
+            <span className={styles.who}>
+              {card.name}
+              <span>{card.by}</span>
+            </span>
           </span>
         </button>
       </div>

@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Mesh, MeshBasicMaterial, type Material, type Object3D } from 'three';
+import { Mesh, MeshBasicMaterial, type BufferGeometry, type Material, type Object3D } from 'three';
 import { canvas, tex } from './canvas';
 import { makeShadowTexture } from './shadow';
 
@@ -11,6 +11,16 @@ export function cloneModel(scene: Object3D): Object3D {
     if (o instanceof Mesh) o.material = Array.isArray(o.material) ? o.material.map((m: Material) => m.clone()) : (o.material as Material).clone();
   });
   return copy;
+}
+
+/** The parts of the wooden crate's model, each lying where it belongs. */
+export function crateParts(scene: Object3D): Array<{ geo: BufferGeometry; mat: Material }> {
+  const out: Array<{ geo: BufferGeometry; mat: Material }> = [];
+  scene.updateMatrixWorld(true);
+  scene.traverse((o) => {
+    if (o instanceof Mesh) out.push({ geo: (o.geometry as BufferGeometry).clone().applyMatrix4(o.matrixWorld), mat: o.material as Material });
+  });
+  return out;
 }
 
 /** The shadow right under something that stands: dark up to its edge, then gone within a hand's width. */

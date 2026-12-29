@@ -33,28 +33,31 @@ interface DeskCard {
 }
 
 // Cards lie around the headline like objects on a desk. Dragging the background pans the whole desk: near cards
-// (higher depth) travel further and tilt, so it reads as 3D. No card starts under the headline, on any screen.
+// (higher depth) travel further and tilt, so it reads as 3D. No card starts under the headline, on any screen. On a wide one the desk is larger
+// than the window: some cards are cut by its edge and some lie past it, to be found by dragging.
 const desk: DeskCard[] = [
-  // Wide: thrown over the whole width, as much to the right of the headline as to the left, no two in line. Tall: a cluster
+  // Wide: far apart, over more than the whole window (below 0 and above 100 is out of sight), no two in line. Tall: a cluster
   // above and one below.
-  { src: '/img/desk/tete.webp', alt: 'Tête-à-Tête Theatre homepage', wide: { x: 28, y: 18, w: 280 }, tall: { x: 53, y: 15, w: 40 }, rotate: -2, depth: 1 },
-  { src: '/img/desk/bearlycopy.webp', alt: 'BearlyCopy details view', wide: { x: 70, y: 77, w: 245 }, rotate: -3, depth: 0.9 },
-  { src: '/img/desk/nice_gadgets.webp', alt: 'Nice Gadgets catalogue', wide: { x: 64, y: 18.5, w: 235 }, tall: { x: 82, y: 22.5, w: 38 }, rotate: 2.5, depth: 1.1 },
-  { src: '/img/desk/portrait.webp', alt: 'Portrait of Anton', wide: { x: 8, y: 23, w: 180 }, tall: { x: 20, y: 16.5, w: 32 }, rotate: -4, depth: 0.7 },
-  { src: '/img/desk/soloway.webp', alt: 'Soloway', wide: { x: 15.5, y: 49, w: 260 }, tall: { x: 29, y: 24, w: 36 }, rotate: 3, depth: 1.1 },
-  { src: '/img/desk/mibike.webp', alt: 'MiBike landing page', wide: { x: 11.5, y: 77, w: 250 }, tall: { x: 17, y: 81.5, w: 44 }, rotate: -3, depth: 1.2 },
-  { src: '/img/desk/game_2048.webp', alt: '2048 game', wide: { x: 30, y: 74, w: 185 }, rotate: 4, depth: 0.7 },
-  { src: '/img/desk/brewhaus.webp', alt: 'Brewhaus coffee shop', wide: { x: 49, y: 87, w: 245 }, tall: { x: 34, y: 91.5, w: 42 }, rotate: -2, depth: 1.1 },
-  { src: '/img/desk/nice_cafe.webp', alt: 'Nice Café landing page', wide: { x: 87, y: 26, w: 260 }, tall: { x: 66, y: 83, w: 42 }, rotate: -2, depth: 1.2 },
-  { src: '/img/desk/portfolio.webp', alt: 'Portfolio v1', wide: { x: 86.5, y: 55, w: 240 }, rotate: 3, depth: 1 },
+  { src: '/img/desk/tete.webp', alt: 'Tête-à-Tête Theatre homepage', wide: { x: 30, y: 19, w: 290 }, tall: { x: 53, y: 15, w: 40 }, rotate: -2, depth: 1 },
+  { src: '/img/desk/bearlycopy.webp', alt: 'BearlyCopy details view', wide: { x: 82, y: 83, w: 250 }, rotate: -3, depth: 0.9 },
+  { src: '/img/desk/nice_gadgets.webp', alt: 'Nice Gadgets catalogue', wide: { x: 72, y: 18, w: 260 }, tall: { x: 82, y: 22.5, w: 38 }, rotate: 2.5, depth: 1.1 },
+  { src: '/img/desk/portrait.webp', alt: 'Portrait of Anton', wide: { x: 3, y: 26, w: 185 }, tall: { x: 20, y: 16.5, w: 32 }, rotate: -4, depth: 0.7 },
+  { src: '/img/desk/soloway.webp', alt: 'Soloway', wide: { x: 9, y: 63, w: 275 }, tall: { x: 29, y: 24, w: 36 }, rotate: 3, depth: 1.1 },
+  { src: '/img/desk/mibike.webp', alt: 'MiBike landing page', wide: { x: 38, y: 93, w: 265 }, tall: { x: 17, y: 81.5, w: 44 }, rotate: -3, depth: 1.2 },
+  { src: '/img/desk/game_2048.webp', alt: '2048 game', wide: { x: -15, y: 96, w: 195 }, rotate: 4, depth: 0.7 },
+  { src: '/img/desk/brewhaus.webp', alt: 'Brewhaus coffee shop', wide: { x: 59, y: 113, w: 260 }, tall: { x: 34, y: 91.5, w: 42 }, rotate: -2, depth: 1.1 },
+  { src: '/img/desk/savva.webp', alt: 'SAVVA coffee shop landing page', wide: { x: 98, y: 38, w: 275 }, tall: { x: 66, y: 83, w: 42 }, rotate: -2, depth: 1.2 },
+  { src: '/img/desk/portfolio.webp', alt: 'Portfolio v1', wide: { x: 121, y: 72, w: 255 }, rotate: 3, depth: 1 },
 ];
 
 // A few of the stickers, tucked behind the projects.
 const STICKER_SPOTS: Array<Pick<DeskCard, 'wide' | 'tall' | 'rotate' | 'depth'> & { id: StickerId }> = [
-  { id: 'speed', wide: { x: 27.5, y: 44, w: 128 }, tall: { x: 84, y: 13, w: 22 }, rotate: -8, depth: 0.5 },
-  { id: 'payment', wide: { x: 73, y: 41, w: 98 }, tall: { x: 90.5, y: 74.5, w: 15 }, rotate: 7, depth: 0.55 },
-  { id: 'care', wide: { x: 46.5, y: 19, w: 118 }, rotate: 5, depth: 0.45 },
-  { id: 'motion', wide: { x: 91, y: 80, w: 92 }, tall: { x: 68.5, y: 93, w: 17 }, rotate: -6, depth: 0.5 },
+  { id: 'speed', wide: { x: 22, y: 44, w: 130 }, tall: { x: 84, y: 13, w: 22 }, rotate: -8, depth: 0.5 },
+  { id: 'payment', wide: { x: 80, y: 55, w: 100 }, tall: { x: 90.5, y: 74.5, w: 15 }, rotate: 7, depth: 0.55 },
+  { id: 'care', wide: { x: -14, y: 40, w: 124 }, rotate: 5, depth: 0.45 },
+  { id: 'languages', wide: { x: 51, y: -16, w: 124 }, rotate: 6, depth: 0.7 },
+  { id: 'security', wide: { x: 113, y: 112, w: 112 }, rotate: -5, depth: 0.75 },
+  { id: 'motion', wide: { x: 122, y: 14, w: 104 }, tall: { x: 68.5, y: 93, w: 17 }, rotate: -6, depth: 0.5 },
 ];
 const stickerCards: DeskCard[] = STICKER_SPOTS.map(({ id, ...spot }) => {
   const s = stickerOf(id);
@@ -64,6 +67,8 @@ const stickerCards: DeskCard[] = STICKER_SPOTS.map(({ id, ...spot }) => {
 const allCards = [...stickerCards, ...desk];
 
 const BREATH = 1250; // ms, in and out
+// how far the desk can be pulled, in shares of the window: far enough to bring in the cards that lie past its edges
+const REACH = { x: 0.42, y: 0.36 };
 const RIPPLE = 170; // ms by which the furthest card is behind the nearest
 
 /**
@@ -103,8 +108,8 @@ function DeskItem({ card, spot, index, px, py, scrolled, ready }: ItemProps) {
   const { depth } = card;
   const x = useTransform(px, (v) => v * depth);
   const y = useTransform([py, scrolled], ([dy, sy]: number[]) => dy * depth - sy * 0.16 * depth);
-  const rotateY = useTransform(px, (v) => v * 0.03 * depth);
-  const rotateX = useTransform(py, (v) => v * -0.03 * depth);
+  const rotateY = useTransform(px, (v) => v * 0.018 * depth);
+  const rotateX = useTransform(py, (v) => v * -0.022 * depth);
   const z = depth * 70;
   // from the middle of the hero to this card's place
   const fromX = ((50 - spot.x) / 100) * window.innerWidth;
@@ -127,6 +132,21 @@ function DeskItem({ card, spot, index, px, py, scrolled, ready }: ItemProps) {
   );
 }
 
+const reachNow = () => {
+  const [x, y] = [window.innerWidth * REACH.x, window.innerHeight * REACH.y];
+  return { left: -x, right: x, top: -y, bottom: y };
+};
+
+function useReach() {
+  const [reach, setReach] = useState(reachNow);
+  useEffect(() => {
+    const fit = () => setReach(reachNow());
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, []);
+  return reach;
+}
+
 export function Hero() {
   const { ready } = useReady();
   const { hero } = useContent();
@@ -135,6 +155,7 @@ export function Hero() {
   const tall = useMedia('(max-width: 900px)');
   // with a finger the first screen has to scroll like any other: the desk is dragged with a mouse only
   const canDrag = useMedia('(hover: hover) and (pointer: fine)') && !reduce;
+  const reach = useReach();
   const { scrollY } = useScroll();
   // The hero stays behind the whole page. Once the next section has covered it, its cards stop moving and are not painted.
   const scrolled = useTransform(scrollY, (v) => (reduce ? 0 : Math.min(v, window.innerHeight)));
@@ -173,9 +194,9 @@ export function Hero() {
           className={styles.pan}
           style={{ x: px, y: py }}
           drag
-          dragConstraints={{ left: -460, right: 460, top: -300, bottom: 300 }}
-          dragElastic={0.3}
-          dragTransition={{ power: 0.35, timeConstant: 320, bounceStiffness: 180, bounceDamping: 22 }}
+          dragConstraints={reach}
+          dragElastic={0.18}
+          dragTransition={{ power: 0.45, timeConstant: 380, bounceStiffness: 180, bounceDamping: 22 }}
           data-cursor="drag"
           aria-hidden="true"
         />

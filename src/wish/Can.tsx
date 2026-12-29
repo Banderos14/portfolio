@@ -1,15 +1,15 @@
 import { useMemo, useRef, type MutableRefObject } from 'react';
 import { useFrame, useLoader } from '@react-three/fiber';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { Color, DoubleSide, Group, LatheGeometry, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, RingGeometry, Vector2, Vector3, type BufferGeometry, type Texture } from 'three';
+import { Color, DoubleSide, Group, LatheGeometry, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, RingGeometry, Vector2, type Texture } from 'three';
 import { asset } from '@/data/projects';
 import { lidShape, openTop, tabShape, turned } from './canParts';
 import { PAPER, type Print } from './canPrint';
 import { CAN_BORE, CAN_Y0, CAN_Y1, canLevel, canRadius, canTurn, easeInOut, easeOut, FLOOR, seg, T_CAN_IN, T_DRESS, T_END, T_GOLD, T_LABEL, T_POUR0, T_POUR1, T_SEAL, T_STRAW, X_C } from './film';
 import type { FruitExport } from './FruitScene';
-import { cloneModel, useFootShadow } from './kit';
+import { useFootShadow } from './kit';
 import { bendSheet, CanLabels } from './Labels';
+import { strawPrint, strawShape } from './straw';
 
 // The can. It comes in as bare tin, gets a sleeve in the colour of the fruit, then the paper label with the recipe, then the
 // visitor's stickers; it is filled and shut, and gets its straw. If the stickers are a secret recipe, only now does it show: the can
@@ -23,15 +23,6 @@ export interface Drag {
   idle: number;
 }
 
-/** The straw's model comes with flat facets: its corners are joined, and it is lit as the round thing it is. */
-function rounded(g: BufferGeometry) {
-  const bare = g.clone();
-  bare.deleteAttribute('normal');
-  const joined = mergeVertices(bare, 1e-4);
-  joined.computeVertexNormals();
-  return joined;
-}
-
 /** Each metal part, as aluminium and as gold. */
 const TIN = {
   body: [new Color('#d7dbe0'), new Color('#f2c045')],
@@ -39,8 +30,6 @@ const TIN = {
   tab: [new Color('#f4f6f8'), new Color('#ffe09a')],
   bore: [new Color('#8d9298'), new Color('#b98a2c')],
 };
-const WHITE = new Color('#ffffff');
-const STRAW_GOLD = new Color('#f2a51e');
 /** The paper label's size on the can and the height of its middle: the sleeve's print, measured round the can. */
 const ROUND = Math.PI * 2 * (canRadius(1) + 0.011);
 const PAPER_W = ((PAPER.w + PAPER.margin * 2) / PAPER.W) * ROUND;
@@ -84,41 +73,10 @@ export function Can({ tRef, data, print, dragRef, accent }: { tRef: MutableRefOb
   const shadow = useRef<Mesh>(null);
   const shadowMat = useFootShadow();
   const juice = useMemo(() => new Color(accent), [accent]);
-  const strawGltf = useLoader(GLTFLoader, asset('models/juice/straw.glb'));
-  const strawModel = useMemo(() => {
-    const m = cloneModel(strawGltf.scene);
-    m.traverse((o) => {
-      if (o instanceof Mesh) {
-        const mat = o.material as MeshStandardMaterial;
-        o.geometry = rounded(o.geometry);
-        mat.roughness = 0.32;
-        mat.envMapIntensity = 1.2;
-      }
-    });
-    // its foot on the axis, so that it goes where it is put: into the opening of the lid
-    const foot = new Vector3();
-    let n = 0;
-    const p = new Vector3();
-    m.updateMatrixWorld(true);
-    m.traverse((o) => {
-      if (!(o instanceof Mesh)) return;
-      const pos = o.geometry.getAttribute('position');
-      for (let i = 0; i < pos.count; i++) {
-        p.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
-        if (p.y < 0.05) {
-          foot.add(p);
-          n += 1;
-        }
-      }
-    });
-    if (n) m.position.sub(foot.divideScalar(n).setY(0));
-    return m;
-  }, [strawGltf]);
-  const strawInk = useMemo(() => {
-    const list: MeshStandardMaterial[] = [];
-    strawModel.traverse((o) => o instanceof Mesh && list.push(o.material as MeshStandardMaterial));
-    return list;
-  }, [strawModel]);
+  const strawForm = useMemo(strawShape, []);
+  // striped in the colour of the fruit, and in gold for a golden can
+  const stripes = useMemo(() => [strawPrint(accent, '#fbf5e6'), strawPrint('#d98a10', '#ffdf8a')], [accent]);
+  const strawInk = useMemo(() => new MeshStandardMaterial({ map: stripes[0], roughness: 0.42, envMapIntensity: 0.9, side: DoubleSide }), [stripes]);
   const skin = useMemo(() => {
     const pts: Vector2[] = [];
     const N = 72;
@@ -171,7 +129,7 @@ export function Can({ tRef, data, print, dragRef, accent }: { tRef: MutableRefOb
     const g = gold ? MathUtils.smoothstep(run, 0.15, 0.85) : 0;
     (Object.keys(TIN) as Array<keyof typeof TIN>).forEach((k) => metal[k].color.lerpColors(TIN[k][0], TIN[k][1], g));
     // even the straw
-    strawInk.forEach((m) => m.color.lerpColors(WHITE, STRAW_GOLD, g));
+    strawInk.map = stripes[g > 0.5 ? 1 : 0];
     if (sleeve.current) {
       // the sleeve drops over the bare can, a little wide, and shrinks tight
       const u = seg(t, T_DRESS, T_DRESS + 0.46);
@@ -294,9 +252,7 @@ export function Can({ tRef, data, print, dragRef, accent }: { tRef: MutableRefOb
             </group>
           </group>
           <group ref={straw} visible={false}>
-            <group scale={1.7} rotation={[0, -Math.PI / 2, 0]}>
-              <primitive object={strawModel} />
-            </group>
+            <mesh geometry={strawForm} material={strawInk} />
           </group>
         </group>
       </group>
