@@ -4,8 +4,8 @@ import { wantsCalm } from './calm';
 export type Device = 'desktop' | 'tablet' | 'phone';
 
 // One change of device, ms: the site goes, the block takes its new height over its ground, and the site comes, already laid out and drawn.
-const GOES = 170;
-export const GROWS = 420;
+const GOES = 90;
+export const GROWS = 240;
 
 /** The device the site is laid out for, one step behind the chosen one, and whether it is out of sight just now. */
 export function useDeviceChange(chosen: Device) {

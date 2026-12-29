@@ -1,0 +1,19 @@
+.trail {
+  // small enough for the words to stay readable
+  --sticker: clamp(64px, 4.7vw, 92px);
+
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sticker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: auto;
+  opacity: 0;
+  will-change: transform, opacity;
+}

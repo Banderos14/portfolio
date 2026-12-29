@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue, useMotionValueEvent, useScroll, useTransform, useReducedMotion, type MotionValue } from 'motion/react';
+import { useLocation } from 'react-router-dom';
 import { useContent } from '@/i18n/content';
 import { useT } from '@/i18n';
 import { asset } from '@/data/projects';
@@ -7,6 +8,7 @@ import { stickerOf, type StickerId } from '@/wish/stickerData';
 import { useFruit } from '@/theme/FruitContext';
 import { FruitPicker } from './FruitPicker';
 import { scrollToId } from './Juice';
+import { useCovered } from './arrival';
 import { useReady } from './Ready';
 import { useMedia } from './useMedia';
 import { WipeButton } from './WipeButton';
@@ -33,31 +35,31 @@ interface DeskCard {
 }
 
 // Cards lie around the headline like objects on a desk. Dragging the background pans the whole desk: near cards
-// (higher depth) travel further and tilt, so it reads as 3D. No card starts under the headline, on any screen. On a wide one the desk is larger
-// than the window: some cards are cut by its edge and some lie past it, to be found by dragging.
+// (higher depth) travel further and tilt, so it reads as 3D. No card starts under the headline, on any screen. On a wide one the desk is a little
+// larger than the window: some cards are cut by its edge, to be brought in by a short pull.
 const desk: DeskCard[] = [
-  // Wide: far apart, over more than the whole window (below 0 and above 100 is out of sight), no two in line. Tall: a cluster
-  // above and one below.
-  { src: '/img/desk/tete.webp', alt: 'Tête-à-Tête Theatre homepage', wide: { x: 30, y: 19, w: 290 }, tall: { x: 53, y: 15, w: 40 }, rotate: -2, depth: 1 },
-  { src: '/img/desk/bearlycopy.webp', alt: 'BearlyCopy details view', wide: { x: 82, y: 83, w: 250 }, rotate: -3, depth: 0.9 },
-  { src: '/img/desk/nice_gadgets.webp', alt: 'Nice Gadgets catalogue', wide: { x: 72, y: 18, w: 260 }, tall: { x: 82, y: 22.5, w: 38 }, rotate: 2.5, depth: 1.1 },
-  { src: '/img/desk/portrait.webp', alt: 'Portrait of Anton', wide: { x: 3, y: 26, w: 185 }, tall: { x: 20, y: 16.5, w: 32 }, rotate: -4, depth: 0.7 },
-  { src: '/img/desk/soloway.webp', alt: 'Soloway', wide: { x: 9, y: 63, w: 275 }, tall: { x: 29, y: 24, w: 36 }, rotate: 3, depth: 1.1 },
-  { src: '/img/desk/mibike.webp', alt: 'MiBike landing page', wide: { x: 38, y: 93, w: 265 }, tall: { x: 17, y: 81.5, w: 44 }, rotate: -3, depth: 1.2 },
-  { src: '/img/desk/game_2048.webp', alt: '2048 game', wide: { x: -15, y: 96, w: 195 }, rotate: 4, depth: 0.7 },
-  { src: '/img/desk/brewhaus.webp', alt: 'Brewhaus coffee shop', wide: { x: 59, y: 113, w: 260 }, tall: { x: 34, y: 91.5, w: 42 }, rotate: -2, depth: 1.1 },
-  { src: '/img/desk/savva.webp', alt: 'SAVVA coffee shop landing page', wide: { x: 98, y: 38, w: 275 }, tall: { x: 66, y: 83, w: 42 }, rotate: -2, depth: 1.2 },
-  { src: '/img/desk/portfolio.webp', alt: 'Portfolio v1', wide: { x: 121, y: 72, w: 255 }, rotate: 3, depth: 1 },
+  // Wide: in two loose arcs over and under the headline, dark beside light and green or orange between them; a few are cut by the edge of the window
+  // and the last ones begin just past it, so that a short pull brings them in. Tall: a cluster above and one below.
+  { src: '/img/desk/tete.webp', alt: 'Tête-à-Tête Theatre homepage', wide: { x: 34, y: 20, w: 285 }, tall: { x: 53, y: 15, w: 40 }, rotate: -2, depth: 1 },
+  { src: '/img/desk/bearlycopy.webp', alt: 'BearlyCopy at the notch of a MacBook', wide: { x: 78.5, y: 78, w: 290 }, rotate: -2.5, depth: 1 },
+  { src: '/img/desk/nice_gadgets.webp', alt: 'Nice Gadgets, an online shop', wide: { x: 69, y: 20, w: 275 }, tall: { x: 82, y: 22.5, w: 38 }, rotate: 3, depth: 1.1 },
+  { src: '/img/desk/portrait.webp', alt: 'Portrait of Anton', wide: { x: 10.5, y: 27, w: 190 }, tall: { x: 20, y: 16.5, w: 32 }, rotate: -4, depth: 0.75 },
+  { src: '/img/desk/soloway.webp', alt: 'Soloway', wide: { x: 13.5, y: 68, w: 270 }, tall: { x: 29, y: 24, w: 36 }, rotate: 3, depth: 1.1 },
+  { src: '/img/desk/mibike.webp', alt: 'MiBike landing page', wide: { x: 32.5, y: 91, w: 260 }, tall: { x: 17, y: 81.5, w: 44 }, rotate: -3, depth: 1.2 },
+  { src: '/img/desk/game_2048.webp', alt: '2048 game', wide: { x: 1.5, y: 85, w: 185 }, rotate: 4, depth: 1 },
+  { src: '/img/desk/brewhaus.webp', alt: 'Brewhaus coffee shop', wide: { x: 55.5, y: 100, w: 265 }, tall: { x: 34, y: 91.5, w: 42 }, rotate: 2, depth: 1.1 },
+  { src: '/img/desk/savva.webp', alt: 'SAVVA coffee shop landing page', wide: { x: 92, y: 40, w: 265 }, tall: { x: 66, y: 83, w: 42 }, rotate: -2, depth: 1.15 },
+  { src: '/img/desk/portfolio.webp', alt: 'Portfolio v1', wide: { x: 100.5, y: 66, w: 235 }, rotate: 3, depth: 1 },
 ];
 
 // A few of the stickers, tucked behind the projects.
 const STICKER_SPOTS: Array<Pick<DeskCard, 'wide' | 'tall' | 'rotate' | 'depth'> & { id: StickerId }> = [
-  { id: 'speed', wide: { x: 22, y: 44, w: 130 }, tall: { x: 84, y: 13, w: 22 }, rotate: -8, depth: 0.5 },
-  { id: 'payment', wide: { x: 80, y: 55, w: 100 }, tall: { x: 90.5, y: 74.5, w: 15 }, rotate: 7, depth: 0.55 },
-  { id: 'care', wide: { x: -14, y: 40, w: 124 }, rotate: 5, depth: 0.45 },
-  { id: 'languages', wide: { x: 51, y: -16, w: 124 }, rotate: 6, depth: 0.7 },
-  { id: 'security', wide: { x: 113, y: 112, w: 112 }, rotate: -5, depth: 0.75 },
-  { id: 'motion', wide: { x: 122, y: 14, w: 104 }, tall: { x: 68.5, y: 93, w: 17 }, rotate: -6, depth: 0.5 },
+  { id: 'speed', wide: { x: 25.5, y: 48, w: 122 }, tall: { x: 84, y: 13, w: 22 }, rotate: -8, depth: 0.5 },
+  { id: 'payment', wide: { x: 76, y: 51, w: 94 }, tall: { x: 90.5, y: 74.5, w: 15 }, rotate: 7, depth: 0.55 },
+  { id: 'care', wide: { x: -4, y: 49, w: 118 }, rotate: 5, depth: 0.5 },
+  { id: 'languages', wide: { x: 51.5, y: 3, w: 112 }, rotate: 6, depth: 0.7 },
+  { id: 'security', wide: { x: 90, y: 107, w: 108 }, rotate: -5, depth: 0.75 },
+  { id: 'motion', wide: { x: 98, y: 9, w: 98 }, tall: { x: 68.5, y: 93, w: 17 }, rotate: -6, depth: 0.5 },
 ];
 const stickerCards: DeskCard[] = STICKER_SPOTS.map(({ id, ...spot }) => {
   const s = stickerOf(id);
@@ -68,7 +70,8 @@ const allCards = [...stickerCards, ...desk];
 
 const BREATH = 1250; // ms, in and out
 // how far the desk can be pulled, in shares of the window: far enough to bring in the cards that lie past its edges
-const REACH = { x: 0.42, y: 0.36 };
+const REACH = { x: 0.2, y: 0.18 };
+const AT_ONCE = { duration: 0 };
 const RIPPLE = 170; // ms by which the furthest card is behind the nearest
 
 /**
@@ -123,8 +126,8 @@ function DeskItem({ card, spot, index, px, py, scrolled, ready }: ItemProps) {
         // Everything leaves the middle of the screen together and eases into its place in about a second, slowing
         // smoothly with no bounce, growing a little on the way.
         initial={{ opacity: 0, scale: 0.55, x: fromX, y: fromY }}
-        animate={ready ? { opacity: 1, scale: 1, x: 0, y: 0 } : undefined}
-        transition={{ duration: 1.15, ease: [0.16, 1, 0.3, 1], delay: 0.08 + index * 0.015, opacity: { duration: 0.3, delay: 0.08 + index * 0.015 } }}
+        animate={ready ? { opacity: 1, scale: 1, x: 0, y: 0 } : { opacity: 0, scale: 0.55, x: fromX, y: fromY }}
+        transition={ready ? { duration: 1.15, ease: [0.16, 1, 0.3, 1], delay: 0.08 + index * 0.015, opacity: { duration: 0.3, delay: 0.08 + index * 0.015 } } : AT_ONCE}
       >
         <img src={card.bare ? card.src : asset(card.src)} alt={card.bare ? '' : card.alt} draggable={false} />
       </motion.div>
@@ -148,7 +151,11 @@ function useReach() {
 }
 
 export function Hero() {
-  const { ready } = useReady();
+  const loaded = useReady().ready;
+  const waiting = useCovered();
+  const here = useLocation().pathname === '/';
+  // the entrance is played after the opening, and again every time the page is come back to: it goes back to its start, unseen, on another page
+  const ready = loaded && here && !waiting;
   const { hero } = useContent();
   const t = useT();
   const reduce = !!useReducedMotion();
@@ -172,12 +179,12 @@ export function Hero() {
   }, [fruit, reduce, covered]);
   const px = useMotionValue(0);
   const py = useMotionValue(0);
-  // a desk that was pulled aside lies in the middle again for whoever comes back up
+  // a desk that was pulled aside lies in the middle again for whoever comes back up, or back from another page
   useEffect(() => {
-    if (!covered) return;
+    if (!covered && here) return;
     px.set(0);
     py.set(0);
-  }, [covered, px, py]);
+  }, [covered, here, px, py]);
 
   return (
     <section className={styles.hero} data-covered={covered || undefined} aria-label={t('hero.intro')}>
@@ -196,7 +203,7 @@ export function Hero() {
           drag
           dragConstraints={reach}
           dragElastic={0.18}
-          dragTransition={{ power: 0.45, timeConstant: 380, bounceStiffness: 180, bounceDamping: 22 }}
+          dragTransition={{ power: 0.25, timeConstant: 320, bounceStiffness: 180, bounceDamping: 22 }}
           data-cursor="drag"
           aria-hidden="true"
         />
@@ -209,8 +216,8 @@ export function Hero() {
               <motion.span
                 className={styles.lineInner}
                 initial={{ y: '110%' }}
-                animate={ready ? { y: '0%' } : undefined}
-                transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.1 + li * 0.08 }}
+                animate={{ y: ready ? '0%' : '110%' }}
+                transition={ready ? { duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.1 + li * 0.08 } : AT_ONCE}
               >
                 {line}
               </motion.span>
@@ -220,12 +227,12 @@ export function Hero() {
         <motion.p
           className={styles.sub}
           initial={{ opacity: 0, y: 16 }}
-          animate={ready ? { opacity: 1, y: 0 } : undefined}
-          transition={{ duration: 0.7, delay: 0.3 }}
+          animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+          transition={ready ? { duration: 0.7, delay: 0.3 } : AT_ONCE}
         >
           {hero.sub}
         </motion.p>
-        <motion.div className={styles.actions} initial={{ opacity: 0, y: 16 }} animate={ready ? { opacity: 1, y: 0 } : undefined} transition={{ duration: 0.7, delay: 0.42 }}>
+        <motion.div className={styles.actions} initial={{ opacity: 0, y: 16 }} animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }} transition={ready ? { duration: 0.7, delay: 0.42 } : AT_ONCE}>
           <WipeButton arrow="down" onClick={() => scrollToId('work')}>
             {t('hero.work')}
           </WipeButton>

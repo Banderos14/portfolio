@@ -50,7 +50,7 @@ export const JuiceWipe = forwardRef<WipeHandle, { fruit: FruitId; z?: number; co
     const leaving = top > 0;
     const q = leaving ? 1 - top : bottom;
     const colour = (name: string) => css.getPropertyValue(name).trim();
-    const [front, back, light] = [colour('--accent') || '#fc6d03', colour('--accent-bright') || '#ff903d', colour('--accent-soft') || '#fdd8b7'];
+    const [front, back, light] = [colour('--accent') || '#fb9526', colour('--accent-bright') || '#ffb257', colour('--accent-soft') || '#ffe4c2'];
     g.save();
     if ((dir === 'up') !== leaving) {
       g.translate(0, H);

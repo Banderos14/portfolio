@@ -6,13 +6,13 @@ interface Props {
   onClick?: MouseEventHandler<HTMLElement>;
   href?: string;
   external?: boolean;
-  /** chip: white label button · solid: dark label button · accent: icon-only square */
-  variant?: 'chip' | 'solid' | 'accent';
+  /** chip: white label button · solid: dark label button · accent: icon-only square · plain: only outlines, nothing fills, the arrow alone moves */
+  variant?: 'chip' | 'solid' | 'accent' | 'plain';
   icon?: ReactNode;
   /** what the icon does under the pointer: a full turn (start again), or it leaves to the left and comes back in (go back) */
   iconMove?: 'turn' | 'back' | 'none';
-  /** adds the fruit-coloured arrow square attached to the label; 'down' draws the arrow pointing down (the slide on hover stays sideways, as on the reference) */
-  arrow?: boolean | 'down';
+  /** adds the fruit-coloured arrow square attached to the label; 'down' and 'out' only draw it pointing down or up and out (the slide on hover stays sideways) */
+  arrow?: boolean | 'down' | 'out';
   /** icon-only arrow square (no label) */
   square?: boolean;
   label?: string;
@@ -20,23 +20,26 @@ interface Props {
   disabled?: boolean;
 }
 
-function Arrow({ down }: { down?: boolean }) {
+type Way = 'on' | 'down' | 'out';
+const WAYS: Record<Way, string> = { on: 'M5 12h14M13 6l6 6-6 6', down: 'M12 5v14M6 13l6 6 6-6', out: 'M7 17 17 7M8.5 7H17v8.5' };
+
+function Arrow({ way }: { way: Way }) {
   return (
     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={down ? 'M12 5v14M6 13l6 6 6-6' : 'M5 12h14M13 6l6 6-6 6'} />
+      <path d={WAYS[way]} />
     </svg>
   );
 }
 
-function ArrowSquare({ down }: { down?: boolean }) {
+function ArrowSquare({ way }: { way: Way }) {
   return (
     <span className={styles.sq}>
       <span className={styles.arrows}>
         <span className={styles.arrowOut}>
-          <Arrow down={down} />
+          <Arrow way={way} />
         </span>
         <span className={styles.arrowIn}>
-          <Arrow down={down} />
+          <Arrow way={way} />
         </span>
       </span>
     </span>
@@ -63,7 +66,7 @@ export function WipeButton({ children, onClick, href, external, variant = 'chip'
           {children && <span className={styles.label}>{children}</span>}
         </span>
       )}
-      {(arrow || square) && <ArrowSquare down={arrow === 'down'} />}
+      {(arrow || square) && <ArrowSquare way={typeof arrow === 'string' ? arrow : 'on'} />}
     </>
   );
 

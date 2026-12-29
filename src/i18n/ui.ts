@@ -17,6 +17,7 @@ export const ui = {
   'nav.primary': { en: 'Primary', fr: 'Principale', ru: 'Основная' },
   'nav.sections': { en: 'Sections', fr: 'Sections', ru: 'Разделы' },
   'nav.logo': { en: 'Anton Shyshenko, back to the landing page', fr: 'Anton Shyshenko, retour à l’accueil', ru: 'Anton Shyshenko, на главную' },
+  'nav.home': { en: 'Home', fr: 'Accueil', ru: 'Главная' },
   'nav.back': { en: 'Portfolio', fr: 'Portfolio', ru: 'Портфолио' },
   'nav.fruit': { en: 'Choose your fruit', fr: 'Choisissez votre fruit', ru: 'Выберите фрукт' },
   'fruit.orange': { en: 'Orange', fr: 'Orange', ru: 'Апельсин' },
@@ -108,6 +109,7 @@ export const ui = {
   'keys.left': { en: 'Left', fr: 'Gauche', ru: 'Влево' },
   'keys.right': { en: 'Right', fr: 'Droite', ru: 'Вправо' },
   'cases.all': { en: 'All work', fr: 'Tous les projets', ru: 'Все работы' },
+  'cases.rest': { en: 'More projects are on the Work page', fr: 'D’autres projets sur la page Projets', ru: 'Больше проектов на странице «Работы»' },
   'cases.more': { en: 'Read more', fr: 'En savoir plus', ru: 'Подробнее' },
   'cases.whatItDoes': { en: 'What it does', fr: 'Fonctionnalités', ru: 'Что умеет' },
   'cases.builtWith': { en: 'Built with', fr: 'Réalisé avec', ru: 'Технологии' },
@@ -135,9 +137,9 @@ export const ui = {
   // services
   'services.title': { en: 'Start where you are', fr: 'Partez de là où vous êtes', ru: 'Начните с того, что есть' },
   'services.lede': {
-    en: 'Nobody comes to me for “a website”. They come with a booking that is still done by hand, an admin panel nobody can use, a screen that confuses people. Here are the problems I fix, and how.',
-    fr: 'Personne ne vient me voir pour « un site web ». On vient avec une réservation encore faite à la main, une interface d’administration que personne ne sait utiliser, un écran qui déroute les gens. Voici les problèmes que je résous, et comment.',
-    ru: 'Никто не приходит ко мне за «сайтом». Приходят с бронированием, которое до сих пор ведётся вручную, с админкой, в которой никто не разберётся, с экраном, который сбивает людей с толку. Вот проблемы, которые я решаю, и как.',
+    en: 'People rarely come just for “a website”. They come because bookings are still done by hand, nobody can use the admin panel, or a screen confuses visitors. Open the line that sounds like you: here are the problems I fix, and how.',
+    fr: 'On vient rarement juste pour « un site web ». On vient parce que les réservations se font encore à la main, que personne ne sait utiliser l’interface d’administration ou qu’un écran déroute les visiteurs. Ouvrez la ligne qui vous ressemble : voici les problèmes que je résous, et comment.',
+    ru: 'Просто за «сайтом» приходят редко. Приходят, потому что бронирование до сих пор ведётся вручную, в админке никто не может разобраться или экран сбивает посетителей с толку. Откройте строку, которая похожа на вашу ситуацию: вот проблемы, которые я решаю, и как.',
   },
 
   // proof
@@ -168,8 +170,6 @@ export const ui = {
   'ask.lede': { en: 'Choose your AI. It reads my site and answers.', fr: 'Choisissez votre IA. Elle lit mon site et répond.', ru: 'Выберите свой ИИ. Он прочитает мой сайт и ответит.' },
   'ask.question': { en: 'Your question', fr: 'Votre question', ru: 'Ваш вопрос' },
   'ask.sendTo': { en: 'Send to', fr: 'Envoyer à', ru: 'Отправить в' },
-  'ask.copied': { en: 'Copied', fr: 'Copié', ru: 'Скопировано' },
-  'ask.copy': { en: 'Copy prompt', fr: 'Copier le prompt', ru: 'Скопировать запрос' },
   'ask.note': {
     en: 'Opens in a new tab. Nothing is stored on this site.',
     fr: 'S’ouvre dans un nouvel onglet. Rien n’est stocké sur ce site.',
@@ -179,7 +179,7 @@ export const ui = {
   'ask.context': { en: 'Context', fr: 'Contexte', ru: 'Контекст' },
 
   // contact
-  'contact.title': { en: 'Tell me about your project.', fr: 'Parlez-moi de votre projet.', ru: 'Расскажите о проекте.' },
+  'contact.title': { en: 'Send a link.', fr: 'Envoyez un lien.', ru: 'Пришлите ссылку.' },
   'contact.lede': {
     en: 'Need a new site, or a better one? Send your Figma file, your current site or a few words about the idea. I’ll reply by email with where to start and what it will take.',
     fr: 'Un nouveau site, ou un meilleur ? Envoyez votre fichier Figma, votre site actuel ou quelques mots sur l’idée. Je répondrai par e-mail : par où commencer et ce qu’il faudra.',
@@ -224,14 +224,9 @@ export const ui = {
     ru: 'Откроет вашего ассистента с запросом об Антоне: что подтверждено, что лишь заявлено и что спросить у него напрямую.',
   },
   'footer.note2': { en: 'His public facts only, nothing invented.', fr: 'Uniquement des faits publics, rien d’inventé.', ru: 'Только открытые факты, ничего выдуманного.' },
-  'footer.social': { en: 'Find me online', fr: 'Me retrouver en ligne', ru: 'Мои профили' },
+  'footer.social': { en: 'Social Media', fr: 'Réseaux sociaux', ru: 'Соцсети' },
   'footer.reply': { en: 'Reply within a few hours', fr: 'Réponse sous quelques heures', ru: 'Отвечаю в течение нескольких часов' },
-  'footer.noPay': {
-    en: 'No payments, no orders: a personal portfolio',
-    fr: 'Ni paiements ni commandes : un portfolio personnel',
-    ru: 'Без платежей и заказов: личное портфолио',
-  },
-  'footer.role': { en: 'Frontend engineer · Nice, France', fr: 'Ingénieur frontend · Nice, France', ru: 'Фронтенд-инженер · Ницца, Франция' },
+  'footer.role': { en: 'Frontend engineer · Web designer · Nice, France', fr: 'Ingénieur frontend · Designer web · Nice, France', ru: 'Фронтенд-инженер · Веб-дизайнер · Ницца, Франция' },
   'footer.kinds1': { en: 'SaaS, ecommerce, booking systems,', fr: 'SaaS, e-commerce, systèmes de réservation,', ru: 'SaaS, интернет-магазины, системы бронирования,' },
   'footer.kinds2': { en: 'admin panels, landing pages', fr: 'interfaces d’administration, pages d’atterrissage', ru: 'админки, лендинги' },
   'footer.credit': {

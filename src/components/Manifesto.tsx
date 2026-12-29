@@ -84,7 +84,7 @@ function Row({ items }: { items: Item[] }) {
 
 /**
  * The bridge from dark to light. Nothing is held or pinned: the section moves with the page, and each row lights up and opens
- * its photograph once it is well up the screen, not at its very edge. The colour change belongs to WorkStage, which also holds the projects above.
+ * its photograph once it is well up the screen, not at its very edge. The colour change belongs to PageStage, which also holds the projects above.
  */
 export function Manifesto() {
   const { manifesto } = useContent();

@@ -5,7 +5,7 @@ import { Cursor } from '@/components/Cursor';
 import { Failed } from '@/components/Failed';
 import { Guard } from '@/components/Guard';
 import { Header } from '@/components/Header';
-import { JuiceProvider } from '@/components/Juice';
+import { centre, JuiceProvider, type Passed } from '@/components/Juice';
 import { Preloader } from '@/components/Preloader';
 import { ReadyProvider } from '@/components/Ready';
 import { LangProvider, useT } from '@/i18n';
@@ -24,12 +24,16 @@ const Wish = lazy(() => import('@/pages/Wish'));
  * says where it is and the keyboard carries on from there.
  */
 function useArrival() {
-  const { key, pathname, state } = useLocation();
+  const { key: step, pathname, state } = useLocation();
+  // an address typed by hand has no key of its own
+  const key = step === 'default' ? pathname : step;
   const open = !!(state as { open?: string } | null)?.open || pathname.startsWith('/works/');
   const how = useNavigationType();
   const places = useRef(new Map<string, number>());
   const here = useRef<string | null>(null);
-  const was = useRef({ pathname, open });
+  // a project opened by itself from the landing page: the row there that led to it
+  const alone = (state as Passed | null)?.alone;
+  const was = useRef({ pathname, open, alone });
 
   useEffect(() => {
     const keep = () => {
@@ -45,14 +49,16 @@ function useArrival() {
     here.current = key;
     // a project lifted out of the Work board, or put back: the same page, and the board looks after its own place
     const sameBoard = was.current.pathname.startsWith('/works') && pathname.startsWith('/works') && (open || was.current.open);
-    was.current = { pathname, open };
+    const row = pathname === '/' && was.current.alone;
+    was.current = { pathname, open, alone };
     if (first || sameBoard) return;
     window.scrollTo({ top: how === 'POP' ? (places.current.get(key) ?? 0) : 0, behavior: 'instant' });
+    if (row && how === 'POP') centre(row);
     const heading = [...document.querySelectorAll<HTMLElement>('main h1')].find((h) => h.checkVisibility?.({ visibilityProperty: true }) ?? h.offsetParent);
     if (!heading) return;
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
-  }, [key, how, open, pathname]);
+  }, [key, how, open, pathname, alone]);
 
   const t = useT();
   const { projects } = useContent();

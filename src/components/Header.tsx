@@ -54,7 +54,16 @@ function Logo({ short }: { short: boolean }) {
   );
 }
 
-const PANEL_EASE = [0.16, 1, 0.3, 1] as const;
+// starts as gently as it ends, in the same time as the fill of a button
+const PANEL_EASE = [0.45, 0, 0.2, 1] as const;
+
+/** The dark slab that rises under the letters, as in the buttons beside it (WipeButton). */
+const Filled = ({ children }: { children: ReactNode }) => (
+  <>
+    <span className={styles.wipe} aria-hidden="true" />
+    <span className={styles.over}>{children}</span>
+  </>
+);
 
 /**
  * A square in the header with more choices folded away to its left: hover, a tap or the keyboard slides them out; choosing one,
@@ -97,15 +106,15 @@ function SlideMenu({ id, label, trigger, plain, children }: { id: string; label:
             role="group"
             aria-label={label}
             initial={{ width: 0, opacity: 0 }}
-            animate={{ width: 'auto', opacity: 1, transition: { width: { duration: 0.5, ease: PANEL_EASE }, opacity: { duration: 0.3 } } }}
-            exit={{ width: 0, opacity: 0, transition: { width: { duration: 0.35, ease: [0.4, 0, 0.6, 1] }, opacity: { duration: 0.2 } } }}
+            animate={{ width: 'auto', opacity: 1, transition: { width: { duration: 0.8, ease: PANEL_EASE }, opacity: { duration: 0.6, delay: 0.1 } } }}
+            exit={{ width: 0, opacity: 0, transition: { width: { duration: 0.7, ease: PANEL_EASE }, opacity: { duration: 0.45 } } }}
           >
             <div className={styles.slideInner}>{children(close)}</div>
           </motion.div>
         )}
       </AnimatePresence>
       <button type="button" className={`${styles.trigger} ${plain ? styles.plain : ''}`} aria-expanded={open} aria-controls={id} aria-label={label} onClick={() => setOpen((v) => !v)}>
-        {trigger}
+        {plain ? <Filled>{trigger}</Filled> : trigger}
       </button>
     </div>
   );
@@ -157,7 +166,7 @@ function LangMenu() {
               close();
             }}
           >
-            {l.toUpperCase()}
+            <Filled>{l.toUpperCase()}</Filled>
           </button>
         ))
       }
@@ -179,6 +188,12 @@ export function LangSwitch() {
   );
 }
 
+const HomeArrow = () => (
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M19 12H5M11 6l-6 6 6 6" />
+  </svg>
+);
+
 export function Header() {
   const { pathname } = useLocation();
   const nav = useNav();
@@ -191,6 +206,7 @@ export function Header() {
   const phone = useMedia('(max-width: 700px)');
   const lastY = useRef(0);
   const onWish = pathname === '/wish';
+  const onWork = pathname.startsWith('/works');
 
   useMotionValueEvent(scrollY, 'change', (v) => {
     // two thresholds, so a page resting near one of them does not type and delete the name in turn
@@ -224,11 +240,16 @@ export function Header() {
           <FruitSwitch />
         ) : (
           <nav className={styles.nav} aria-label={t('nav.primary')}>
+            {onWork && (
+              <WipeButton onClick={() => nav.to('/')} label={t('nav.logo')} iconMove="back" icon={<HomeArrow />}>
+                {!phone && t('nav.home')}
+              </WipeButton>
+            )}
             {/* on a phone only its fruit is left, so that Work, the thing people come for, has room */}
             <WipeButton onClick={() => nav.to('/wish')} label={t('nav.wish')} icon={<CurrentFruit fruit={fruit} size={22} />}>
               {!phone && t('nav.wish')}
             </WipeButton>
-            <WipeButton onClick={() => nav.to('/works')}>{t('nav.work')}</WipeButton>
+            {!(onWork && phone) && <WipeButton onClick={() => nav.to('/works')}>{t('nav.work')}</WipeButton>}
             <span className={styles.hideSm}>
               <WipeButton onClick={() => nav.section('ask')}>{t('nav.ask')}</WipeButton>
             </span>

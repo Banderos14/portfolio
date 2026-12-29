@@ -62,7 +62,8 @@ export function keepWheel(doc: Document) {
   let last = -Infinity;
   let through = false;
   const style = doc.createElement('style');
-  style.textContent = 'html:not([data-through]){overscroll-behavior:contain!important}';
+  // `none`, not `contain`: that would still let the site spring past its first line and show what lies under it
+  style.textContent = 'html:not([data-through]){overscroll-behavior:none!important}';
   doc.head.append(style);
   // the browser itself lets the wheel out only here, at an end that has stood for a while: for a page that has become short for one moment,
   // on the way to another one, it would not wait for the answer below
@@ -104,7 +105,7 @@ export function keepWheel(doc: Document) {
 export function keepMaps(doc: Document) {
   const root = doc.documentElement;
   const style = doc.createElement('style');
-  style.textContent = 'iframe{pointer-events:none}html[data-map]{overscroll-behavior:contain!important}html[data-map] iframe{pointer-events:auto}';
+  style.textContent = 'iframe{pointer-events:none}html[data-map]{overscroll-behavior:none!important}html[data-map] iframe{pointer-events:auto}';
   doc.head.append(style);
   const within = (e: PointerEvent) =>
     [...doc.querySelectorAll('iframe')].some((f) => {

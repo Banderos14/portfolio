@@ -1,7 +1,7 @@
 // Copy for the prototype. Facts come from the existing portfolio's en.ts, headlines are drafts.
 
 export const EMAIL = 'anton.shyshenko@gmail.com';
-export const SITE = 'https://banderos14.github.io';
+export const SITE = 'https://antonshyshenko.com';
 
 export const socials = [
   { id: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/in/anton-shyshenko-82798b310/' },
@@ -27,52 +27,60 @@ export interface Service {
 
 export const services: Service[] = [
   {
+    id: 'websites',
+    title: 'Websites & landing pages',
+    problem: 'People look at the page and still don’t know what you do.',
+    detail:
+      'A site that says in the first few seconds who you are, what you offer and what to do next. I take it from the first sketch to launch: structure, design, phones and tablets, speed and search engines. After launch I stay for changes and fixes.',
+    tags: ['Design & build', 'Every screen size', 'Launch & support'],
+  },
+  {
     id: 'interfaces',
     title: 'Product interfaces',
     problem: 'A screen that looks fine and confuses people.',
     detail:
-      'I build the interface around one path: from the first visit to the result a person came for. State, data from the API and every edge case are handled in React and TypeScript, and checked on real screens, not only on the one it was designed for.',
-    tags: ['React interface', 'Typed API layer', 'Responsive'],
+      'I build the interface around one path: from the first visit to the result a person came for. Loading, errors, empty pages and very long names are thought through in advance and checked on real screens, not only on the one it was designed for.',
+    tags: ['React & TypeScript', 'One clear path', 'No dead ends'],
   },
   {
     id: 'booking',
     title: 'Booking & payments',
     problem: 'Reservations handled by hand.',
     detail:
-      'Online booking, card payments through Stripe and QR tickets that staff scan at the door. It runs in production for a theatre in Nice: visitors book and pay on their own, ticket sales grew 2.5× between mid-August and December 2026, and the team sees every booking as it happens.',
-    tags: ['Booking flow', 'Stripe payments', 'QR tickets'],
+      'Online booking, card payments through Stripe and QR tickets that staff scan at the door. It already works for a theatre in Nice: visitors book and pay on their own, ticket sales grew 2.5× between mid-August and December 2026, and the team sees every booking as it happens.',
+    tags: ['Online booking', 'Stripe payments', 'QR tickets'],
   },
   {
     id: 'admin',
     title: 'Admin & operations',
     problem: 'A team that lives in spreadsheets.',
     detail:
-      'One admin panel for what the team does every day: bookings, check-in, filters and newsletters. It is shaped around the people who use it, so they can run the product without calling a developer.',
+      'One admin panel for what the team does every day: bookings, check-in, filters and newsletters. It is shaped around the people who use it, so they can run everything without calling a developer.',
     tags: ['Admin panel', 'Check-in', 'Newsletters'],
   },
   {
     id: 'auth',
-    title: 'Auth & data',
-    problem: 'Accounts that are hard to trust.',
+    title: 'Accounts & data',
+    problem: 'Personal data that has to stay private.',
     detail:
-      'Sign-in, roles and data rules done properly, with Firebase Auth, Firestore and protected flows. Security and accessibility are checked as part of the work, not assumed.',
-    tags: ['Firebase Auth', 'Firestore rules', 'Protected flows'],
+      'Sign-in, roles and clear rules about who can see what and who can change it. The rules are kept on the server, so they cannot be got round from the browser. Security is checked as part of the work, not assumed.',
+    tags: ['Sign-in & roles', 'Firebase', 'Access rules'],
   },
   {
     id: 'multilingual',
     title: 'Multilingual products',
     problem: 'One language, many visitors.',
     detail:
-      'Content in English, French and Russian with a language switch that does not break the layout. Longer words, different forms and local dates are planned for from the start, not patched in at the end.',
-    tags: ['EN / FR / RU', 'Language switch', 'Localised content'],
+      'Content in English, French and Russian, with a language switch that does not break the layout. Longer words, different forms and local dates are planned for from the start, not patched in at the end.',
+    tags: ['EN / FR / RU', 'Language switch', 'Local dates'],
   },
   {
     id: 'tooling',
-    title: 'Tooling & practice',
-    problem: 'Slow, repetitive work.',
+    title: 'Tools & automation',
+    problem: 'The same small task, over and over.',
     detail:
-      'AI agents, custom skills and small tools that speed up development, while the fundamentals (architecture, security, accessibility) are still checked by hand.',
-    tags: ['AI agents', 'Custom skills', 'Small dev tools'],
+      'Small programs and AI agents that take over the repetitive part of the work. BearlyCopy is one of them: I was tired of copying the AI’s answers by hand and built a Mac app for it. Architecture, security and accessibility I still check myself.',
+    tags: ['AI agents', 'Small tools', 'Mac app'],
   },
 ];
 
@@ -181,10 +189,11 @@ export const proofCards = [
 
 export const askPrompt = `Review the portfolio of Anton Shyshenko at ${SITE}. What is verified, what is only a claim, and what should I ask him directly?`;
 
+// In this order everywhere on the site. Gemini opens in Google's AI Mode, which runs on it and, unlike its own page, takes a question from a link.
 export const askTargets = [
-  { id: 'claude', label: 'Claude', url: (q: string) => `https://claude.ai/new?q=${q}` },
-  { id: 'perplexity', label: 'Perplexity', url: (q: string) => `https://www.perplexity.ai/?q=${q}` },
   { id: 'chatgpt', label: 'ChatGPT', url: (q: string) => `https://chatgpt.com/?q=${q}` },
+  { id: 'claude', label: 'Claude', url: (q: string) => `https://claude.ai/new?q=${q}` },
+  { id: 'google', label: 'Google Gemini', url: (q: string) => `https://www.google.com/search?udm=50&q=${q}` },
+  { id: 'perplexity', label: 'Perplexity', url: (q: string) => `https://www.perplexity.ai/?q=${q}` },
   { id: 'grok', label: 'Grok', url: (q: string) => `https://grok.com/?q=${q}` },
-  { id: 'google', label: 'Google AI Mode', url: (q: string) => `https://www.google.com/search?udm=50&q=${q}` },
 ];

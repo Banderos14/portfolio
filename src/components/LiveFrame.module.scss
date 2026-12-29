@@ -33,13 +33,13 @@
   transform-origin: 0 0;
   // comes from a little below, and goes the same way, quicker (deviceChange.ts)
   transition:
-    opacity 0.32s var(--ease-out),
-    translate 0.5s var(--ease-out);
+    opacity 0.18s var(--ease-out),
+    translate 0.28s var(--ease-out);
 
   [data-away] & {
     opacity: 0;
-    translate: 0 22px;
-    transition-duration: 0.16s;
+    translate: 0 12px;
+    transition-duration: 0.09s;
     transition-timing-function: linear, cubic-bezier(0.4, 0, 1, 1);
     pointer-events: none;
   }

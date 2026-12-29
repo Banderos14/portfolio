@@ -12,6 +12,8 @@ import { useMedia } from './useMedia';
 import { WipeButton } from './WipeButton';
 import styles from './ProjectRows.module.scss';
 
+const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+
 /** One project: its site, working, and beside it the story and the devices the site can be put on. */
 function Row({ project: p, index }: { project: Project; index: number }) {
   const nav = useNav();
@@ -35,7 +37,7 @@ function Row({ project: p, index }: { project: Project; index: number }) {
       <div className={styles.words}>
         <div className={styles.top}>
           <p>
-            <span>{index + 1}.</span>
+            <span>{NUMERALS[index] ?? index + 1}</span>
             <span>{p.context}</span>
             <span>{p.year}</span>
           </p>
@@ -84,7 +86,7 @@ export function ProjectRows({ projects, more }: { projects: Project[]; more: Rea
           <Row key={p.slug} project={p} index={i} />
         ))}
       </ol>
-      {more}
+      <div className={styles.rest}>{more}</div>
     </div>
   );
 }

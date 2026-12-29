@@ -1,4 +1,4 @@
-// 32px square, radius 4. The icon stays as it is; the assistant's name comes out from under it.
+// 32px square, radius 4. Under the pointer it lights up in the fruit's colour and rises a little; the name comes up over it.
 .link {
   position: relative;
   display: grid;
@@ -8,52 +8,38 @@
   flex: none;
   border-radius: 4px;
   color: var(--ink);
-}
-
-.icon {
-  transition: transform 0.4s var(--ease-smooth);
+  transition: background-color 0.35s var(--ease-smooth), transform 0.35s var(--ease-smooth);
 }
 
 .name {
   position: absolute;
   z-index: 1;
-  // clear of the ring of the cursor
-  top: calc(100% + 8px);
+  bottom: calc(100% + 7px);
   left: 50%;
   translate: -50% 0;
-  padding: 0 7px;
+  padding: 4px 8px;
   border-radius: 4px;
   background: var(--ink);
-  color: var(--paper);
+  color: var(--accent-bright);
   font-size: var(--fs-2xs);
   font-weight: 500;
-  line-height: 20px;
+  letter-spacing: 0.08em;
+  line-height: 16px;
+  text-transform: uppercase;
   white-space: nowrap;
   opacity: 0;
-  transform: translateY(-5px);
+  transform: translateY(6px);
   pointer-events: none;
-  transition: opacity 0.25s var(--ease-smooth), transform 0.4s var(--ease-smooth);
+  transition: opacity 0.3s var(--ease-smooth), transform 0.35s var(--ease-smooth);
 }
 
 .link:hover,
 .link:focus-visible {
-  .icon {
-    transform: translateY(-2px);
-  }
+  background: var(--accent);
+  transform: translateY(-2px);
 
   .name {
     opacity: 1;
     transform: none;
   }
-}
-
-// at the foot of the screen there is no room under it
-.link[data-above] .name {
-  top: auto;
-  bottom: calc(100% + 8px);
-  transform: translateY(5px);
-}
-
-.link[data-above]:is(:hover, :focus-visible) .name {
-  transform: none;
 }

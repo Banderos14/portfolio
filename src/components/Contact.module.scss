@@ -15,6 +15,7 @@
   // sized from its own column, so no language can run into the form; longer ones break onto two lines
   text-wrap: balance;
   font-size: var(--fs-column-title);
+  line-height: 0.88;
 }
 
 .cols {
@@ -27,7 +28,7 @@
 .copy {
   container-type: inline-size;
   display: grid;
-  gap: 28px;
+  gap: 32px;
   justify-items: start;
   padding-right: 24px;
 }
@@ -36,16 +37,13 @@
   max-width: 600px;
   margin: 0;
   font-size: var(--fs-sm);
-  opacity: 0.7;
 }
 
 .mail {
   width: fit-content;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: var(--fs-lg);
-  letter-spacing: -0.03em;
-  border-bottom: 3px solid var(--line-on);
+  margin-top: -8px;
+  font-size: var(--fs-sm);
+  border-bottom: 1px solid var(--line-on);
   transition: border-color 0.3s var(--ease-out);
 
   &:hover {
@@ -56,7 +54,7 @@
 .form {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 36px 24px;
+  gap: 24px;
   // the label of the first field sits level with the top of the heading
   padding-top: 0.45em;
 }
@@ -67,18 +65,19 @@
 
 .field {
   display: grid;
-  gap: 24px;
+  gap: 16px;
 
   :global(.label) {
-    opacity: 0.7;
-    transition: opacity 0.3s var(--ease-out);
+    font-size: var(--fs-2xs);
+    letter-spacing: 0.08em;
+    line-height: 16px;
   }
 
   input,
   textarea {
     width: 100%;
-    height: 34px;
-    padding: 0 0 10px;
+    height: 44px;
+    padding: 0 0 8px;
     border: 0;
     border-radius: 0;
     // two lines on the same edge: a quiet one, and the fruit's own. That one runs in from the left over the whole field when the
@@ -88,7 +87,7 @@
       linear-gradient(color-mix(in srgb, currentColor 35%, transparent), color-mix(in srgb, currentColor 35%, transparent)) 0 100% / 100% 1px no-repeat;
     color: inherit;
     font: inherit;
-    font-size: var(--fs-sm);
+    font-size: var(--fs-xs);
     resize: none;
     transition: background-size 0.6s var(--ease-out);
 
@@ -114,11 +113,6 @@
   }
 
   @media (hover: hover) {
-    // the label belongs to the field, so the pointer over it counts too
-    &:hover :global(.label) {
-      opacity: 1;
-    }
-
     &:hover :is(input, textarea):not(:focus) {
       background-position: 0 100%;
       background-size:
@@ -129,10 +123,6 @@
         opacity: 0.8;
       }
     }
-  }
-
-  &:focus-within :global(.label) {
-    opacity: 1;
   }
 
   textarea {
@@ -179,16 +169,15 @@
   align-items: flex-start;
   gap: 12px;
   font-size: var(--fs-xs);
-  opacity: 0.8;
 
   // a transparent box with a thin outline; it fills with the fruit colour and shows a tick once ticked
   input {
     flex: none;
     appearance: none;
     position: relative;
-    width: 20px;
-    height: 20px;
-    margin: 0;
+    width: 16px;
+    height: 16px;
+    margin: 2px 0 0;
     color: inherit;
     border: 1px solid color-mix(in srgb, currentColor 70%, transparent);
     border-radius: 4px;
@@ -204,10 +193,10 @@
     &:checked::after {
       content: '';
       position: absolute;
-      left: 6px;
-      top: 2px;
-      width: 5px;
-      height: 10px;
+      left: 4px;
+      top: 0;
+      width: 4px;
+      height: 9px;
       border: solid var(--ink);
       border-width: 0 2px 2px 0;
       transform: rotate(45deg);
@@ -261,12 +250,6 @@
 // quieter text reads well on dark, but on the fruit colour it needs its full strength
 :global([data-accent]) .contact {
   --line-on: var(--ink);
-
-  .lede,
-  .check,
-  .field :global(.label) {
-    opacity: 1;
-  }
 
   .field ::placeholder {
     opacity: 0.8;

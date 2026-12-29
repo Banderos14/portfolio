@@ -6,6 +6,7 @@ import { useFruit } from '@/theme/FruitContext';
 import { rush } from '@/wish/quiet';
 import { filmReady } from '@/wish/filmReady';
 import { requestWishBuild, warmWish, wishReady } from '@/wish/warm';
+import { setCovered } from './arrival';
 import { scrollStyle } from './calm';
 import { JuiceWipe, type Flow, type WipeHandle } from './JuiceWipe';
 import { LoadingBar } from './LoadingBar';
@@ -16,10 +17,19 @@ export interface Passed {
   alone?: string;
 }
 
-const JuiceContext = createContext<{ go: Go; back: (row: string) => void }>({ go: () => undefined, back: () => undefined });
+const JuiceContext = createContext<{ go: Go; back: () => void }>({ go: () => undefined, back: () => undefined });
 
 export function scrollToId(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: scrollStyle(), block: 'start' });
+}
+
+/** The whole of a project in the middle of the window; one that is taller than the window, from its top, clear of the menu. */
+export function centre(row: string) {
+  const e = document.getElementById(row);
+  if (!e) return;
+  const box = e.getBoundingClientRect();
+  const room = window.innerHeight - box.height;
+  window.scrollTo({ top: window.scrollY + box.top - (room > 0 ? room / 2 : 88), behavior: 'instant' });
 }
 
 /** Opening a page, the juice runs down over the screen; going back to where you came from, it runs up again. */
@@ -108,10 +118,12 @@ export function JuiceProvider({ children }: { children: ReactNode }) {
           const dir = wayTo(to);
           await Promise.all([wipe.current?.cover(300, dir), warm]);
           setLoading(null);
+          setCovered(true);
           // the page is switched while the juice covers everything, and is laid out and painted under it: the frame that takes is not seen
           flushSync(() => navigate(to, { state: passed }));
           window.scrollTo({ top: 0, behavior: 'instant' });
           await calm();
+          setCovered(false);
           await wipe.current?.reveal(400);
           wipe.current?.set(false);
         } catch (error) {
@@ -121,6 +133,7 @@ export function JuiceProvider({ children }: { children: ReactNode }) {
           navigate(to, { state: passed });
           wipe.current?.set(false);
         } finally {
+          setCovered(false);
           rush(false);
           busy.current = false;
         }
@@ -130,9 +143,9 @@ export function JuiceProvider({ children }: { children: ReactNode }) {
     [navigate, opened, pathname, reduce, fruit],
   );
 
-  // a step back in the history under the juice; the page it leads to puts itself where it was left (see useArrival in App)
+  // a step back in the history under the juice; the page it leads to puts the project that was read in the middle (see useArrival in App)
   const back = useCallback(
-    (row: string) => {
+    () => {
       if (busy.current) return;
       busy.current = true;
       const step = () =>
@@ -150,9 +163,6 @@ export function JuiceProvider({ children }: { children: ReactNode }) {
         try {
           if (!reduce) await wipe.current?.cover(300, 'up');
           await step();
-          // after a reload the place is not known any more: the row itself is
-          const at = document.getElementById(row)?.getBoundingClientRect();
-          if (at && (at.bottom < 0 || at.top > window.innerHeight)) document.getElementById(row)?.scrollIntoView({ behavior: 'instant', block: 'center' });
           if (reduce) return;
           await calm();
           await wipe.current?.reveal(400);

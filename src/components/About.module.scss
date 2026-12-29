@@ -3,7 +3,8 @@
   z-index: 2;
   // the same inset on both sides, as on the reference
   padding: 80px var(--inset) 90px;
-  background: var(--paper);
+  // its own, like Services: at rest the page is always white here
+  color: var(--ink);
 }
 
 .title {

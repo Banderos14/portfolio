@@ -13,9 +13,27 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+// The ground under everything. On a very fast scroll the browser shows it wherever it has not drawn the page yet, so it follows the colour
+// of the page (see PageStage).
+html {
+  background: var(--paper);
+  transition: background-color 1s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+
+  &[data-still] {
+    transition: none;
+  }
+
+  &[data-ground='dark'] {
+    background: var(--dark);
+  }
+
+  &[data-ground='accent'] {
+    background: var(--accent);
+  }
+}
+
 body {
   margin: 0;
-  background: var(--paper);
   color: var(--ink);
   font-family: var(--font-body);
   font-size: var(--fs-sm);

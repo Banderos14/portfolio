@@ -53,6 +53,12 @@
   }
 }
 
+// once the site is there, its picture is gone: nothing is left under it to shine through
+.block:has([data-on]) > img {
+  visibility: hidden;
+  transition: visibility 0s 0.45s;
+}
+
 @media (max-width: 560px) {
   .block[data-device='phone'] {
     aspect-ratio: 0.56;

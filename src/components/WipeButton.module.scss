@@ -251,6 +251,40 @@
   }
 }
 
+// Only outlines: the name and the arrow in two frames. Nothing fills under the pointer.
+.plain {
+  padding: 0;
+  background: transparent;
+  border-radius: 4px;
+
+  .wipe {
+    display: none;
+  }
+
+  .sq {
+    border: 1px solid var(--ink);
+    background: transparent;
+  }
+}
+
+.plain {
+  @include lit {
+    background-color: transparent;
+
+    .label {
+      color: var(--ink);
+    }
+  }
+}
+
+.plain {
+  @include lit {
+    .mask {
+      border-color: var(--ink);
+    }
+  }
+}
+
 // Bare arrow square (the "Scroll" button): no white plate and no wipe, only the arrow slides.
 .accent {
   gap: 0;

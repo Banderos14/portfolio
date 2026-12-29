@@ -7,47 +7,54 @@ export const fr: ContentOverlay = {
   },
   manifesto: [['LE', 'CODE', 'EST'], ['UNE', 'DÉCISION'], ['SUR', 'UN', 'PROBLÈME'], ['DE', 'PRODUIT']],
   services: {
+    websites: {
+      title: 'Sites web et landing pages',
+      problem: 'On regarde la page et on ne sait toujours pas ce que vous faites.',
+      detail:
+        'Un site qui dit en quelques secondes qui vous êtes, ce que vous proposez et quoi faire ensuite. Je le mène du premier croquis au lancement : structure, design, téléphones et tablettes, vitesse et moteurs de recherche. Après le lancement, je reste pour les changements et les corrections.',
+      tags: ['Design et développement', 'Tous les écrans', 'Lancement et suivi'],
+    },
     interfaces: {
       title: 'Interfaces produit',
       problem: 'Un écran qui a l’air bien et qui déroute les gens.',
       detail:
-        'Je construis l’interface autour d’un seul parcours : de la première visite jusqu’au résultat que la personne venait chercher. L’état, les données de l’API et chaque cas limite sont traités en React et TypeScript, et vérifiés sur de vrais écrans, pas seulement sur celui pour lequel l’interface a été conçue.',
-      tags: ['Interface React', 'Couche API typée', 'Responsive'],
+        'Je construis l’interface autour d’un seul parcours : de la première visite jusqu’au résultat que la personne venait chercher. Chargements, erreurs, pages vides et noms très longs sont prévus à l’avance et vérifiés sur de vrais écrans, pas seulement sur celui pour lequel l’interface a été conçue.',
+      tags: ['React et TypeScript', 'Un parcours clair', 'Aucune impasse'],
     },
     booking: {
       title: 'Réservation et paiements',
       problem: 'Des réservations gérées à la main.',
       detail:
-        'Réservation en ligne, paiements par carte via Stripe et billets QR que l’équipe scanne à l’entrée. Le tout tourne en production pour un théâtre à Nice : les spectateurs réservent et paient seuls, les ventes de billets ont été multipliées par 2,5 (de mi-août à décembre 2026), et l’équipe voit chaque réservation en temps réel.',
-      tags: ['Parcours de réservation', 'Paiements Stripe', 'Billets QR'],
+        'Réservation en ligne, paiements par carte via Stripe et billets QR que l’équipe scanne à l’entrée. Cela fonctionne déjà pour un théâtre à Nice : les spectateurs réservent et paient seuls, les ventes de billets ont été multipliées par 2,5 (de mi-août à décembre 2026), et l’équipe voit chaque réservation en temps réel.',
+      tags: ['Réservation en ligne', 'Paiements Stripe', 'Billets QR'],
     },
     admin: {
       title: 'Administration et opérations',
       problem: 'Une équipe qui vit dans des tableurs.',
       detail:
-        'Une seule interface d’administration pour le quotidien de l’équipe : réservations, contrôle à l’entrée, filtres et newsletters. Elle est pensée pour ceux qui l’utilisent, afin qu’ils fassent tourner le produit sans appeler un développeur.',
+        'Une seule interface d’administration pour le quotidien de l’équipe : réservations, contrôle à l’entrée, filtres et newsletters. Elle est pensée pour ceux qui l’utilisent, afin qu’ils gèrent tout sans appeler un développeur.',
       tags: ['Interface d’administration', 'Contrôle d’entrée', 'Newsletters'],
     },
     auth: {
-      title: 'Authentification et données',
-      problem: 'Des comptes auxquels on a du mal à faire confiance.',
+      title: 'Comptes et données',
+      problem: 'Des données personnelles qui doivent rester privées.',
       detail:
-        'Connexion, rôles et règles d’accès aux données faits correctement, avec Firebase Auth, Firestore et des parcours protégés. La sécurité et l’accessibilité sont vérifiées dans le cadre du travail, pas supposées.',
-      tags: ['Firebase Auth', 'Règles Firestore', 'Parcours protégés'],
+        'Connexion, rôles et règles claires : qui peut voir quoi, et qui peut le modifier. Ces règles sont appliquées côté serveur, on ne peut donc pas les contourner depuis le navigateur. La sécurité est vérifiée dans le cadre du travail, pas supposée.',
+      tags: ['Connexion et rôles', 'Firebase', 'Règles d’accès'],
     },
     multilingual: {
       title: 'Produits multilingues',
       problem: 'Une seule langue, des visiteurs très variés.',
       detail:
-        'Contenu en anglais, français et russe avec un sélecteur de langue qui ne casse pas la mise en page. Les mots plus longs, les formes différentes et les dates locales sont prévus dès le départ, pas rajoutés à la fin.',
-      tags: ['EN / FR / RU', 'Sélecteur de langue', 'Contenu localisé'],
+        'Contenu en anglais, français et russe, avec un sélecteur de langue qui ne casse pas la mise en page. Les mots plus longs, les formes différentes et les dates locales sont prévus dès le départ, pas rajoutés à la fin.',
+      tags: ['EN / FR / RU', 'Sélecteur de langue', 'Dates locales'],
     },
     tooling: {
-      title: 'Outils et pratique',
-      problem: 'Un travail lent et répétitif.',
+      title: 'Outils et automatisation',
+      problem: 'La même petite tâche, encore et encore.',
       detail:
-        'Agents IA, skills sur mesure et petits outils qui accélèrent le développement, pendant que les fondamentaux (architecture, sécurité, accessibilité) restent vérifiés à la main.',
-      tags: ['Agents IA', 'Skills sur mesure', 'Petits outils de dev'],
+        'De petits programmes et des agents IA qui prennent en charge la partie répétitive du travail. BearlyCopy en fait partie : j’en avais assez de copier les réponses de l’IA à la main et j’ai créé une app Mac pour cela. L’architecture, la sécurité et l’accessibilité, je les vérifie toujours moi-même.',
+      tags: ['Agents IA', 'Petits outils', 'App Mac'],
     },
   },
   about: {
@@ -208,7 +215,7 @@ export const fr: ContentOverlay = {
       features: [
         ['Une copie exacte', 'La réponse est gardée en entier, mise en forme comprise.'],
         ['Copy with Context', 'La réponse, la demande, le projet et les fichiers en un seul geste.'],
-        ['Fichiers et captures', 'Ce que l’agent a produit est joint à sa réponse.'],
+        ['Fichiers et captures', 'Ce que l’agent a produit est joint à sa réponse. Vos propres captures s’y ajoutent d’un clic.'],
         ['Claude Code et Codex', 'Les réponses des deux agents au même endroit.'],
         ['Contrôle des secrets', 'Vous avertit si un mot de passe ou une clé reste dans le texte.'],
         ['Historique', 'Une recherche dans les réponses passées de tous vos projets.'],
@@ -218,7 +225,7 @@ export const fr: ContentOverlay = {
         ['AppKit', 'Le panneau à l’encoche : sa position, sa réaction au survol et le travail avec un écran externe.'],
         ['Python', 'Reçoit la réponse de l’agent et l’enregistre en lieu sûr. Bibliothèque standard uniquement, sans paquet externe.'],
       ],
-      captions: ['Copy with Context : la réponse, la demande et les fichiers', 'Cinq captures gardées, copiées d’un seul geste', 'Réglages : ce qui est gardé, ce qui reste sur le Mac'],
+      captions: ['Copy with Context : la réponse, la demande et les fichiers', 'Trois captures du presse-papiers, prêtes à rejoindre la réponse', 'Réglages : ce qui est gardé, ce qui reste sur le Mac'],
     },
     soloway: {
       role: 'Développement',

@@ -1,6 +1,5 @@
-import { useRef, useState, type FocusEvent } from 'react';
+import { useId, useRef, useState, type FocusEvent } from 'react';
 import { useMotionValueEvent, useScroll } from 'motion/react';
-import { AiLink } from './AiLink';
 import { askTargets, EMAIL, socials } from '@/data/content';
 import { useContent } from '@/i18n/content';
 import { useT } from '@/i18n';
@@ -10,6 +9,7 @@ import { BRAND } from './brandIcons';
 import { scrollStyle } from './calm';
 import { useNav } from './Juice';
 import { LangSwitch } from './Header';
+import { WipeButton } from './WipeButton';
 import styles from './Footer.module.scss';
 
 // the real marks, from brandIcons (the GitHub one is stored under its display name)
@@ -52,6 +52,7 @@ export function Footer() {
   const q = encodeURIComponent(askPrompt);
   // Once most of the word has been uncovered, juice rises into the foot of its letters and never lies still there.
   const talk = useRef<HTMLParagraphElement>(null);
+  const id = useId();
   const [full, setFull] = useState(false);
   const { scrollY } = useScroll();
   useMotionValueEvent(scrollY, 'change', () => {
@@ -77,12 +78,12 @@ export function Footer() {
           <span className={styles.slosh}>
             {(['back', 'middle', 'front'] as const).map((layer) => (
               <svg key={layer} className={styles[layer]} viewBox="0 0 2400 200" preserveAspectRatio="none">
-                <linearGradient id={`juice-${layer}`} x1="0" y1="0" x2="0" y2="1">
+                <linearGradient id={`${id}-${layer}`} x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0" />
                   <stop offset="0.32" />
                   <stop offset="1" />
                 </linearGradient>
-                <path d={`${SURFACE} V200 H0 Z`} fill={`url(#juice-${layer})`} />
+                <path d={`${SURFACE} V200 H0 Z`} fill={`url(#${id}-${layer})`} />
                 {/* the light along its edge */}
                 <path className={styles.shine} d={SURFACE} vectorEffect="non-scaling-stroke" />
               </svg>
@@ -99,7 +100,9 @@ export function Footer() {
           <h3 className={styles.h}>{t('footer.lookMeUp')}</h3>
           <div className={styles.ai}>
             {askTargets.map((target) => (
-              <AiLink key={target.id} id={target.id} label={target.label} href={target.url(q)} />
+              <WipeButton key={target.id} variant="plain" arrow="out" external href={target.url(q)} label={t('about.newTab', { name: target.label })}>
+                {target.label}
+              </WipeButton>
             ))}
           </div>
           <p className={styles.note}>
@@ -115,7 +118,6 @@ export function Footer() {
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
                   <path d={BRAND[MARK[s.id]]} />
                 </svg>
-                {s.label}
               </a>
             ))}
           </div>
@@ -134,14 +136,13 @@ export function Footer() {
             {EMAIL}
           </a>
           <p className={styles.muted}>{t('footer.reply')}</p>
-          <p className={styles.muted}>{t('footer.noPay')}</p>
           <p className={styles.line}>{t('footer.role')}</p>
-          <LangSwitch />
           <p className={styles.muted}>
             {t('footer.kinds1')}
             <br />
             {t('footer.kinds2')}
           </p>
+          <LangSwitch />
           <img className={styles.photo} src={asset('/img/portrait-sm.webp')} alt={t('about.portrait')} loading="lazy" />
         </div>
       </div>

@@ -2,7 +2,7 @@
 .stage {
   --work-dim: color-mix(in srgb, currentColor 62%, transparent);
   --work-edge: color-mix(in srgb, currentColor 22%, transparent);
-  // as timed on the reference: just under a second, quick at first and settling softly
+  // just under a second, quick at first and settling softly
   --fade: 1s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 
   position: relative;
@@ -10,6 +10,10 @@
   background: var(--paper);
   color: var(--ink);
   transition: background-color var(--fade), color var(--fade);
+
+  &[data-tone='accent'] {
+    background: var(--accent);
+  }
 
   &[data-tone='dark'] {
     background: var(--dark);

@@ -2,7 +2,6 @@
 .list {
   display: grid;
   gap: clamp(56px, 7vw, 104px);
-  justify-items: start;
 }
 
 .rows {
@@ -12,6 +11,19 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+// in the middle, on its own: the way to the rest of the projects
+.rest {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  padding-top: clamp(24px, 4vw, 64px);
+  text-align: center;
+
+  p {
+    font-size: var(--fs-sm);
+  }
 }
 
 .row {

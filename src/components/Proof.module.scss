@@ -124,6 +124,8 @@
   border: 1px solid var(--line);
   border-radius: 6px;
   background: var(--paper);
+  // paper keeps its ink, whatever colour the page around it is
+  color: var(--ink);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   box-shadow: 0 24px 40px -28px var(--shadow);

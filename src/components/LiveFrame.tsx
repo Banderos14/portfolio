@@ -92,6 +92,14 @@ const prepared = new WeakSet<Document>();
 export function LiveFrame({ site, title, device: chosen, onReady }: { site: LiveSite; title: string; device: Device; onReady: () => void }) {
   const { shown: device, away, changed } = useDeviceChange(chosen);
   const block = useRef<HTMLDivElement>(null);
+  // written before the frame asks for the page, which reads it before its first paint
+  useState(() => {
+    try {
+      if (site.theme) localStorage.setItem(...site.theme);
+    } catch {
+      // storage blocked: the site follows the system
+    }
+  });
   const frame = useRef<HTMLIFrameElement>(null);
   const [scale, setScale] = useState(0);
   // counted up with every page that comes into the frame: when it can be spoken to, and when it can be shown

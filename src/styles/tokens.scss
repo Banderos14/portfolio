@@ -20,12 +20,12 @@
 // Bright, as the fruit is, yet all three at the same height: a lightness of about 0.7 at the full strength a screen can show.
 :root,
 [data-fruit='orange'] {
-  --accent: #fc6d03;
-  --accent-deep: #b94202;
-  --accent-bright: #ff903d;
-  --accent-soft: #fdd8b7;
-  --wash: #fef8f3;
-  --rind: #f8ac3d;
+  --accent: #fb9526;
+  --accent-deep: #9f5300;
+  --accent-bright: #ffb257;
+  --accent-soft: #ffe4c2;
+  --wash: #fffaf3;
+  --rind: #ea7a16;
   --pith: #fff3df;
   --seed: #291a12;
 }
@@ -107,7 +107,7 @@
   // the display size for a heading that has to fit in half of the row
   --fs-display-half: clamp(40px, 7.6vw, 120px);
   // a display heading that never outgrows the column it sits in
-  --fs-column-title: min(var(--fs-display-half), 18cqi);
+  --fs-column-title: min(var(--fs-display), 17.5cqi);
   --fs-reel-word: 20.5vw;
   --status-live: #5cc46a;
   --fs-work-title: clamp(36px, 6.3vw, 150px);
@@ -115,8 +115,8 @@
   --fs-manifesto: clamp(29px, 7.2vw, 104px);
   --fs-manifesto-sm: max(26px, 5.8vw);
   // the closing word fills its row whatever the language: the row's width over the length of the word in ems
-  --fs-talk: min(calc((100vw - 64px) / var(--talk-length)), 340px);
-  --talk-length: 5.5;
+  --fs-talk: calc(min(100vw - 64px, 1600px) / var(--talk-length));
+  --talk-length: 5.4;
   --fs-nav-big: clamp(24px, 2.23vw, 32px);
   --fs-quote: 240px;
 
@@ -140,5 +140,6 @@
 
 // Russian words are long: a little smaller on upright screens, so the headline keeps to three lines
 :root[lang='ru'] {
+  --talk-length: 6.35;
   --fs-hero-tall: calc((clamp(24px, min(8.4vw, 4svh), 60px)) * 0.86);
 }

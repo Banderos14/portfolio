@@ -42,13 +42,12 @@ function useTypedHint(list: string[], paused: boolean) {
 const WORD_KEYS = ['ask.w1', 'ask.w2', 'ask.w3', 'ask.w4', 'ask.w5'] as const;
 
 /**
- * Centred section. Its colour comes from the stage around it (see Finale).
+ * Centred section. Its colour comes from the stage around it (see PageStage).
  */
 export function AskAI() {
   const t = useT();
   const { askPrompt, askQuestions } = useContent();
   const [question, setQuestion] = useState('');
-  const [copied, setCopied] = useState(false);
   // out of sight, or behind another page, the typing and the light round the box rest
   const section = useRef<HTMLElement>(null);
   const seen = useInView(section);
@@ -56,16 +55,6 @@ export function AskAI() {
 
   const full = question.trim() ? `${question.trim()}\n\n${t('ask.context')}: ${askPrompt}` : askPrompt;
   const q = encodeURIComponent(full);
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(full);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      // clipboard blocked: the text is still passed in the links
-    }
-  };
 
   return (
     <section ref={section} id="ask" data-off={!seen || undefined} className={styles.ask} aria-labelledby="ask-title">
@@ -117,15 +106,12 @@ export function AskAI() {
             )}
           </label>
           <div className={styles.row}>
-            <span className="label">{t('ask.sendTo')}</span>
+            <span className={styles.sendTo}>{t('ask.sendTo')}</span>
             <div className={styles.icons}>
               {askTargets.map((target) => (
                 <AiLink key={target.id} id={target.id} label={target.label} href={target.url(q)} />
               ))}
             </div>
-            <button type="button" className={styles.copy} onClick={copy}>
-              {copied ? t('ask.copied') : t('ask.copy')}
-            </button>
           </div>
         </motion.div>
 

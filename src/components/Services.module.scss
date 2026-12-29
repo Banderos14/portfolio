@@ -1,5 +1,5 @@
 .services {
-  // its own colour: inherited, the fade of the stage above would restyle every word of the rows in each frame, out of sight
+  // its own colour: inherited, the fade of the stage would restyle every word of the rows in each frame, out of sight
   color: var(--ink);
   position: relative;
   z-index: 1;

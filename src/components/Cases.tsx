@@ -46,9 +46,12 @@ export function Cases() {
         <ProjectRows
           projects={projects}
           more={
-            <WipeButton arrow onClick={() => nav.to('/works')}>
-              {t('cases.all')}
-            </WipeButton>
+            <>
+              <p>{t('cases.rest')}</p>
+              <WipeButton arrow onClick={() => nav.to('/works')}>
+                {t('cases.all')}
+              </WipeButton>
+            </>
           }
         />
       </div>

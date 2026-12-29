@@ -61,7 +61,7 @@ export const details: Record<string, Details> = {
     features: [
       ['An exact copy', 'The answer is saved in full, formatting included.'],
       ['Copy with Context', 'The answer, the request, the project and the files in one action.'],
-      ['Files and screenshots', 'What the agent produced is attached to its answer.'],
+      ['Files and screenshots', 'What the agent produced is attached to its answer. Screenshots of your own join it in one press.'],
       ['Claude Code and Codex', 'Answers from both agents in one place.'],
       ['Secret check', 'Warns you if a password or a key is left in the text.'],
       ['Answer history', 'Search through past answers from all your projects.'],
@@ -73,7 +73,7 @@ export const details: Record<string, Details> = {
     ],
     gallery: [
       { src: '/img/pages/bearlycopy/context.webp', caption: 'Copy with Context: the answer, its request and the files' },
-      { src: '/img/pages/bearlycopy/clipboard.webp', caption: 'Five screenshots kept in the clipboard, copied in one go' },
+      { src: '/img/pages/bearlycopy/clipboard.webp', caption: 'Three screenshots from the clipboard, about to join the answer' },
       { src: '/img/pages/bearlycopy/settings.webp', caption: 'Settings: what is kept, and what stays on the Mac' },
     ],
   },

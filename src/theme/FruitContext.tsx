@@ -27,8 +27,6 @@ export function FruitProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.dataset.fruit = fruit;
-    // the sign on the browser's tab is in the colour of the fruit too
-    document.querySelector('link[rel="icon"]')?.setAttribute('href', `${import.meta.env.BASE_URL}favicon-${fruit}.svg`);
   }, [fruit]);
 
   const fading = useRef(0);

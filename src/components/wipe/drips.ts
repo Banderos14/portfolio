@@ -271,10 +271,10 @@ export function writeWord(g: CanvasRenderingContext2D, label: string, W: number,
   (g as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = `${-Math.round(W * 0.0026)}px`;
   g.fillText(label, W / 2, y);
   if (under) {
-    const size = Math.round(Math.max(W * 0.0135, 16 * dpr));
+    const size = Math.max(W * 0.0081, 14 * dpr);
     g.font = `500 ${size}px 'Schibsted Grotesk', 'Golos Text', Arial, sans-serif`;
-    (g as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = '0px';
-    g.fillText(under, W / 2, y + Math.min(W * 0.07, 170) * 0.5 + size * 1.3);
+    (g as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = `${size * 0.01}px`;
+    g.fillText(under, W / 2, y + Math.max(Math.min(W * 0.07, 170) * 0.78, size * 2.6));
   }
   g.restore();
 }
