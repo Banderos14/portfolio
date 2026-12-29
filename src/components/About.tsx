@@ -5,6 +5,7 @@ import { useT } from '@/i18n';
 import type { UiKey } from '@/i18n/ui';
 import { asset } from '@/data/projects';
 import { rise } from './rise';
+import { Words } from './Words';
 import { ToolIcon } from './ToolIcon';
 import { useNav } from './Juice';
 import { WipeButton } from './WipeButton';
@@ -56,11 +57,9 @@ export function About() {
   const t = useT();
   return (
     <section id="about" className={styles.about} aria-labelledby="about-title">
-      <motion.h2 id="about-title" className={styles.title} {...rise()}>
-        {about.title[0]}
-        <br />
-        {about.title[1]}
-      </motion.h2>
+      <h2 id="about-title" className={styles.title} aria-label={about.title.join(' ')}>
+        <Words lines={about.title} />
+      </h2>
 
       <div className={styles.grid}>
         <div className={styles.side}>
@@ -73,7 +72,7 @@ export function About() {
         >
           <img src={asset('/img/portrait.webp')} alt={t('about.portrait')} loading="lazy" />
         </motion.figure>
-        <dl className={styles.groups}>
+        <motion.dl className={styles.groups} {...rise()}>
         {about.groups.map((g) => (
           <div key={g.label} className={styles.group}>
             <dt className="label">{GROUP_KEY[g.label] ? t(GROUP_KEY[g.label]) : g.label}</dt>
@@ -84,7 +83,7 @@ export function About() {
             </dd>
           </div>
         ))}
-        </dl>
+        </motion.dl>
         </div>
 
         <div className={styles.copy}>
@@ -119,11 +118,11 @@ export function About() {
         ))}
       </ul>
 
-      <div className={styles.cta}>
+      <motion.div className={styles.cta} {...rise()}>
         <WipeButton arrow="down" onClick={() => nav.section('contact')}>
           {t('about.cta')}
         </WipeButton>
-      </div>
+      </motion.div>
     </section>
   );
 }

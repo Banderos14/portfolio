@@ -16,7 +16,7 @@ export interface Details {
   features?: Array<string | [name: string, line: string]>;
   how?: string[];
   audience?: string;
-  /** Its three main screens, beside the film about it. */
+  /** Its main screens, beside the film about it. */
   gallery?: Shot[];
 }
 
@@ -48,8 +48,12 @@ export const details: Record<string, Details> = {
     ],
     gallery: [
       { src: '/img/pages/tete/ticket.webp', caption: 'QR ticket' },
+      { src: '/img/pages/tete/show.webp', caption: 'A play and its details' },
+      { src: '/img/pages/tete/playbill.webp', caption: 'Upcoming plays' },
+      { src: '/img/pages/tete/checkin.webp', caption: 'Ticket check at the door' },
       { src: '/img/pages/tete/loyalty.webp', caption: 'Personal account and loyalty' },
       { src: '/img/pages/tete/admin.webp', caption: 'Admin panel: plays, bookings, visitors' },
+      { src: '/img/pages/tete/light.webp', caption: 'The light theme' },
     ],
   },
   bearlycopy: {
@@ -101,6 +105,7 @@ export const details: Record<string, Details> = {
       { src: '/img/pages/soloway/disciplines.webp', caption: 'Disciplines' },
       { src: '/img/pages/soloway/life.webp', caption: 'Studio life' },
       { src: '/img/pages/soloway/team.webp', caption: 'The team' },
+      { src: '/img/pages/soloway/parties.webp', caption: 'Celebrations' },
     ],
   },
   mibike: {
@@ -140,6 +145,9 @@ export const details: Record<string, Details> = {
       { src: '/img/pages/nice_gadgets/catalogue.webp', caption: 'Catalogue' },
       { src: '/img/pages/nice_gadgets/product.webp', caption: 'Product page' },
       { src: '/img/pages/nice_gadgets/checkout.webp', caption: 'Checkout' },
+      { src: '/img/pages/nice_gadgets/search.webp', caption: 'Search' },
+      { src: '/img/pages/nice_gadgets/bag.webp', caption: 'The bag' },
+      { src: '/img/pages/nice_gadgets/dark.webp', caption: 'The dark theme' },
     ],
   },
   nice_cafe: {
@@ -156,6 +164,8 @@ export const details: Record<string, Details> = {
       { src: '/img/pages/savva/matcha.webp', caption: 'A full-screen story' },
       { src: '/img/pages/savva/story.webp', caption: 'The shop through the day' },
       { src: '/img/pages/savva/menu.webp', caption: 'The menu board' },
+      { src: '/img/pages/savva/signatures.webp', caption: 'Three house drinks' },
+      { src: '/img/pages/savva/footer.webp', caption: 'The way there and the opening hours' },
     ],
   },
   coffee_shop: {
@@ -171,6 +181,7 @@ export const details: Record<string, Details> = {
       { src: '/img/pages/brewhaus/menu.webp', caption: 'Menu' },
       { src: '/img/pages/brewhaus/product.webp', caption: 'A drink and its options' },
       { src: '/img/pages/brewhaus/cart.webp', caption: 'Cart' },
+      { src: '/img/pages/brewhaus/locations.webp', caption: 'Coffee shops on the map' },
     ],
   },
   game_2048: {

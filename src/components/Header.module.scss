@@ -93,46 +93,42 @@
   }
 }
 
-// On the Wish page the logo is only "AS", with an arrow centred under it: one button that leads back up to the landing page.
-.back {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 50%;
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  translate: -50% 0;
-  opacity: 0.6;
-  transition: opacity 0.3s var(--ease-out), transform 0.3s var(--ease-out);
-}
-
-// on a phone the logo sits at the very edge: the word under it starts at the logo's own left side instead of being centred
-@media (max-width: 600px) {
-  .back {
-    left: 0;
-    justify-items: start;
-    translate: none;
-  }
-}
-
-.backLabel {
-  font-family: var(--font-body);
-  font-size: var(--fs-2xs);
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  line-height: 1;
-}
-
-.logo:hover .back {
-  opacity: 1;
-  transform: translateY(-3px);
-}
-
 .nav {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+// under the pointer the button says in a few words what waits behind it, like the assistants' names (AiLink)
+.tipped {
+  position: relative;
+}
+
+.tip {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  translate: -50% 0;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 16px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease-smooth);
+
+  @media (hover: hover) {
+    .tipped:hover &,
+    .tipped:focus-within:has(:focus-visible) & {
+      opacity: 1;
+    }
+  }
 }
 
 .switch {

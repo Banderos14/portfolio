@@ -3,19 +3,21 @@ import { asset } from '@/data/projects';
 import type { LiveSite } from '@/data/live';
 import { autoScroll } from './autoScroll';
 import { wantsCalm } from './calm';
-import { cleanTheme } from './cleanTheme';
-import { useDeviceChange, type Device } from './deviceChange';
+import { cleanTheme, setTheme } from './cleanTheme';
+import { MOVES, type Change } from './deviceChange';
 import { filmsOnCanvas } from './filmsOnCanvas';
 import { onPress, tell } from './gameKeys';
+import { followPointer } from './sitePointer';
 import { closeByEscape, keepMaps, keepPage, keepWheel } from './siteReach';
 import { topColour } from './topColour';
 import styles from './LiveFrame.module.scss';
 
-// the windows the sites are shown in, in their own pixels; `top` is the strip with the clock over them, `rim` the body round the glass
+// the windows the sites are shown in, in their own pixels; `top` is the strip with the clock over them, `edge` the body round
+// the glass with its metal, `round` its corners. The measures of a new iPhone Pro and an iPad Pro, in their own points
 const SIZE = {
-  desktop: { w: 1440, h: 810, top: 0, rim: 0 },
-  tablet: { w: 820, h: 1152, top: 28, rim: 26 },
-  phone: { w: 393, h: 798, top: 54, rim: 14 },
+  desktop: { w: 1440, h: 810, top: 0, edge: 0, round: 0 },
+  tablet: { w: 834, h: 1162, top: 30, edge: 21, round: 42 },
+  phone: { w: 402, h: 814, top: 58, edge: 11, round: 71 },
 };
 // the strip with the clock lies over the first two pixels of the site: drawn small, a gap would show between them
 const SEAM = 2;
@@ -81,6 +83,24 @@ function playable(page: Document) {
 let scrolledAt = 0;
 window.addEventListener('scroll', () => (scrolledAt = performance.now()), { passive: true });
 
+/** What a site would fetch only at the moment it is asked for, fetched as soon as it is there. */
+function warm(page: Document, photos: LiveSite['photos']) {
+  const all = () => page.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((i) => (i.loading = 'eager'));
+  all();
+  // also what is put into the page a little later
+  const later = new MutationObserver(all);
+  later.observe(page.body, { childList: true, subtree: true });
+  window.setTimeout(() => later.disconnect(), 4000);
+  const Picture = (page.defaultView as (Window & typeof globalThis) | null)?.Image;
+  if (!Picture) return;
+  // (a small screen, or one on a saved connection, waits for them as everybody else does)
+  if (window.innerWidth > 800 && !(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) photos?.files.forEach(([name, widths]) => {
+    const picture = new Picture();
+    picture.sizes = photos.sizes;
+    picture.srcset = widths.map((w) => `${photos.path}${name}-${w}.webp ${w}w`).join(', ');
+  });
+}
+
 const prepared = new WeakSet<Document>();
 
 /**
@@ -89,8 +109,8 @@ const prepared = new WeakSet<Document>();
  * Until then it lies under a cover, so that it does not stop whoever is only on the way down this page: the pointer lifts it by moving
  * over the site, a finger by a tap; it comes back when the pointer has left, or the finger has rested.
  */
-export function LiveFrame({ site, title, device: chosen, onReady }: { site: LiveSite; title: string; device: Device; onReady: () => void }) {
-  const { shown: device, away, changed } = useDeviceChange(chosen);
+export function LiveFrame({ site, title, change, onReady }: { site: LiveSite; title: string; change: Change; onReady: () => void }) {
+  const { shown: device, laid: inside, away, moving, drawn } = change;
   const block = useRef<HTMLDivElement>(null);
   // written before the frame asks for the page, which reads it before its first paint
   useState(() => {
@@ -102,6 +122,8 @@ export function LiveFrame({ site, title, device: chosen, onReady }: { site: Live
   });
   const frame = useRef<HTMLIFrameElement>(null);
   const [scale, setScale] = useState(0);
+  // the taller of the two heights the block goes between: the ground has it from the start, and is only uncovered
+  const tall = useRef(0);
   // counted up with every page that comes into the frame: when it can be spoken to, and when it can be shown
   const [loads, setLoads] = useState(0);
   const [shows, setShows] = useState(0);
@@ -111,7 +133,11 @@ export function LiveFrame({ site, title, device: chosen, onReady }: { site: Live
   const ready = useRef(onReady);
   ready.current = onReady;
   const size = device === 'desktop' && site.game ? { ...SIZE.desktop, ...GAME } : SIZE[device];
-  const { w, h, top, rim } = size;
+  const { w, h, top, edge, round } = size;
+  const page = inside === 'desktop' && site.game ? { ...SIZE.desktop, ...GAME } : SIZE[inside];
+  const sheet = useRef<HTMLDivElement>(null);
+  const outline = useRef('');
+  const laid = useRef(device);
 
   // a site is not waited for down to its last picture: from the first moment the wheel is held, from its first screen on it goes by itself
   const met = useRef<Document | null>(null);
@@ -136,27 +162,50 @@ export function LiveFrame({ site, title, device: chosen, onReady }: { site: Live
     return () => window.clearInterval(id);
   }, [meet]);
 
-  // measured once the block has its height: on the way there the site is out of sight
+  // measured where the block will end (this runs before it sets out, see useGrow), and not again on the way: the site moves, but is not redrawn
   useLayoutEffect(() => {
     const e = block.current;
-    if (!e || away) return;
-    const fit = () => setScale(device === 'desktop' ? e.clientWidth / w : Math.min((e.clientHeight * 0.92) / (h + top + 2 * rim), (e.clientWidth * 0.84) / (w + 2 * rim)));
+    if (!e) return;
+    const fit = () => {
+      const laptop = device === 'desktop';
+      const k = laptop ? e.clientWidth / w : Math.min((e.clientHeight * 0.93) / (h + top + 2 * edge), (e.clientWidth * 0.84) / (w + 2 * edge));
+      setScale(k);
+      // measured from the middle of the block, where the device stands, however high the block is at the moment
+      const [x, y, r] = laptop ? [e.clientWidth / 2, e.clientHeight / 2, 14] : [((w + 2 * edge) * k) / 2, ((h + top + 2 * edge) * k) / 2, round * k];
+      outline.current = `inset(calc(50% - ${y.toFixed(2)}px) calc(50% - ${x.toFixed(2)}px) round ${r.toFixed(2)}px)`;
+      e.style.setProperty('--outline', outline.current);
+      e.style.setProperty('--half', `${(h * k) / 2}px`);
+    };
+    const before = outline.current;
     fit();
+    if (laid.current !== device && before && !wantsCalm()) sheet.current?.animate([{ clipPath: before }, { clipPath: outline.current }], MOVES);
+    laid.current = device;
+    e.style.setProperty('--tall', `${Math.max(tall.current, e.clientHeight)}px`);
+    tall.current = e.clientHeight;
+    if (moving) return;
     const watch = new ResizeObserver(fit);
     watch.observe(e);
     return () => watch.disconnect();
-  }, [device, away, w, h, top, rim]);
+  }, [device, moving, w, h, top, edge, round]);
 
-  // on another device it is shown from its first screen, or from its curtain
-  const shownOn = useRef(device);
+  // the sheet has the colour of the site it comes from
+  useLayoutEffect(() => {
+    const page = pageOf(frame.current);
+    if (away === 'out' && page?.body) block.current?.style.setProperty('--sheet', `rgb(${topColour(page, site.top).map(Math.round).join(' ')})`);
+  }, [away, site.top]);
+
+  // on another device it is shown from its first screen; a curtain that has opened stays open
+  const shownOn = useRef(inside);
   useEffect(() => {
-    if (shownOn.current === device) return;
-    shownOn.current = device;
-    const inside = frame.current?.contentWindow;
-    if (!pageOf(frame.current)) return;
-    if (site.curtain) inside?.location.reload();
-    else inside?.scrollTo({ top: 0, behavior: 'instant' });
-  }, [device, site.curtain]);
+    if (shownOn.current === inside) return;
+    shownOn.current = inside;
+    if (pageOf(frame.current)) frame.current?.contentWindow?.scrollTo({ top: 0, behavior: 'instant' });
+  }, [inside]);
+
+  drawn.current = () => {
+    const page = pageOf(frame.current);
+    return !page || (isThere(page) && isDrawn(page));
+  };
 
   // a tap has given the site to the finger; left alone, it is covered again
   const taken = useCallback(() => {
@@ -183,22 +232,39 @@ export function LiveFrame({ site, title, device: chosen, onReady }: { site: Live
 
   useEffect(() => {
     const page = pageOf(frame.current);
-    if (!loads || !page || site.game || site.mac) return;
+    if (!loads || !page) return;
+    if (site.game || site.mac) return void followPointer(page);
     const films = filmsOnCanvas(page);
     const wheel = keepWheel(page);
     // these stay with the page for as long as it lives
     if (!prepared.has(page)) {
       prepared.add(page);
+      warm(page, site.photos);
+      if (site.theme) setTheme(page, site.theme[1]);
       keepPage(page);
       keepMaps(page);
       closeByEscape(page);
+      followPointer(page, site.pointer);
       if (!wantsCalm()) cleanTheme(page);
     }
     return () => {
       films();
       wheel();
     };
-  }, [loads, site.game, site.mac]);
+  }, [loads, site]);
+
+  // left out of sight, it is back in the theme it opens with: whoever comes to it finds it as it is meant to be seen
+  useEffect(() => {
+    const e = block.current;
+    const theme = site.theme?.[1];
+    if (!e || !theme) return;
+    const watch = new IntersectionObserver((seen) => {
+      const page = pageOf(frame.current);
+      if (page && !seen[seen.length - 1].isIntersecting) setTheme(page, theme);
+    });
+    watch.observe(e);
+    return () => watch.disconnect();
+  }, [site.theme]);
 
   // once the page itself moves, from the end of the site or past it, the site no longer holds it
   useEffect(() => {
@@ -211,7 +277,7 @@ export function LiveFrame({ site, title, device: chosen, onReady }: { site: Live
     return () => window.removeEventListener('scroll', passed);
   }, [covered]);
 
-  // the strip with the clock takes the colour of what is under it
+  // the strip with the clock has the colour the site has along its top edge, in the very frame in which that changes
   useEffect(() => {
     if (!loads || device === 'desktop') return;
     const look = () => {
@@ -221,14 +287,25 @@ export function LiveFrame({ site, title, device: chosen, onReady }: { site: Live
       setBar((now) => (now.some((c, i) => Math.abs(c - next[i]) > 1) ? next : now));
     };
     look();
-    const id = window.setInterval(look, 250);
-    return () => window.clearInterval(id);
+    // (a menu or a theme changes it with nothing being scrolled)
+    const id = window.setInterval(look, 200);
+    const scrolled = pageOf(frame.current)?.defaultView;
+    let asked = 0;
+    const soon = () => (asked ||= requestAnimationFrame(() => ((asked = 0), look())));
+    scrolled?.addEventListener('scroll', soon, { passive: true });
+    return () => {
+      window.clearInterval(id);
+      cancelAnimationFrame(asked);
+      scrolled?.removeEventListener('scroll', soon);
+    };
   }, [loads, device, site.top]);
 
   const light = bar[0] * 0.3 + bar[1] * 0.59 + bar[2] * 0.11 > 140;
   const look = { '--k': scale, '--bar': `rgb(${bar.map(Math.round).join(' ')})`, '--on-bar': light ? '#000' : '#fff', '--ground': `url(${asset(`/img/grounds/${site.ground}.webp`)})` } as CSSProperties;
   return (
-    <div ref={block} className={styles.block} data-shape={device} data-away={away || undefined} data-ground={changed || device !== 'desktop' || undefined} data-open={!covered || undefined} data-native-cursor style={look} onPointerLeave={(e) => e.pointerType === 'mouse' && setCovered(true)}>
+    <div ref={block} className={styles.block} data-shape={device} data-away={away || undefined} data-moving={moving || undefined} data-open={!covered || undefined} data-cursor-rim style={look} onPointerLeave={(e) => e.pointerType === 'mouse' && setCovered(true)}>
+      {/* under a laptop's site there is nothing: it has the block to itself */}
+      {(moving || device !== 'desktop') && <div className={styles.ground} />}
       <div className={styles.body}>
         <div className={styles.glass}>
           {device !== 'desktop' && (
@@ -239,6 +316,7 @@ export function LiveFrame({ site, title, device: chosen, onReady }: { site: Live
                 <path d="M0 9h3v4H0zM5 7h3v6H5zM10 4h3v9h-3zM15 1h3v12h-3zM31.500 13l-2.300-2.700a3.500 3.500 0 0 1 4.600 0zM27.500 8.300a6 6 0 0 1 8 0l1.300-1.500a8 8 0 0 0-10.600 0zM24.700 5a10.200 10.200 0 0 1 13.600 0l1.300-1.500a12.200 12.200 0 0 0-16.200 0z" />
                 <rect x="44.500" y="1.500" width="18" height="11" rx="3" fill="none" stroke="currentColor" opacity="0.5" />
                 <rect x="46" y="3" width="15" height="8" rx="1.800" />
+                <path d="M63.700 5v4c1.700-.500 1.700-3.500 0-4z" opacity="0.5" />
               </svg>
             </div>
           )}
@@ -246,16 +324,18 @@ export function LiveFrame({ site, title, device: chosen, onReady }: { site: Live
             ref={frame}
             src={site.src}
             title={title}
-            width={w}
-            height={h + (device === 'desktop' ? 0 : SEAM)}
+            width={page.w}
+            height={page.h + (inside === 'desktop' ? 0 : SEAM)}
             onLoad={() => meet(true)}
           />
         </div>
       </div>
+      <div ref={sheet} className={styles.sheet} />
       {covered && (
         <button
           type="button"
           className={styles.cover}
+          data-cursor="dot"
           aria-label={title}
           onPointerMove={(e) => {
             if (e.pointerType !== 'mouse' || performance.now() - scrolledAt < 250 || !(e.movementX || e.movementY)) return;

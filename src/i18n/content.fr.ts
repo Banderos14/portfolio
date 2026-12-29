@@ -3,7 +3,7 @@ import type { ContentOverlay } from './content';
 export const fr: ContentOverlay = {
   hero: {
     title: ['Des sites qui continuent', 'de fonctionner après le lancement.'],
-    sub: 'Ingénieur frontend à Nice. Je construis des produits web de bout en bout, de la maquette au paiement, et je reste pour ce qui se passe après le lancement.',
+    sub: 'Développeur full-stack, orienté frontend. Je construis des produits web, de la maquette au paiement, et je reste après le lancement.',
   },
   manifesto: [['LE', 'CODE', 'EST'], ['UNE', 'DÉCISION'], ['SUR', 'UN', 'PROBLÈME'], ['DE', 'PRODUIT']],
   services: {
@@ -14,13 +14,6 @@ export const fr: ContentOverlay = {
         'Un site qui dit en quelques secondes qui vous êtes, ce que vous proposez et quoi faire ensuite. Je le mène du premier croquis au lancement : structure, design, téléphones et tablettes, vitesse et moteurs de recherche. Après le lancement, je reste pour les changements et les corrections.',
       tags: ['Design et développement', 'Tous les écrans', 'Lancement et suivi'],
     },
-    interfaces: {
-      title: 'Interfaces produit',
-      problem: 'Un écran qui a l’air bien et qui déroute les gens.',
-      detail:
-        'Je construis l’interface autour d’un seul parcours : de la première visite jusqu’au résultat que la personne venait chercher. Chargements, erreurs, pages vides et noms très longs sont prévus à l’avance et vérifiés sur de vrais écrans, pas seulement sur celui pour lequel l’interface a été conçue.',
-      tags: ['React et TypeScript', 'Un parcours clair', 'Aucune impasse'],
-    },
     booking: {
       title: 'Réservation et paiements',
       problem: 'Des réservations gérées à la main.',
@@ -29,25 +22,32 @@ export const fr: ContentOverlay = {
       tags: ['Réservation en ligne', 'Paiements Stripe', 'Billets QR'],
     },
     admin: {
-      title: 'Administration et opérations',
+      title: 'Interfaces d’administration et comptes',
       problem: 'Une équipe qui vit dans des tableurs.',
       detail:
-        'Une seule interface d’administration pour le quotidien de l’équipe : réservations, contrôle à l’entrée, filtres et newsletters. Elle est pensée pour ceux qui l’utilisent, afin qu’ils gèrent tout sans appeler un développeur.',
-      tags: ['Interface d’administration', 'Contrôle d’entrée', 'Newsletters'],
+        'Une seule interface pour le quotidien de l’équipe : réservations, contrôle à l’entrée, filtres et newsletters, sans avoir à appeler un développeur. Chacun se connecte avec son rôle et ne voit que ce qui le concerne. Les règles sont appliquées côté serveur, on ne peut donc pas les contourner depuis le navigateur.',
+      tags: ['Interface d’administration', 'Connexion et rôles', 'Newsletters'],
     },
-    auth: {
-      title: 'Comptes et données',
-      problem: 'Des données personnelles qui doivent rester privées.',
+    shops: {
+      title: 'Boutiques en ligne',
+      problem: 'On trouve le produit et on se perd en route vers le panier.',
       detail:
-        'Connexion, rôles et règles claires : qui peut voir quoi, et qui peut le modifier. Ces règles sont appliquées côté serveur, on ne peut donc pas les contourner depuis le navigateur. La sécurité est vérifiée dans le cadre du travail, pas supposée.',
-      tags: ['Connexion et rôles', 'Firebase', 'Règles d’accès'],
+        'Un catalogue avec filtres, des fiches produit, des favoris et un panier qui garde son contenu d’une page à l’autre, aussi simple sur un téléphone que sur un ordinateur. J’ai construit deux boutiques à moi, l’une d’électronique, l’autre de café ; vous pouvez parcourir les deux ici même.',
+      tags: ['Catalogue et filtres', 'Panier', 'Pensé pour le téléphone'],
+    },
+    motion: {
+      title: '3D et animation',
+      problem: 'Un site qui ressemble à tous les autres.',
+      detail:
+        'Des modèles préparés dans Blender et animés dans le navigateur avec Three.js, et un mouvement qui guide le regard au lieu de gêner. Dans SAVVA, un grain de café tourne derrière toute la page ; sur la page Souhait d’ici, un fruit est pressé en canette. Pour ceux qui demandent moins d’animations à leur appareil, tout reste calme.',
+      tags: ['Three.js', 'Blender', 'Animation'],
     },
     multilingual: {
-      title: 'Produits multilingues',
+      title: 'Sites multilingues',
       problem: 'Une seule langue, des visiteurs très variés.',
       detail:
-        'Contenu en anglais, français et russe, avec un sélecteur de langue qui ne casse pas la mise en page. Les mots plus longs, les formes différentes et les dates locales sont prévus dès le départ, pas rajoutés à la fin.',
-      tags: ['EN / FR / RU', 'Sélecteur de langue', 'Dates locales'],
+        'Le théâtre parle russe et français, l’atelier d’art russe, ukrainien et français, et ce site anglais, français et russe. Les mots plus longs, les formes différentes et les dates locales sont prévus dès le départ : changer de langue ne casse pas la page.',
+      tags: ['2 ou 3 langues', 'Sélecteur de langue', 'Dates locales'],
     },
     tooling: {
       title: 'Outils et automatisation',
@@ -58,18 +58,18 @@ export const fr: ContentOverlay = {
     },
   },
   about: {
-    title: ['Un seul ingénieur, du', 'brief au lancement.'],
-    intro: ['Je suis Anton Shyshenko,', 'ingénieur frontend.'],
+    title: ['Un seul développeur, du', 'brief au lancement.'],
+    intro: ['Je suis Anton Shyshenko,', 'développeur full-stack.'],
     blocks: {
       profile: [
-        'Je suis ingénieur frontend, j’ai 22 ans, je suis né en Ukraine et je vis actuellement à Nice. Je termine un master en informatique et, en parallèle, un programme full-stack à Mate Academy. J’ai commencé très tôt à travailler sur de vrais projets, pour apprendre ce que les cours et les livres n’enseignent pas : des exigences qui changent sans cesse, de vrais utilisateurs et la responsabilité d’un produit après son lancement. J’ai deux projets commerciaux. Le premier est la plateforme du Tête-à-Tête, un théâtre à Nice. Le second est le site de Soloway, un atelier et une école d’art, actuellement en développement.',
+        'Je suis développeur full-stack, orienté frontend, j’ai 22 ans et je suis né en Ukraine. Je termine un master en informatique et, en parallèle, un programme full-stack à Mate Academy. J’ai commencé très tôt à travailler sur de vrais projets, pour apprendre ce que les cours et les livres n’enseignent pas : des exigences qui changent sans cesse, de vrais utilisateurs et la responsabilité d’un produit après son lancement. J’ai deux projets commerciaux. Le premier est la plateforme du Tête-à-Tête, un théâtre à Nice. Le second est le site de Soloway, un atelier et une école d’art, actuellement en développement.',
       ],
       product: [
         'Je voulais de l’expérience sur de vrais projets, alors j’ai commencé à construire et à maintenir des produits web commerciaux : des pages d’atterrissage aux interfaces d’administration que des équipes utilisent chaque jour. Je prends en général un projet de bout en bout, de la conception et la mise en page jusqu’au paiement et au lancement. Le plus important est la plateforme du Tête-à-Tête, un théâtre à Nice. Les spectateurs réservent et paient en ligne et reçoivent des billets avec un code QR. L’équipe gère réservations, contrôle d’entrée et newsletters depuis une seule interface d’administration. Le système compte déjà plus de 250 utilisateurs inscrits et plus de 200 réservations, les ventes de billets ont été multipliées par 2,5 (de mi-août à décembre 2026) et le site a remboursé le coût des spectacles en six mois.',
       ],
       direction: [
         'Ce qui m’attire dans le frontend, ce n’est pas seulement le design, que j’aime depuis l’enfance et pour lequel j’ai ma propre vision de ce que doit être l’aspect et la sensation d’un produit. Je m’intéresse aussi au lien entre les choix techniques et la façon dont les gens utilisent réellement un site : ce que cherchent les visiteurs, où un parcours devient flou, et ce qu’ils comptent faire ensuite. Les vrais projets m’ont appris à regarder au-delà d’un seul écran, vers tout le chemin d’une personne sur le site, de la première visite jusqu’au résultat (par exemple : réservé, payé, billet reçu), et vers ce qui se passe après le lancement. Ce qui compte pour moi, ce n’est pas seulement que ce soit beau, mais de livrer un produit qui fonctionne et que les gens trouvent simple et agréable à utiliser.',
-        'À l’avenir, je veux connaître le backend aussi bien que le frontend, pour évoluer vers un poste de développeur full-stack. Je travaille déjà activement avec des agents IA et leurs différentes configurations en développement, et je veux y devenir encore meilleur : je crois que c’est l’avenir et que ces outils accélèrent nettement le travail. En même temps, je n’écris pas à l’aveugle avec l’IA : je surveille la sécurité, l’architecture et l’accessibilité, y compris pour les lecteurs d’écran, et je m’appuie sur les fondamentaux. Ensuite, je veux apprendre React Native, pour construire non seulement des sites, mais aussi des produits mobiles.',
+        'À l’avenir, je veux connaître le backend aussi bien que le frontend. Je travaille déjà activement avec des agents IA et leurs différentes configurations en développement, et je veux y devenir encore meilleur : je crois que c’est l’avenir et que ces outils accélèrent nettement le travail. En même temps, je n’écris pas à l’aveugle avec l’IA : je surveille la sécurité, l’architecture et l’accessibilité, y compris pour les lecteurs d’écran, et je m’appuie sur les fondamentaux. Ensuite, je veux apprendre React Native, pour construire non seulement des sites, mais aussi des produits mobiles.',
       ],
     },
     stats: ['personnes inscrites sur la plateforme du théâtre en 3 mois après le lancement', 'langues : je parle anglais, russe, français et ukrainien', 'ans d’expérience en développement'],
@@ -104,11 +104,6 @@ export const fr: ContentOverlay = {
     tete_a_tete: {
       short: 'Réservation, paiement et billets QR pour un théâtre à Nice.',
       context: 'Projet client',
-      figures: [
-        ['×2,5', 'ventes de billets, de mi-août à décembre 2026'],
-        ['En ligne', 'la plupart des réservations et paiements'],
-        ['6 mois', 'pour rembourser le coût des spectacles'],
-      ],
       desc: 'Tête-à-Tête joue des spectacles en russe à Nice. J’ai conçu et développé le site où le spectateur fait tout lui-même : il choisit un spectacle, réserve ses places, paie par carte et reçoit un billet avec QR code. De son côté, l’équipe gère les réservations, accueille le public à l’entrée et envoie les invitations aux nouvelles créations, depuis une seule interface.',
       landing: [
         'Tête-à-Tête joue des spectacles en russe à Nice. J’ai conçu et développé le site où le spectateur fait tout le chemin, de A à Z : il choisit un spectacle, réserve ses places, paie par carte et reçoit un billet avec QR code. L’équipe, elle, gère les réservations, accueille le public à l’entrée et l’invite aux nouvelles créations depuis une seule interface.',
@@ -119,11 +114,6 @@ export const fr: ContentOverlay = {
       short: 'Site d’un atelier et école d’art à Nice.',
       context: 'Projet client',
       tags: ['Next.js', 'TypeScript', 'Supabase', 'Multilingue'],
-      figures: [
-        ['Multilingue', 'russe, ukrainien et français'],
-        ['Instantané', 'chaque demande arrive à l’équipe sur Telegram'],
-        ['École en ligne', 'une plateforme à part, déjà en développement'],
-      ],
       desc: 'Soloway réunit sous un même toit le chant, la danse, le théâtre, le dessin et des ateliers créatifs. Le site montre ce que l’on y apprend, qui enseigne et ce qui se passe en coulisses : de courtes vidéos des cours et des spectacles, et l’histoire de la création du lieu. Il est déjà en ligne. La prochaine étape, une plateforme en ligne distincte pour l’école Soloway, est en développement.',
       landing: [
         'Un grand espace d’art à Nice qui réunit le chant, la danse, le théâtre, le dessin et des ateliers créatifs. Le site montre ce que l’on y apprend, qui enseigne et comment vit le studio en coulisses : dans de courtes vidéos des cours et des spectacles, et dans l’histoire de la création du lieu.',
@@ -147,10 +137,6 @@ export const fr: ContentOverlay = {
     nice_cafe: {
       short: 'Page d’un café avec un grain en 3D qui tourne au défilement.',
       context: 'Réalisation personnelle',
-      figures: [
-        ['Grain 3D', 'modélisé dans Blender'],
-        ['7 sections', 'qu’il fait traverser'],
-      ],
       landing: [
         'J’aime expérimenter avec la 3D : elle donne du piquant à un site, à condition d’avoir une logique. J’ai donc modélisé un grain de café dans Blender, je l’ai porté sur le web avec Three.js et j’ai construit autour de lui le concept d’un café. Le grain vit dans une seule scène fixe derrière la page, et les sections passent par-dessus.',
         'Il y a aussi de la 3D dans le portfolio que vous regardez : dans l’onglet « Souhait », des modèles préparés dans Blender s’assemblent dans une cinématique à part.',
@@ -204,7 +190,7 @@ export const fr: ContentOverlay = {
         ['Resend', 'Achemine les billets QR et les newsletters du théâtre.'],
         ['SCSS Modules', 'Un système de styles sur mesure : thèmes clair et sombre, adaptation au téléphone, à la tablette et à l’ordinateur.'],
       ],
-      captions: ['Billet QR', 'Espace personnel et fidélité', 'Admin : spectacles, réservations, public'],
+      captions: ['Billet QR', 'Un spectacle en détail', 'Les prochains spectacles', 'Contrôle des billets à l’entrée', 'Espace personnel et fidélité', 'Admin : spectacles, réservations, public', 'Le thème clair'],
     },
     bearlycopy: {
       role: 'Design et développement',
@@ -247,7 +233,7 @@ export const fr: ContentOverlay = {
         ['SCSS Modules', 'Les couleurs, la typographie et les espacements de l’atelier sont définis une fois et valent pour toutes les pages.'],
         ['Motion', 'Une animation légère qui rend les pages plus fluides.'],
       ],
-      captions: ['Disciplines', 'Vie du studio', 'L’équipe'],
+      captions: ['Disciplines', 'Vie du studio', 'L’équipe', 'Fêtes'],
     },
     mibike: {
       role: 'Développement',
@@ -278,7 +264,7 @@ export const fr: ContentOverlay = {
         ['SCSS Modules', 'les styles, thèmes clair et sombre'],
       ],
       role: 'Développement', features: ['Filtres', 'Favoris', 'Panier', 'Pages produit', 'API REST'],
-      captions: ['Catalogue', 'Page produit', 'Commande'],
+      captions: ['Catalogue', 'Page produit', 'Commande', 'Recherche', 'Le panier', 'Le thème sombre'],
     },
     nice_cafe: {
       why: 'Une expérience : laisser un seul objet 3D guider le visiteur à travers toute la page d’un café.',
@@ -290,7 +276,7 @@ export const fr: ContentOverlay = {
         ['SCSS', 'typographie, couleurs et mise en page'],
       ],
       role: 'Design et développement', features: ['Grain 3D dans Blender', 'Three.js', 'Rotation au défilement'],
-      captions: ['Une histoire plein écran', 'Le café au fil du jour', 'L’ardoise du menu'],
+      captions: ['Une histoire plein écran', 'Le café au fil du jour', 'L’ardoise du menu', 'Trois boissons maison', 'Accès et horaires'],
     },
     coffee_shop: {
       why: 'Mon propre concept Figma d’une boutique de café, mené jusqu’à une interface que l’on peut parcourir.',
@@ -301,7 +287,7 @@ export const fr: ContentOverlay = {
         ['Tailwind CSS', 'les styles et la mise en page responsive'],
       ],
       role: 'Design et développement', features: ['Catalogue produits', 'Panier', 'Carte interactive'],
-      captions: ['Menu', 'Une boisson et ses options', 'Panier'],
+      captions: ['Menu', 'Une boisson et ses options', 'Panier', 'Les cafés sur la carte'],
     },
     game_2048: {
       role: 'Développement',

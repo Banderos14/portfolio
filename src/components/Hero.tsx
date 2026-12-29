@@ -44,9 +44,9 @@ const desk: DeskCard[] = [
   { src: '/img/desk/bearlycopy.webp', alt: 'BearlyCopy at the notch of a MacBook', wide: { x: 78.5, y: 78, w: 290 }, rotate: -2.5, depth: 1 },
   { src: '/img/desk/nice_gadgets.webp', alt: 'Nice Gadgets, an online shop', wide: { x: 69, y: 20, w: 275 }, tall: { x: 82, y: 22.5, w: 38 }, rotate: 3, depth: 1.1 },
   { src: '/img/desk/portrait.webp', alt: 'Portrait of Anton', wide: { x: 10.5, y: 27, w: 190 }, tall: { x: 20, y: 16.5, w: 32 }, rotate: -4, depth: 0.75 },
-  { src: '/img/desk/soloway.webp', alt: 'Soloway', wide: { x: 13.5, y: 68, w: 270 }, tall: { x: 29, y: 24, w: 36 }, rotate: 3, depth: 1.1 },
+  { src: '/img/desk/soloway.webp', alt: 'Soloway', wide: { x: 13.5, y: 65, w: 270 }, tall: { x: 29, y: 24, w: 36 }, rotate: 3, depth: 1.1 },
   { src: '/img/desk/mibike.webp', alt: 'MiBike landing page', wide: { x: 32.5, y: 91, w: 260 }, tall: { x: 17, y: 81.5, w: 44 }, rotate: -3, depth: 1.2 },
-  { src: '/img/desk/game_2048.webp', alt: '2048 game', wide: { x: 1.5, y: 85, w: 185 }, rotate: 4, depth: 1 },
+  { src: '/img/desk/game_2048.webp', alt: '2048 game', wide: { x: 5, y: 85.5, w: 185 }, rotate: 4, depth: 1 },
   { src: '/img/desk/brewhaus.webp', alt: 'Brewhaus coffee shop', wide: { x: 55.5, y: 100, w: 265 }, tall: { x: 34, y: 91.5, w: 42 }, rotate: 2, depth: 1.1 },
   { src: '/img/desk/savva.webp', alt: 'SAVVA coffee shop landing page', wide: { x: 92, y: 40, w: 265 }, tall: { x: 66, y: 83, w: 42 }, rotate: -2, depth: 1.15 },
   { src: '/img/desk/portfolio.webp', alt: 'Portfolio v1', wide: { x: 100.5, y: 66, w: 235 }, rotate: 3, depth: 1 },
@@ -56,9 +56,9 @@ const desk: DeskCard[] = [
 const STICKER_SPOTS: Array<Pick<DeskCard, 'wide' | 'tall' | 'rotate' | 'depth'> & { id: StickerId }> = [
   { id: 'speed', wide: { x: 25.5, y: 48, w: 122 }, tall: { x: 84, y: 13, w: 22 }, rotate: -8, depth: 0.5 },
   { id: 'payment', wide: { x: 76, y: 51, w: 94 }, tall: { x: 90.5, y: 74.5, w: 15 }, rotate: 7, depth: 0.55 },
-  { id: 'care', wide: { x: -4, y: 49, w: 118 }, rotate: 5, depth: 0.5 },
+  { id: 'care', wide: { x: 4, y: 11.5, w: 100 }, rotate: -9, depth: 0.5 },
   { id: 'languages', wide: { x: 51.5, y: 3, w: 112 }, rotate: 6, depth: 0.7 },
-  { id: 'security', wide: { x: 90, y: 107, w: 108 }, rotate: -5, depth: 0.75 },
+  { id: 'security', wide: { x: 87.5, y: 100, w: 108 }, rotate: -5, depth: 0.75 },
   { id: 'motion', wide: { x: 98, y: 9, w: 98 }, tall: { x: 68.5, y: 93, w: 17 }, rotate: -6, depth: 0.5 },
 ];
 const stickerCards: DeskCard[] = STICKER_SPOTS.map(({ id, ...spot }) => {

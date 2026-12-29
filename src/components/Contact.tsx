@@ -6,6 +6,7 @@ import { setOrder, useOrder } from '@/wish/order';
 import { stickerOf } from '@/wish/stickerData';
 import { rise } from './rise';
 import { WipeButton } from './WipeButton';
+import { Words } from './Words';
 import styles from './Contact.module.scss';
 
 // The public id of the form at Web3Forms: it only says whose mailbox a message goes to and is meant to stand in the page.
@@ -69,15 +70,17 @@ export function Contact() {
   return (
     <section id="contact" className={styles.contact} aria-labelledby="contact-title">
       <div className={styles.cols}>
-        <motion.div className={styles.copy} {...rise()}>
-          <h2 id="contact-title" className={styles.title}>
-            {t('contact.title')}
+        <div className={styles.copy}>
+          <h2 id="contact-title" className={styles.title} aria-label={t('contact.title')}>
+            <Words lines={[t('contact.title')]} />
           </h2>
-          <p className={styles.lede}>{t('contact.lede')}</p>
-          <a className={styles.mail} href={`mailto:${EMAIL}`}>
+          <motion.p className={styles.lede} {...rise(0.12)}>
+            {t('contact.lede')}
+          </motion.p>
+          <motion.a className={styles.mail} href={`mailto:${EMAIL}`} {...rise(0.2)}>
             {EMAIL}
-          </a>
-        </motion.div>
+          </motion.a>
+        </div>
 
         <motion.form className={styles.form} onSubmit={submit} {...rise(0.15)}>
           <label className={styles.field}>

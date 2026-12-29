@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { MotionConfig } from 'motion/react';
-import { HashRouter, useLocation, useNavigationType } from 'react-router-dom';
+import { BrowserRouter, useLocation, useNavigationType } from 'react-router-dom';
 import { Cursor } from '@/components/Cursor';
 import { Failed } from '@/components/Failed';
 import { Guard } from '@/components/Guard';
@@ -127,7 +127,7 @@ export default function App() {
   return (
     <FruitProvider>
       <LangProvider>
-      <HashRouter>
+      <BrowserRouter>
         <MotionConfig reducedMotion="user">
         <ReadyProvider>
           <JuiceProvider>
@@ -138,7 +138,7 @@ export default function App() {
           </JuiceProvider>
         </ReadyProvider>
         </MotionConfig>
-      </HashRouter>
+      </BrowserRouter>
       </LangProvider>
     </FruitProvider>
   );

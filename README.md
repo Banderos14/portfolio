@@ -19,12 +19,12 @@ I designed and built this site. I didn't want another page with a list of links,
 
 <table>
   <tr>
-    <td width="50%"><a href="https://antonshyshenko.com/#/works"><img src="docs/readme/work.jpg" alt="The Work page with all my projects"></a></td>
-    <td width="50%"><a href="https://antonshyshenko.com/#/wish"><img src="docs/readme/wish.jpg" alt="The Wish page: a 3D orange with stickers around it"></a></td>
+    <td width="50%"><a href="https://antonshyshenko.com/works"><img src="docs/readme/work.jpg" alt="The Work page with all my projects"></a></td>
+    <td width="50%"><a href="https://antonshyshenko.com/wish"><img src="docs/readme/wish.jpg" alt="The Wish page: a 3D orange with stickers around it"></a></td>
   </tr>
   <tr>
-    <td align="center"><a href="https://antonshyshenko.com/#/works">All my work</a></td>
-    <td align="center"><a href="https://antonshyshenko.com/#/wish">Make a wish</a></td>
+    <td align="center"><a href="https://antonshyshenko.com/works">All my work</a></td>
+    <td align="center"><a href="https://antonshyshenko.com/wish">Make a wish</a></td>
   </tr>
 </table>
 

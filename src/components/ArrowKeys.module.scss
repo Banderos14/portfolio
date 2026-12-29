@@ -1,9 +1,9 @@
 .keys {
   display: grid;
   grid-template:
-    '. up .' 34px
-    'left down right' 34px / 58px 58px 58px;
-  gap: 5px;
+    '. up .' 27px
+    'left down right' 27px / 46px 46px 46px;
+  gap: 4px;
   width: max-content;
 }
 
@@ -12,7 +12,7 @@
   position: relative;
   display: grid;
   place-items: center;
-  border-radius: 6px;
+  border-radius: 5px;
   background: linear-gradient(var(--key-top), var(--key));
   color: var(--paper);
   box-shadow:
@@ -42,8 +42,8 @@
   }
 
   svg {
-    width: 12px;
-    height: 12px;
+    width: 10px;
+    height: 10px;
   }
 
   &[data-down],

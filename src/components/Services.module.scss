@@ -70,6 +70,10 @@
   }
 }
 
+.enter {
+  display: block;
+}
+
 // Same speed as the reference: 60px per second, rows alternate direction. Duration is set from the measured width.
 .marquee[data-open='true'] .track,
 .list[data-off] .track {
@@ -181,6 +185,27 @@
   margin: 0;
   font-size: var(--fs-sm);
   line-height: 1.5;
+}
+
+// the work in which it has already been done
+.proof {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: var(--fs-sm);
+
+  span {
+    color: var(--ink-2);
+  }
+
+  a {
+    border-bottom: 1px solid currentcolor;
+    transition: color 0.3s var(--ease-out);
+  }
+
+  a:hover {
+    color: var(--accent-deep);
+  }
 }
 
 .tags {

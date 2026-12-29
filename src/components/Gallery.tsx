@@ -1,17 +1,24 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Shot } from '@/data/projectDetails';
 import { asset, type Project } from '@/data/projects';
 import { useT } from '@/i18n';
 import { useContent } from '@/i18n/content';
+import { scrollStyle } from './calm';
 import { Film } from './Film';
 import styles from './Gallery.module.scss';
 
 type Item = Shot & { kind: 'film' | 'screen' };
 
+/** How many stand in the row (see the styles). */
+const ROW = 4;
+
 const small = (src: string) => asset(src.replace('.webp', '-thumb.webp'));
 
-/** The film about the site and its three main screens, small, in one row; a press opens them one by one, whole, never larger than the window. */
-export function Gallery({ project }: { project: Project }) {
+/**
+ * The film about the site and its main screens, small; a press opens them one by one, whole, never larger than the window. Four stand in a row
+ * that can be scrolled, and the last one says how many more there are. `all`: there is room under them (a phone's block is taller), so all are laid out.
+ */
+export function Gallery({ project, all }: { project: Project; all: boolean }) {
   const t = useT();
   const { details } = useContent();
   const info = details[project.slug];
@@ -21,6 +28,21 @@ export function Gallery({ project }: { project: Project }) {
     ...(project.film ? [{ kind: 'film' as const, src: project.image, caption: t('gallery.film') }] : []),
     ...(info.gallery ?? []).map((g) => ({ ...g, kind: 'screen' as const })),
   ];
+  // the first of the four that are seen; the row goes back to its beginning when it is laid out, or gathered again
+  const row = useRef<HTMLUListElement>(null);
+  const [first, setFirst] = useState(0);
+  const more = !all && items.length > ROW;
+  useLayoutEffect(() => {
+    row.current?.scrollTo({ left: 0, behavior: 'instant' });
+    setFirst(0);
+  }, [all]);
+  const step = () => {
+    const [a, b] = [...(row.current?.children ?? [])] as HTMLElement[];
+    return b ? b.offsetLeft - a.offsetLeft : 1;
+  };
+  const turn = (by: number) => row.current?.scrollBy({ left: by * step(), behavior: scrollStyle() });
+  const before = first;
+  const after = items.length - ROW - first;
   const open = at !== null;
   useEffect(() => {
     if (open) box.current?.showModal();
@@ -44,9 +66,9 @@ export function Gallery({ project }: { project: Project }) {
       <h3 id={`gallery-${project.slug}`} className="sr-only">
         {t('gallery.title')}
       </h3>
-      <ul className={styles.cards}>
+      <ul ref={row} className={styles.cards} data-all={all || undefined} onScroll={(e) => setFirst(Math.round(e.currentTarget.scrollLeft / step()))}>
         {items.map((it, i) => (
-          <li key={`${it.kind}${it.src}`} data-kind={it.kind}>
+          <li key={`${it.kind}${it.src}`} data-kind={it.kind} data-late={i >= ROW || undefined}>
             <button type="button" className={styles.card} onClick={() => setAt(i)} aria-label={it.caption} title={it.caption}>
               <span className={styles.thumb}>
                 <img src={it.kind === 'film' ? asset(it.src.replace('.webp', '-sm.webp')) : small(it.src)} alt="" loading="lazy" decoding="async" />
@@ -57,6 +79,16 @@ export function Gallery({ project }: { project: Project }) {
                 )}
               </span>
             </button>
+            {more && after > 0 && i === first + ROW - 1 && (
+              <button type="button" className={styles.rest} onClick={() => turn(after)} aria-label={t('gallery.more', { n: after })}>
+                +{after}
+              </button>
+            )}
+            {more && after <= 0 && before > 0 && i === first && (
+              <button type="button" className={styles.rest} onClick={() => turn(-before)} aria-label={t('gallery.more', { n: before })}>
+                +{before}
+              </button>
+            )}
           </li>
         ))}
       </ul>
@@ -64,7 +96,7 @@ export function Gallery({ project }: { project: Project }) {
         <dialog
           ref={box}
           className={styles.viewer}
-          data-native-cursor
+          data-cursor-rim
           aria-label={item.caption}
           onClose={() => setAt(null)}
           onClick={(e) => e.target === e.currentTarget && box.current?.close()}

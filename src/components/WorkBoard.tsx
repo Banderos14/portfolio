@@ -6,7 +6,7 @@ import { useT } from '@/i18n';
 import { wantsCalm } from './calm';
 import { FLIGHT_MS, useFlight } from './flight';
 import { ArrowKeys } from './ArrowKeys';
-import { useGrow, type Device } from './deviceChange';
+import { useDeviceChange, useGrow, type Change, type Device } from './deviceChange';
 import { DeviceSwitch } from './DeviceSwitch';
 import { Gallery } from './Gallery';
 import { LiveFrame } from './LiveFrame';
@@ -17,15 +17,18 @@ import { useMedia } from './useMedia';
 import { WipeButton } from './WipeButton';
 import styles from './WorkBoard.module.scss';
 
-/** On the way out the site first fades into its picture; then it is taken down, which costs a moment, so nothing may be moving; then that flies back. */
-type Leaving = false | 'fading' | 'gone';
-const FADE_MS = 200;
+/** On the way out the site gives way to its picture, at once and quickly, and that flies back. */
+const FADE_MS = 90;
+/** A phone or a tablet has a taller block, which takes the shape of the picture meanwhile. */
+const SHAPE_MS = 170;
+/** Another project is chosen while one is open: the open one goes out where it stands, and only then does the next one set out. */
+const SWAP_MS = 180;
 
 /**
  * The picture that has been lifted out. It flies as the very picture the card was showing (`still`). Once it has landed the sharper one is
  * fetched, and the site itself, which comes in over it and starts to scroll. Before the way back (`leaving`) the site gives way to the picture.
  */
-function Lifted({ project, still, device, leaving, onClose }: { project: Project; still: string | null; device: Device; leaving: Leaving; onClose: () => void }) {
+function Lifted({ project, still, change, leaving, onClose }: { project: Project; still: string | null; change: Change; leaving: boolean; onClose: () => void }) {
   const t = useT();
   const [landed, setLanded] = useState(!still);
   const [sharp, setSharp] = useState(false);
@@ -42,9 +45,9 @@ function Lifted({ project, still, device, leaving, onClose }: { project: Project
     <>
       {first && <img src={first} alt={project.title} style={framing} decoding="sync" />}
       {landed && <img className={styles.sharp} data-on={sharp || !first || undefined} src={asset(project.image)} alt={first ? '' : project.title} style={framing} onLoad={() => setSharp(true)} />}
-      {site && landed && leaving !== 'gone' && (
-        <div className={styles.live} data-on={((live || device !== 'desktop') && !leaving) || undefined}>
-          <LiveFrame site={site} title={t('live.site', { title: project.title })} device={device} onReady={() => setLive(true)} />
+      {site && landed && (
+        <div className={styles.live} data-on={((live || change.changed) && !leaving) || undefined}>
+          <LiveFrame site={site} title={t('live.site', { title: project.title })} change={change} onReady={() => setLive(true)} />
         </div>
       )}
       {!site && <button type="button" className={styles.back} onClick={onClose} aria-label={t('works.close')} data-cursor="close" />}
@@ -53,7 +56,7 @@ function Lifted({ project, still, device, leaving, onClose }: { project: Project
 }
 
 /** Beside the picture and as tall as it: what it is, in short, its devices, its film and screens, and where to go from here. */
-function Summary({ project, devices }: { project: Project; devices?: ReactNode }) {
+function Summary({ project, devices, roomy }: { project: Project; devices?: ReactNode; roomy: boolean }) {
   const t = useT();
   // the keyboard and a screen reader follow the project to where it opened
   const heading = useRef<HTMLHeadingElement>(null);
@@ -67,7 +70,7 @@ function Summary({ project, devices }: { project: Project; devices?: ReactNode }
       <p className={styles.about}>{project.desc}</p>
       {devices && <div className={styles.switches}>{devices}</div>}
       <div className={styles.gallery}>
-        <Gallery project={project} />
+        <Gallery project={project} all={roomy} />
       </div>
       <div className={styles.links}>
         {project.live && (
@@ -87,7 +90,7 @@ function Summary({ project, devices }: { project: Project; devices?: ReactNode }
 }
 
 /** The project that has been lifted out: its site, beside it the words, the devices and the links. */
-function Stage({ project, still, leaving, onClose }: { project: Project; still: string | null; leaving: Leaving; onClose: () => void }) {
+function Stage({ project, still, leaving, onClose }: { project: Project; still: string | null; leaving: boolean; onClose: () => void }) {
   const t = useT();
   const touch = useMedia('(hover: none)');
   // one column: the devices go right under the site they change
@@ -95,9 +98,11 @@ function Stage({ project, still, leaving, onClose }: { project: Project; still: 
   const [device, setDevice] = useState<Device>('desktop');
   const block = useRef<HTMLDivElement>(null);
   const site = LIVE[project.slug];
-  useKeepInView(block, leaving ? 'desktop' : device, narrow);
+  const change = useDeviceChange(device);
+  const shape = leaving ? 'desktop' : change.shown;
+  useKeepInView(block, shape, narrow);
   const lifted = useRef<HTMLDivElement>(null);
-  useGrow(lifted, leaving ? 'desktop' : device, leaving ? FADE_MS : undefined);
+  useGrow(lifted, shape, leaving ? SHAPE_MS : undefined);
   const devices = site && !site.mac && (
     <>
       <DeviceSwitch device={device} onChange={setDevice} />
@@ -112,8 +117,8 @@ function Stage({ project, still, leaving, onClose }: { project: Project; still: 
   return (
     <>
       <div ref={block} className={styles.screen}>
-        <div ref={lifted} className={styles.lifted} data-lifted data-device={leaving ? 'desktop' : device} data-leaving={!!leaving || undefined} data-fly={`picture-${project.slug}`}>
-          <Lifted project={project} still={still} device={device} leaving={leaving} onClose={onClose} />
+        <div ref={lifted} className={styles.lifted} data-lifted data-device={shape} data-leaving={leaving || undefined} data-fly={`picture-${project.slug}`}>
+          <Lifted project={project} still={still} change={change} leaving={leaving} onClose={onClose} />
         </div>
         {site && (
           <motion.div data-words className={styles.hint} {...ARRIVE} transition={{ ...SOFT, delay: 0.8 }}>
@@ -123,7 +128,7 @@ function Stage({ project, still, leaving, onClose }: { project: Project; still: 
         )}
       </div>
       <motion.div data-words className={styles.summary} {...ARRIVE} transition={{ ...SOFT, delay: 0.5 }}>
-        <Summary project={project} devices={narrow ? undefined : devices} />
+        <Summary project={project} devices={narrow ? undefined : devices} roomy={shape !== 'desktop'} />
       </motion.div>
       <motion.div data-words className={styles.under} {...ARRIVE} transition={{ ...SOFT, delay: 0.6 }}>
         <ProjectStory project={project} />
@@ -148,21 +153,29 @@ export function WorkBoard({ projects, selected, onSelect, alone }: { projects: P
     window.clearTimeout(waiting.current);
     waiting.current = 0;
     setLeaving(false);
+    setSwapping(false);
     ready(slug);
     onSelect(slug);
   };
-  const [leaving, setLeaving] = useState<Leaving>(false);
+  const [leaving, setLeaving] = useState(false);
   const waiting = useRef(0);
   const leave = () => {
     if (waiting.current) return;
     // nothing to fly back to: the whole page is left
     if (alone) return onSelect(null);
-    if (wantsCalm() || !board.current?.querySelector('[data-lifted] iframe')) return choose(null);
-    setLeaving('fading');
-    waiting.current = window.setTimeout(() => {
-      setLeaving('gone');
-      waiting.current = window.setTimeout(() => choose(null), 50);
-    }, FADE_MS);
+    const lifted = board.current?.querySelector<HTMLElement>('[data-lifted]');
+    if (wantsCalm() || !lifted?.querySelector('iframe')) return choose(null);
+    setLeaving(true);
+    waiting.current = window.setTimeout(() => choose(null), lifted.dataset.device === 'desktop' ? FADE_MS : SHAPE_MS);
+  };
+  const [swapping, setSwapping] = useState(false);
+  const stage = useRef<HTMLDivElement>(null);
+  const pick = (slug: string) => {
+    if (waiting.current) return;
+    // nothing of the open one is to be seen any more
+    if (!selected || wantsCalm() || (stage.current?.getBoundingClientRect().bottom ?? 0) < 0) return choose(slug);
+    setSwapping(true);
+    waiting.current = window.setTimeout(() => choose(slug), SWAP_MS);
   };
   useEffect(() => () => window.clearTimeout(waiting.current), []);
   const open = projects.find((p) => p.slug === selected);
@@ -186,7 +199,7 @@ export function WorkBoard({ projects, selected, onSelect, alone }: { projects: P
   return (
     <div ref={board} className={styles.board}>
       {open && (
-        <div className={styles.stage}>
+        <div ref={stage} className={styles.stage} data-swapping={swapping || undefined}>
           <button type="button" className={styles.close} onClick={leave}>
             {t('works.close')} ×
           </button>
@@ -197,14 +210,15 @@ export function WorkBoard({ projects, selected, onSelect, alone }: { projects: P
       <ul className={styles.grid} hidden={alone}>
         {projects.map((p, i) => (
           <motion.li key={p.slug} data-fly={`place-${p.slug}`} className={styles.place} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5, delay: i * 0.04 }}>
-            <div className={styles.slot}>
+            {/* grows from 92% as it arrives, like the pictures on the landing page */}
+            <motion.div className={styles.slot} initial={{ scale: 0.92 }} whileInView={{ scale: 1 }} viewport={{ once: true, margin: '0px 0px -8% 0px' }} transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}>
               {/* the card is only hidden while its project is open, so its picture is there, ready, when it comes back */}
               <div className={styles.card} data-shot data-away={p.slug === selected || undefined} {...(p.slug === selected ? {} : { 'data-fly': `picture-${p.slug}` })}>
                 <ProjectShot project={p} sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 33vw" />
-                <button id={`open-${p.slug}`} type="button" className={styles.hit} onClick={() => choose(p.slug)} aria-label={t('cases.details', { title: p.title })} data-cursor="view" />
+                <button id={`open-${p.slug}`} type="button" className={styles.hit} onClick={() => pick(p.slug)} aria-label={t('cases.details', { title: p.title })} data-cursor="view" />
               </div>
               {p.slug === selected && <button type="button" className={styles.empty} onClick={leave} aria-label={t('works.close')} />}
-            </div>
+            </motion.div>
             <span className={styles.name}>{p.title}</span>
             <span className={styles.line}>{p.short}</span>
           </motion.li>

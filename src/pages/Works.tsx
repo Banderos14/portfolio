@@ -9,6 +9,8 @@ import { PageStage, type Tone } from '@/components/PageStage';
 import { StickerTrail } from '@/components/StickerTrail';
 import { WorkBoard } from '@/components/WorkBoard';
 import { WipeButton } from '@/components/WipeButton';
+import { Words } from '@/components/Words';
+import { rise } from '@/components/rise';
 import styles from './Works.module.scss';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -56,16 +58,14 @@ export default function Works() {
 
         <div id="works-end" className={styles.closingBox}>
           <StickerTrail className={styles.closing} aria-labelledby="works-cta">
-            <h2 id="works-cta" className={styles.cta}>
-              {t('works.ctaLine1')}
-              <br />
-              {t('works.ctaLine2')}
+            <h2 id="works-cta" className={styles.cta} aria-label={`${t('works.ctaLine1')} ${t('works.ctaLine2')}`}>
+              <Words lines={[t('works.ctaLine1'), t('works.ctaLine2')]} />
             </h2>
-            <div className={styles.start}>
+            <motion.div className={styles.start} {...rise(0.3)}>
               <WipeButton arrow variant="chip" onClick={() => nav.section('contact')}>
                 {t('nav.start')}
               </WipeButton>
-            </div>
+            </motion.div>
           </StickerTrail>
         </div>
       </PageStage>
