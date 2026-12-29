@@ -61,7 +61,7 @@ import { makeShadowTexture } from './shadow';
 import type { Recipe } from './recipes';
 import { chalk, shelfNames } from './sceneText';
 import { canvas, tex } from './canvas';
-import { BOARD_TOP, canLevel, easeInOut, easeOut, FALL_H, FLOOR, G, JUG_FLOOR, JUG_R0, JUG_R1, jugPose, JUICE, LIP_X, LIP_Y, PIVOT_L, rnd, S_B, SEAT, seg, speedAt, T_BLEND0, T_BLEND1, T_CAN_IN, T_CLOSE, T_DRESS, T_END, T_GOLD, T_HIT, T_LID, T_LID_OFF, T_PAN_B, T_POUR0, T_POUR1, T_STRAW, WEIGHT, X_A, X_B, X_C } from './film';
+import { BOARD_TOP, canLevel, easeInOut, easeOut, FALL_H, FLOOR, G, JUG_FLOOR, JUG_R0, JUG_R1, jugPose, JUICE, LIP_X, LIP_Y, MAX_LABELS, PIVOT_L, rnd, S_B, SEAT, seg, speedAt, STICK, stickAt, T_BLEND0, T_BLEND1, T_CAN_IN, T_CLOSE, T_DRESS, T_END, T_GOLD, T_HIT, T_LID, T_LID_OFF, T_PAN_B, T_POUR0, T_POUR1, T_STRAW, WEIGHT, X_A, X_B, X_C } from './film';
 import { Can, type Drag } from './Can';
 import { printCan } from './canPrint';
 import { cloneModel, crateParts, useFlatShadow, useFootShadow } from './kit';
@@ -69,6 +69,7 @@ import { Labels } from './Labels';
 import type { Lang } from '@/i18n';
 import { SecretShelf } from './SecretShelf';
 import { bake, FallingFruit, Pieces, preloadWedges, useCut } from './Wedges';
+import { cutShort, endFilmSound, followFilm, playGold, playTap, prepareFilmSound } from './sound';
 import { createFarFocus, type FarFocus } from './farFocus';
 
 export interface JuiceApi {
@@ -439,13 +440,15 @@ function zoned(mat: MeshPhysicalMaterial, zones: string, keep?: 'in' | 'out', sh
 
 /** Clone a loaded model and give every mesh a material of its own, so that two copies can be tuned apart. */
 // ───────────────────────────── driver and camera ─────────────────────────────
-function Driver({ gold, tRef, goRef, apiRef, onReady }: { gold: boolean; tRef: MutableRefObject<number>; goRef: MutableRefObject<boolean>; apiRef: MutableRefObject<JuiceApi | null>; onReady: () => void }) {
+function Driver({ gold, labels, tRef, goRef, apiRef, onReady }: { gold: boolean; labels: number; tRef: MutableRefObject<number>; goRef: MutableRefObject<boolean>; apiRef: MutableRefObject<JuiceApi | null>; onReady: () => void }) {
   const { gl } = useThree();
   const fired = useRef(false);
+  const tapped = useRef(0);
   useEffect(() => {
     gl.localClippingEnabled = true;
     apiRef.current = {
       skip: () => {
+        endFilmSound(cutShort(tRef.current));
         tRef.current = T_END;
       },
     };
@@ -466,6 +469,18 @@ function Driver({ gold, tRef, goRef, apiRef, onReady }: { gold: boolean; tRef: M
     tRef.current = Math.min(T_END, was + Math.min(dt, 0.05) * speedAt(was));
     // an ordinary can has nothing more to show
     if (!gold && tRef.current >= T_CLOSE) tRef.current = T_END;
+    const t = tRef.current;
+    if (t < T_END) followFilm(t);
+    else if (was < T_END) endFilmSound(false);
+    // the stickers and the gold are this visitor's own, so they are not in the soundtrack
+    for (let k = 0; k < labels; k++) {
+      const on = stickAt(k, labels) + STICK - 0.04;
+      if (was < on && t >= on && t < T_END && performance.now() - tapped.current > 95) {
+        tapped.current = performance.now();
+        playTap();
+      }
+    }
+    if (gold && was < T_GOLD && t >= T_GOLD && t < T_END) playGold();
     if (tRef.current >= T_END && !fired.current) {
       fired.current = true;
       onReady();
@@ -2181,7 +2196,7 @@ function Film({ fruit, lang, data, wish, gold, shelf, picked, onPick, tagRef, ac
 
   return (
     <>
-      <Driver gold={!!gold} tRef={tRef} goRef={goRef} apiRef={apiRef} onReady={onReady} />
+      <Driver gold={!!gold} labels={Math.min(MAX_LABELS, data.decals.length)} tRef={tRef} goRef={goRef} apiRef={apiRef} onReady={onReady} />
       <Painter focus={focus} go={go} tRef={tRef} onPrimed={onPrimed} goRef={goRef} loadedRef={loadedRef} skip={() => (tRef.current = T_END)} onStart={onStart} onSharpness={onSharpness} />
       <CameraRig tRef={tRef} narrow={size.width < 700} pageScale={data.scale} />
       <Lights tRef={tRef} />
@@ -2203,6 +2218,7 @@ function Film({ fruit, lang, data, wish, gold, shelf, picked, onPick, tagRef, ac
 export function preloadJuice(fruit: FruitId) {
   [modelUrl(fruit), asset('models/juice/board.glb'), asset('models/juice/ice.glb'), asset('models/juice/blender.glb'), asset('models/can.glb'), asset('models/juice/jar3d.glb'), asset('models/juice/bottle.glb'), asset('models/juice/jamjar.glb'), asset('models/juice/crate.glb')].forEach((u) => useLoader.preload(GLTFLoader, u));
   preloadWedges(fruit);
+  prepareFilmSound(fruit);
 }
 
 // while developing: the physics can be run again from the console
@@ -2216,7 +2232,7 @@ export default function JuiceScene({ lang, ...props }: Props & { lang: Lang }) {
   // kept here as well, or the canvas would go back to its first sharpness with every change around it
   const [dpr, setDpr] = useState(() => sharpness(window.innerWidth, window.innerHeight, FILM));
   return (
-    <Canvas frameloop={props.go || primed !== film ? 'always' : 'never'} camera={{ position: [2, 1.9, 8.2], fov: 35 }} dpr={dpr} gl={{ alpha: true, antialias: true, stencil: true, powerPreference: 'high-performance' }} onCreated={trustShaders} style={{ touchAction: 'none', cursor: 'grab' }}>
+    <Canvas frameloop={props.go || primed !== film ? 'always' : 'never'} camera={{ position: [2, 1.9, 8.2], fov: 35 }} dpr={dpr} gl={{ alpha: true, antialias: true, stencil: true, powerPreference: 'high-performance' }} onCreated={trustShaders} style={{ touchAction: 'none' }}>
       <Studio />
       <Film key={film} lang={lang} {...props} onSharpness={setDpr} onPrimed={() => {
           setPrimed(film);

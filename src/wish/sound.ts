@@ -1,27 +1,133 @@
 import { asset } from '@/data/projects';
+import type { FruitId } from '@/theme/fruits';
+import { T_CLOSE, wallAt } from './film';
 
-// The one sound of the site: a soft, neutral knock as a sticker lands on the fruit (made by media-originals/sounds/soft.cjs; the sounds
-// that were taken out are kept there too). Ordinary audio elements play it: Web Audio would be the obvious tool, but starting it stops
-// the whole page for a tenth of a second or more, just as the first sticker lands.
+// The sounds of the Wish page, all of them quiet: a sticker pressed onto the fruit, one lifted off, and the film's own soundtrack, one
+// finished mix for each fruit (made by media-originals/sounds/touch.cjs and film.cjs). Ordinary audio elements play them: Web Audio would
+// be the obvious tool, but starting it stops the whole page for a tenth of a second or more, just as the first sticker lands.
 
-/** Four of them, a shade apart in pitch: none cuts the last one off. */
-let knocks: HTMLAudioElement[] | null = null;
-let turn = 0;
+const LEAD = 0.5; // the soundtrack begins with this much silence: LEAD in film.cjs
+
+const make = (name: string) => {
+  const a = new Audio(asset(`sounds/${name}.mp3`));
+  a.preload = 'auto';
+  return a;
+};
+// sound is a flourish: a browser that refuses it changes nothing
+const play = (a: HTMLAudioElement) => void a.play().catch(() => undefined);
+
+/** A few takes of one sound, a shade apart in pitch: none cuts the last one off. */
+function takes(...names: string[]) {
+  let all: HTMLAudioElement[] | null = null;
+  let turn = 0;
+  const ready = () => (all ??= names.map(make));
+  const next = () => {
+    const list = ready();
+    const a = list[turn++ % list.length];
+    a.currentTime = 0;
+    play(a);
+  };
+  return { ready, next };
+}
+
+const sticks = takes('stick-1', 'stick-2', 'stick-3', 'stick-4');
+const offs = takes('off');
+const taps = takes('tap-1', 'tap-2', 'tap-3');
+const golds = takes('gold');
 
 /** Fetch them ahead of time. */
-export function prepareSounds(): HTMLAudioElement[] {
-  knocks ??= [1, 2, 3, 4].map((n) => {
-    const a = new Audio(asset(`sounds/stick-${n}.mp3`));
-    a.preload = 'auto';
-    return a;
+export const prepareSounds = () => [sticks, offs, taps].forEach((s) => s.ready());
+/** A sticker lands on the fruit. */
+export const playStick = sticks.next;
+/** One is taken off it again. */
+export const playOff = offs.next;
+/** One of them goes onto the can, in the film. */
+export const playTap = taps.next;
+/** A secret recipe turns the can to gold. */
+export const playGold = golds.next;
+
+// ───────────────────────────── the film's soundtrack ─────────────────────────────
+const tracks = new Map<FruitId, HTMLAudioElement>();
+let now: HTMLAudioElement | null = null;
+let fading = 0;
+
+const trackOf = (fruit: FruitId) => {
+  let a = tracks.get(fruit);
+  if (!a) {
+    a = make(`film-${fruit}`);
+    // it is hurried or held back by a hair to stay with the picture: plainly, as a tape would be
+    a.preservesPitch = false;
+    tracks.set(fruit, a);
+  }
+  return a;
+};
+export const prepareFilmSound = (fruit: FruitId) => void trackOf(fruit);
+
+/** Call it in the press of the button itself: Safari lets a sound play later only if it was started once by a hand. */
+export function armFilmSound(fruit: FruitId) {
+  stopFilmSound(0);
+  const a = trackOf(fruit);
+  now = a;
+  a.currentTime = 0;
+  a.volume = 1;
+  play(a); // silence, for its first half second
+  a.pause();
+  // the bells of a golden can too
+  golds.ready().forEach((g) => {
+    play(g);
+    g.pause();
   });
-  return knocks;
 }
 
-export function playStick() {
-  const all = prepareSounds();
-  const a = all[turn++ % all.length];
-  a.currentTime = 0;
-  // sound is a flourish: a browser that refuses it changes nothing
-  void a.play().catch(() => undefined);
+/** Every frame of the film: the soundtrack is kept where the picture is, whatever the picture does. */
+export function followFilm(t: number) {
+  const a = now;
+  if (!a || fading || document.hidden) return;
+  const want = LEAD + wallAt(t);
+  if (a.ended || want >= (a.duration || Infinity)) return;
+  const off = a.currentTime - want;
+  if (a.paused || Math.abs(off) > 0.25) {
+    a.currentTime = want;
+    a.playbackRate = 1;
+    // refused by the browser: this film goes on without it
+    if (a.paused) a.play().catch((e: Error) => e.name === 'NotAllowedError' && now === a && (now = null));
+  } else {
+    a.playbackRate = Math.abs(off) > 0.025 ? 1 - Math.max(-0.05, Math.min(0.05, off)) : 1;
+  }
 }
+
+/** The film has come to its end: what still rings is left to ring out, unless it was cut short. */
+export function endFilmSound(cut: boolean) {
+  if (cut) return stopFilmSound();
+  if (now) now.playbackRate = 1;
+  now = null;
+}
+
+/** Fades it out quickly: skipped, or the visitor has gone back. */
+export function stopFilmSound(ms = 220) {
+  cancelAnimationFrame(fading);
+  fading = 0;
+  tracks.forEach((a) => {
+    if (a.paused) return;
+    if (ms <= 0) return a.pause();
+    const from = performance.now();
+    const step = () => {
+      const left = 1 - (performance.now() - from) / ms;
+      a.volume = Math.max(0, left);
+      if (left > 0) return void (fading = requestAnimationFrame(step));
+      fading = 0;
+      a.pause();
+      a.volume = 1;
+    };
+    fading = requestAnimationFrame(step);
+  });
+  now = null;
+}
+
+/** Skipped, if the film had not yet come to where an ordinary can is finished. */
+export const cutShort = (t: number) => t < T_CLOSE - 0.1;
+
+// the film stands still while its tab is hidden, and so does its sound; the next frame picks it up again
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) now?.pause();
+});

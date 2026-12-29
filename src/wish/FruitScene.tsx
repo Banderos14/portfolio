@@ -248,7 +248,8 @@ function Fruit({ fruit, apiRef, onSticker }: Props) {
     };
     const move = (e: PointerEvent) => {
       if (!d.active) {
-        el.style.cursor = decals.current.length && stickerAt(e) >= 0 ? 'pointer' : '';
+        // a sticker on the fruit can be pressed
+        el.dataset.cursor = decals.current.length && stickerAt(e) >= 0 ? 'hover' : 'dot';
         return;
       }
       const dx = e.clientX - d.x;

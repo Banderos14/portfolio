@@ -68,10 +68,6 @@
   inset: 0;
   z-index: 1;
   will-change: transform; // it shrinks and sinks when the wish is asked for (see wish/release.ts)
-
-  canvas {
-    cursor: grab;
-  }
 }
 
 .sticker {
@@ -85,7 +81,6 @@
   width: var(--size);
   margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
   touch-action: none;
-  cursor: grab;
   filter: drop-shadow(0 8px 12px var(--shadow));
   // `translate` is free: the drag and the arrival use `transform`
   transition: translate 0.8s cubic-bezier(0.4, 0, 0.2, 1) calc(var(--i) * 25ms);
