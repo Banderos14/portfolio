@@ -41,9 +41,9 @@ export const ui = {
   'juicer.contact': { en: 'Send it to Anton', fr: 'L’envoyer à Anton', ru: 'Отправить Антону' },
   'juicer.drag': { en: 'Drag to turn the can', fr: 'Glisse pour faire tourner la canette', ru: 'Потяни, чтобы повернуть банку' },
   'juicer.secret': {
-    en: 'Secret mixes of 2, 3 and 4 stickers make a copper, a gold and a diamond can. Found {n} of {all}.',
-    fr: 'Des mélanges secrets de 2, 3 et 4 autocollants donnent une canette de cuivre, d’or et de diamant. Trouvés : {n} sur {all}.',
-    ru: 'Тайные наборы из 2, 3 и 4 стикеров дают медную, золотую и бриллиантовую банку. Найдено {n} из {all}.',
+    en: 'Secret mixes of 2, 3 and 4 stickers make a bronze, a silver and a gold can. Found {n} of {all}.',
+    fr: 'Des mélanges secrets de 2, 3 et 4 autocollants donnent une canette de bronze, d’argent et d’or. Trouvés : {n} sur {all}.',
+    ru: 'Тайные наборы из 2, 3 и 4 стикеров дают бронзовую, серебряную и золотую банку. Найдено {n} из {all}.',
   },
   'juicer.gold': {
     en: 'Secret recipe “{name}”. Found {n} of {all}.',

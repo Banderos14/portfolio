@@ -44,7 +44,7 @@ const JUICE: Record<FruitId, [string, string, string]> = {
 export const can = {
   title: (gold: Recipe | null) => {
     if (!gold) return pick('Wish of the day', 'Vœu du jour', 'Пожелание дня');
-    return [pick('Copper wish', 'Vœu de cuivre', 'Медное пожелание'), pick('Golden wish', 'Vœu d’or', 'Золотое пожелание'), pick('Diamond wish', 'Vœu de diamant', 'Бриллиантовое пожелание')][gold.no - 1];
+    return [pick('Bronze wish', 'Vœu de bronze', 'Бронзовое пожелание'), pick('Silver wish', 'Vœu d’argent', 'Серебряное пожелание'), pick('Golden wish', 'Vœu d’or', 'Золотое пожелание')][gold.no - 1];
   },
   /** The small print under the wish: batch number, fruit and date. */
   print: (fruit: FruitId, day: number, now: Date) => {

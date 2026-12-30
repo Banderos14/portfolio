@@ -1,5 +1,5 @@
 // The secret of the Wish page: a few mixes of two, three and four stickers are recipes. A fruit carrying exactly those (in any order, each
-// as many times as you like) gives a can of copper, gold or diamond (metals.ts) with words of its own. The recipes found are remembered in this browser.
+// as many times as you like) gives a can of bronze, silver or gold (metals.ts) with words of its own. The recipes found are remembered in this browser.
 
 import type { Lang } from '@/i18n';
 import type { StickerId } from './stickerData';
@@ -35,7 +35,7 @@ export const recipes: Recipe[] = [
     id: 'mercury',
     no: 2,
     mix: ['speed', 'motion', 'languages'],
-    name: { en: 'Golden ratio', fr: 'Nombre d’or', ru: 'Золотое сечение' },
+    name: { en: 'Quicksilver', fr: 'Vif-argent', ru: 'Живое серебро' },
     hint: { en: 'Cold as a chain, turned to the light, ripe in three tongues.', fr: 'Froid comme une chaîne, tourné vers la lumière, mûr en trois langues.', ru: 'Холодный, как цепь, повёрнут к свету и спелый на трёх языках.' },
     wish: {
       en: 'May ideas quickly turn into results, and new opportunities open in any country.',
@@ -47,7 +47,7 @@ export const recipes: Recipe[] = [
     id: 'grandcru',
     no: 3,
     mix: ['payment', 'security', 'languages', 'care'],
-    name: { en: 'First water', fr: 'Belle eau', ru: 'Чистой воды' },
+    name: { en: 'Gold standard', fr: 'Étalon-or', ru: 'Золотой стандарт' },
     hint: { en: 'All of No. 1, said in three tongues and kept long after the harvest.', fr: 'Tout le n° 1, dit en trois langues et gardé longtemps après la récolte.', ru: 'Весь № 1, сказанный на трёх языках и сохранённый надолго после урожая.' },
     wish: {
       en: 'May today’s work become the foundation of success for many years.',
