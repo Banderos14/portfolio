@@ -9,7 +9,7 @@ interface Terms {
 }
 
 // What this page says must stay true of the site: the form (Contact.tsx), what is kept in the browser (localStorage), where the site and its
-// fonts come from (deploy.yml, index.html). Change them together, and the date with them.
+// fonts come from (deploy.yml, src/styles/fonts.scss). Change them together, and the date with them.
 export const terms: Record<Lang, Terms> = {
   en: {
     title: 'Privacy and Terms',
@@ -38,7 +38,7 @@ export const terms: Record<Lang, Terms> = {
           'A few services take part in running this site:',
           [
             'Web3Forms turns the contact form into an email and passes it on to me.',
-            'Google hosts my mailbox, where the messages arrive. The fonts of this site also come from Google Fonts, so your browser asks Google for them and Google sees your IP address.',
+            'Google hosts my mailbox, where the messages arrive.',
             'GitHub hosts the site and records the IP addresses of visitors for security.',
           ],
           'Some of these companies are in the United States or use servers there, so your data may be processed outside the European Union.',
@@ -132,7 +132,7 @@ export const terms: Record<Lang, Terms> = {
           'Quelques services participent au fonctionnement de ce site :',
           [
             'Web3Forms transforme le formulaire en e-mail et me le transmet.',
-            'Google héberge ma messagerie, où arrivent les messages. Les polices du site viennent aussi de Google Fonts : votre navigateur les demande à Google, qui voit votre adresse IP.',
+            'Google héberge ma messagerie, où arrivent les messages.',
             'GitHub héberge le site et enregistre les adresses IP des visiteurs pour des raisons de sécurité.',
           ],
           'Certaines de ces entreprises sont établies aux États-Unis ou y ont des serveurs : vos données peuvent donc être traitées hors de l’Union européenne.',
@@ -226,7 +226,7 @@ export const terms: Record<Lang, Terms> = {
           'В работе сайта участвуют несколько сервисов:',
           [
             'Web3Forms превращает форму в письмо и пересылает его мне.',
-            'У Google находится моя почта, куда приходят сообщения. Шрифты сайта тоже загружаются с Google Fonts, поэтому Google видит ваш IP-адрес.',
+            'У Google находится моя почта, куда приходят сообщения.',
             'На GitHub размещён сайт, и GitHub записывает IP-адреса посетителей для безопасности.',
           ],
           'Часть этих компаний находится в США или держит там серверы, поэтому данные могут обрабатываться за пределами Евросоюза.',

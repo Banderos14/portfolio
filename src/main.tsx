@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import { tidyAddress } from './address';
+import './styles/fonts.scss';
 import './styles/global.scss';
 
 // A visit always starts at the top, so the first thing a person sees is the fruit question.
