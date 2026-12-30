@@ -1,5 +1,6 @@
 // A site in a block goes down by itself, slowly, to its end, comes back up and starts again. Pressing anything in it does not stop it, not even for a moment.
 // Whoever turns its wheel or drags it takes over for a moment; it goes on by itself soon after, and at once when the pointer has left.
+import { isPassing } from './arrival';
 import { GOES, isLocked, isMenuOpen, isViewing } from './siteReach';
 
 const SPEED = 130; // the site's own pixels a second
@@ -76,6 +77,7 @@ export function autoScroll(frame: HTMLIFrameElement, box: Element, first = REST.
     id = requestAnimationFrame(step);
     const dt = Math.min(now - last, 50) / 1000;
     last = now;
+    if (isPassing()) return;
     if (now - looked > 200) {
       // measured, not told by an observer: one report that comes late must not hold the site for good
       looked = now;

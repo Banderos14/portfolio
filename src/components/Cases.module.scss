@@ -10,7 +10,9 @@
 
 .mask {
   overflow: hidden;
-  padding-bottom: 0.1em;
+  // room for the tails of the letters, which counts in the size of the title inside
+  padding-bottom: calc(var(--fs-work-title) * 0.1);
+  margin-bottom: calc(var(--fs-work-title) * -0.1);
 }
 
 .title {

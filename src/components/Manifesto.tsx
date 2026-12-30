@@ -4,7 +4,7 @@ import { asset } from '@/data/projects';
 import { useContent } from '@/i18n/content';
 import styles from './Manifesto.module.scss';
 
-type Item = { kind: 'word'; text: string } | { kind: 'pic'; src: string; alt: string; y?: string; zoom?: number; tall?: boolean };
+type Item = { kind: 'word'; text: string } | { kind: 'pic'; src: string; alt: string; y?: string; zoom?: number };
 
 // Each photo has two knobs, also live in the browser's Inspector on its <span class="pic">:
 //   --pic-y     which part of the photo is shown (0% = its top, 100% = its bottom); the photo slides up/down inside its frame
@@ -26,7 +26,7 @@ const ROWS: Item[][] = [
     { kind: 'word', text: 'ABOUT' },
     { kind: 'word', text: 'A' },
     { kind: 'word', text: 'PRODUCT' },
-    { kind: 'pic', src: '/img/art/anton', alt: 'Anton in front of the mountains', y: '24%', tall: true },
+    { kind: 'pic', src: '/img/art/autumn', alt: 'Anton as a small boy, one hand on a birch, autumn leaves behind him', y: '50%' },
   ],
   [
     { kind: 'pic', src: '/img/art/wheat', alt: 'Ears of wheat in warm light', y: '40%' },
@@ -55,7 +55,7 @@ function Piece({ item, index, last, p }: { item: Item; index: number; last: numb
   }
   return (
     <motion.span
-      className={`${styles.pic} ${item.tall ? styles.tall : ''}`}
+      className={styles.pic}
       style={{ clipPath: reveal, WebkitClipPath: reveal, '--pic-y': item.y ?? '50%', '--pic-zoom': item.zoom ?? 1 } as MotionStyle}
     >
       <img

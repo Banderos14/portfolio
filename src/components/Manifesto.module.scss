@@ -43,17 +43,13 @@
   display: inline-block;
 }
 
-// A photograph fills the rest of its row; the height follows the cap height. The one with a face is higher, so that all of the face is in it.
+// A photograph fills the rest of its row; the height follows the cap height.
 .pic {
   display: block;
   flex: 1 1 3em;
   height: 1.25em;
   overflow: hidden;
   border-radius: 0.14em;
-
-  &.tall {
-    height: 2.1em;
-  }
 
   img {
     width: 100%;

@@ -116,16 +116,12 @@ svg {
   font-weight: 500;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  // the site draws its own (components/Cursor.tsx), everywhere
-  html body.has-cursor,
-  html body.has-cursor * {
-    cursor: none;
-  }
+// what can be dragged says so, as the circle beside it does (components/Cursor.tsx)
+[data-cursor='drag'] {
+  cursor: grab;
 
-  // a film over the whole screen lies above it
-  html body.has-cursor video:fullscreen {
-    cursor: auto;
+  &:active {
+    cursor: grabbing;
   }
 }
 

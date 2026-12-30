@@ -14,7 +14,7 @@ export interface ContentOverlay {
   services: Record<string, { title: string; problem: string; detail: string; tags: string[] }>;
   about: {
     title: [string, string];
-    intro: [string, string];
+    intro: string;
     blocks: Record<string, string[]>;
     stats: [string, string, string];
   };

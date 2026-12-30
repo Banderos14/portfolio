@@ -4,16 +4,17 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { Color, DoubleSide, Group, LatheGeometry, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, RingGeometry, Vector2, type Texture } from 'three';
 import { asset } from '@/data/projects';
 import { lidShape, openTop, tabShape, turned } from './canParts';
-import { PAPER, type Print } from './canPrint';
+import { PAPER, type MetalPrint, type Print } from './canPrint';
 import { CAN_BORE, CAN_Y0, CAN_Y1, canLevel, canRadius, canTurn, easeInOut, easeOut, FLOOR, seg, T_CAN_IN, T_DRESS, T_END, T_GOLD, T_LABEL, T_POUR0, T_POUR1, T_SEAL, T_STRAW, X_C } from './film';
 import type { FruitExport } from './FruitScene';
 import { useFootShadow } from './kit';
+import type { Metal } from './metals';
 import { bendSheet, CanLabels } from './Labels';
 import { strawPrint, strawShape } from './straw';
 
-// The can. It comes in as bare tin, gets a sleeve in the colour of the fruit, then the paper label with the recipe, then the
+// The can. It comes in as bare tin, gets a sleeve in the colour of the fruit, then the paper label with the wish, then the
 // visitor's stickers; it is filled and shut, and gets its straw. If the stickers are a secret recipe, only now does it show: the can
-// turns round once and is gold all over.
+// turns round once and is copper, gold or diamond all over ("gold" below stands for any of the three).
 
 export interface Drag {
   active: boolean;
@@ -23,12 +24,12 @@ export interface Drag {
   idle: number;
 }
 
-/** Each metal part, as aluminium and as gold. */
+/** Each metal part, as aluminium; what it turns into is in metals.ts. */
 const TIN = {
-  body: [new Color('#d7dbe0'), new Color('#f2c045')],
-  lid: [new Color('#c3c8cd'), new Color('#eebf55')],
-  tab: [new Color('#f4f6f8'), new Color('#ffe09a')],
-  bore: [new Color('#8d9298'), new Color('#b98a2c')],
+  body: new Color('#d7dbe0'),
+  lid: new Color('#c3c8cd'),
+  tab: new Color('#f4f6f8'),
+  bore: new Color('#8d9298'),
 };
 /** The paper label's size on the can and the height of its middle: the sleeve's print, measured round the can. */
 const ROUND = Math.PI * 2 * (canRadius(1) + 0.011);
@@ -39,11 +40,11 @@ const PAPER_Y = CAN_Y0 + (1 - PAPER.middle / PAPER.H) * (CAN_Y1 - CAN_Y0);
 /** How far up the can the gold has come, from 0 at its foot to 1 at its shoulder. */
 const golden = { uGold: { value: -0.1 } };
 /** A print that has a golden one under it. `from` and `to`: which part of the can's height it covers. */
-function goldable(m: MeshStandardMaterial, under: Texture, from: number, to: number, shine: number) {
+function goldable(m: MeshStandardMaterial, under: Texture, from: number, to: number, shine: number, metal: Metal | undefined) {
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, golden, { uUnder: { value: under }, uSpan: { value: new Vector2(from, to) }, uShine: { value: shine } });
+    Object.assign(sh.uniforms, golden, { uUnder: { value: under }, uSpan: { value: new Vector2(from, to) }, uShine: { value: shine }, uLight: { value: new Color(metal?.light ?? '#ffffff') }, uGlow: { value: metal?.glow ?? 1 } });
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uGold;\nuniform sampler2D uUnder;\nuniform vec2 uSpan;\nuniform float uShine;')
+      .replace('#include <common>', '#include <common>\nuniform float uGold;\nuniform sampler2D uUnder;\nuniform vec2 uSpan;\nuniform float uShine;\nuniform vec3 uLight;\nuniform float uGlow;')
       .replace('#include <map_fragment>', `#include <map_fragment>
         float high = mix(uSpan.x, uSpan.y, vMapUv.y) + 0.012 * sin(vMapUv.x * 50.0);
         float isGold = 1.0 - smoothstep(uGold - 0.012, uGold + 0.012, high);
@@ -51,14 +52,15 @@ function goldable(m: MeshStandardMaterial, under: Texture, from: number, to: num
         if (!gl_FrontFacing) diffuseColor.rgb = vec3(0.62, 0.61, 0.58);`)
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, uShine, isGold);')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.26 + 0.5 * step(uShine, 0.3), isGold);')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n// upright, it would only mirror the dark room: it is given the tall lights of a studio, as gold foil is photographed\nfloat side = normalize(normal).x;\nfloat foil = 0.1 + 0.5 * exp(-pow((side + 0.42) / 0.2, 2.0)) + 0.26 * exp(-pow((side - 0.5) / 0.13, 2.0));\ntotalEmissiveRadiance += mix(diffuseColor.rgb, vec3(1.0, 0.8, 0.42), foil * 0.5) * foil * isGold * step(0.3, uShine);\ntotalEmissiveRadiance += vec3(1.0, 0.82, 0.42) * 1.6 * exp(-pow((high - uGold) / 0.035, 2.0));');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n// upright, it would only mirror the dark room: it is given the tall lights of a studio, as gold foil is photographed\nfloat side = normalize(normal).x;\nfloat foil = 0.1 + 0.5 * exp(-pow((side + 0.42) / 0.2, 2.0)) + 0.26 * exp(-pow((side - 0.5) / 0.13, 2.0));\ntotalEmissiveRadiance += mix(diffuseColor.rgb, uLight, foil * 0.5) * foil * uGlow * isGold * step(0.3, uShine);\ntotalEmissiveRadiance += uLight * 1.6 * exp(-pow((high - uGold) / 0.035, 2.0));');
   };
   m.customProgramCacheKey = () => 'goldable';
   return m;
 }
 
-export function Can({ tRef, data, print, dragRef, accent }: { tRef: MutableRefObject<number>; data: FruitExport; print: { plain: Print; golden: Print | null }; dragRef: MutableRefObject<Drag>; accent: string }) {
-  const gold = !!print.golden;
+export function Can({ tRef, data, print, dragRef, accent }: { tRef: MutableRefObject<number>; data: FruitExport; print: { plain: Print; golden: MetalPrint | null }; dragRef: MutableRefObject<Drag>; accent: string }) {
+  const into = print.golden?.metal;
+  const gold = !!into;
   const sleeve = useRef<Mesh>(null);
   const paper = useRef<Mesh>(null);
   const gltf = useLoader(GLTFLoader, asset('models/can.glb'));
@@ -74,8 +76,8 @@ export function Can({ tRef, data, print, dragRef, accent }: { tRef: MutableRefOb
   const shadowMat = useFootShadow();
   const juice = useMemo(() => new Color(accent), [accent]);
   const strawForm = useMemo(strawShape, []);
-  // striped in the colour of the fruit, and in gold for a golden can
-  const stripes = useMemo(() => [strawPrint(accent, '#fbf5e6'), strawPrint('#d98a10', '#ffdf8a')], [accent]);
+  // striped in the colour of the fruit, and in the metal of a secret one
+  const stripes = useMemo(() => [strawPrint(accent, '#fbf5e6'), strawPrint(...(into?.straw ?? ([accent, '#fbf5e6'] as const)))], [accent, into]);
   const strawInk = useMemo(() => new MeshStandardMaterial({ map: stripes[0], roughness: 0.42, envMapIntensity: 0.9, side: DoubleSide }), [stripes]);
   const skin = useMemo(() => {
     const pts: Vector2[] = [];
@@ -115,10 +117,11 @@ export function Can({ tRef, data, print, dragRef, accent }: { tRef: MutableRefOb
     const low = (y: number) => 1 - (PAPER.middle + y) / PAPER.H;
     const half = PAPER.h / 2 + PAPER.margin;
     return {
-      sleeve: goldable(new MeshStandardMaterial({ map: plain.sleeve, side: DoubleSide, metalness: 0.32, roughness: 0.38 }), golden?.sleeve ?? plain.sleeve, 0, 1, 0.82),
-      paper: goldable(new MeshStandardMaterial({ map: plain.paper, transparent: true, alphaTest: 0.3, side: DoubleSide, metalness: 0, roughness: 0.72 }), golden?.paper ?? plain.paper, low(half), low(-half), 0.12),
+      sleeve: goldable(new MeshStandardMaterial({ map: plain.sleeve, side: DoubleSide, metalness: 0.32, roughness: 0.38 }), golden?.sleeve ?? plain.sleeve, 0, 1, 0.82, golden?.metal),
+      paper: goldable(new MeshStandardMaterial({ map: plain.paper, transparent: true, alphaTest: 0.3, side: DoubleSide, metalness: 0, roughness: 0.72 }), golden?.paper ?? plain.paper, low(half), low(-half), 0.12, golden?.metal),
     };
   }, [print]);
+  const changed = useMemo(() => into && { body: new Color(into.body), lid: new Color(into.lid), tab: new Color(into.tab), bore: new Color(into.bore) }, [into]);
   const paperSheet = useMemo(() => new PlaneGeometry(1, 1, 40, 8), []);
 
   useFrame(() => {
@@ -127,7 +130,7 @@ export function Can({ tRef, data, print, dragRef, accent }: { tRef: MutableRefOb
     const run = gold ? easeInOut(seg(t, T_GOLD + 0.12, T_GOLD + 0.95)) : 0;
     golden.uGold.value = MathUtils.lerp(-0.1, 1.12, run);
     const g = gold ? MathUtils.smoothstep(run, 0.15, 0.85) : 0;
-    (Object.keys(TIN) as Array<keyof typeof TIN>).forEach((k) => metal[k].color.lerpColors(TIN[k][0], TIN[k][1], g));
+    (Object.keys(TIN) as Array<keyof typeof TIN>).forEach((k) => metal[k].color.lerpColors(TIN[k], changed?.[k] ?? TIN[k], g));
     // even the straw
     strawInk.map = stripes[g > 0.5 ? 1 : 0];
     if (sleeve.current) {

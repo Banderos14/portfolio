@@ -91,6 +91,40 @@ function cut(scene: Group, fruit: FruitId, yaw: number): CutFruit {
   return made;
 }
 
+// Nothing that is let go falls quite straight. It begins to turn, ever so slightly, goes on turning at the same pace, as things in the air do, and lands
+// a little aslant, each time another way. The wedges were worked out for an upright landing: they fall open from the slant and lose it as they do.
+const SLANT = 0.3; // radians by the time it lands
+const RIGHTS = 0.24; // seconds in which the slant is gone
+const slants = new WeakMap<FruitExport, Quaternion>();
+function slantOf(data: FruitExport): Quaternion {
+  let q = slants.get(data);
+  if (!q) {
+    const side = Math.random() < 0.5 ? -1 : 1;
+    const axis = new Vector3((Math.random() - 0.5) * 1.1, (Math.random() - 0.5) * 0.9, side).normalize();
+    q = new Quaternion().setFromAxisAngle(axis, SLANT * (0.75 + 0.5 * Math.random()));
+    slants.set(data, q);
+  }
+  return q;
+}
+/** How much of the slant there is when the fall has come `k` of its way: it starts to turn unseen, and then turns evenly. */
+const TURNS_BY = 0.35;
+const slantAt = (k: number) => (k < TURNS_BY ? (k * k) / (2 * TURNS_BY) : k - TURNS_BY / 2) / (1 - TURNS_BY / 2);
+
+const slantLeft = new Quaternion();
+const NONE = new Quaternion();
+/** Puts a piece that has just broken off where it is, given that the fruit landed aslant (see onBoard for the rest). */
+export function landAslant(data: FruitExport, c: CutFruit, t: number, at: Vector3, turn: Quaternion) {
+  const left = 1 - easeOut(seg(t, T_HIT, T_HIT + RIGHTS));
+  if (left <= 0) return;
+  slantLeft.copy(NONE).slerp(slantOf(data), left);
+  // round the middle of the fruit as it lands
+  const y = BOARD_TOP - c.low * LAND;
+  at.y -= y;
+  at.applyQuaternion(slantLeft);
+  at.y += y;
+  turn.premultiply(slantLeft);
+}
+
 /** The fruit, cut the way it will land: turned as little as may be from how the visitor left it. */
 export function useCut(fruit: FruitId, data: FruitExport): CutFruit {
   const gltf = useLoader(GLTFLoader, modelUrl(fruit));
@@ -224,7 +258,7 @@ export function wedgeUnder(p: Vector3): number {
   return Math.max(0, k);
 }
 
-/** From the page to the board: it falls, turning upright and growing a little smaller, and is gone the moment it breaks. */
+/** From the page to the board: it falls freely, turning a little as it goes and growing a little smaller, and is gone the moment it breaks. */
 export function FallingFruit({ fruit, data, cut: c, tRef, decalMat, originRef }: { fruit: FruitId; data: FruitExport; cut: CutFruit; tRef: MutableRefObject<number>; decalMat: (d: FruitExport['decals'][number]) => Material; originRef: { originY: number } }) {
   const gltf = useLoader(GLTFLoader, modelUrl(fruit));
   const holder = useRef<Group>(null);
@@ -260,7 +294,7 @@ export function FallingFruit({ fruit, data, cut: c, tRef, decalMat, originRef }:
     const sc = MathUtils.lerp(1, LAND, eased);
     g.scale.setScalar(sc);
     g.position.y = BOARD_TOP + FALL_H * (1 - k * k) - MathUtils.lerp(low, c.low, eased) * sc;
-    turn.quaternion.copy(data.quaternion).slerp(c.turn, eased);
+    turn.quaternion.copy(data.quaternion).slerp(c.turn, eased).premultiply(slantLeft.copy(NONE).slerp(slantOf(data), slantAt(k)));
   });
   return (
     <group ref={holder}>
@@ -303,7 +337,7 @@ function keepInJug(g: Group, { corners }: Outline, size: number) {
   }
 }
 
-export function Pieces({ fruit, cut: c, tRef, iceMaterial, children }: { fruit: FruitId; cut: CutFruit; tRef: MutableRefObject<number>; iceMaterial: (from: MeshStandardMaterial) => Material; children?: (wedge: number) => React.ReactNode }) {
+export function Pieces({ fruit, data, cut: c, tRef, iceMaterial, children }: { fruit: FruitId; data: FruitExport; cut: CutFruit; tRef: MutableRefObject<number>; iceMaterial: (from: MeshStandardMaterial) => Material; children?: (wedge: number) => React.ReactNode }) {
   const iceGltf = useLoader(GLTFLoader, asset('models/juice/ice.glb'));
   const jug = useLoader(FileLoader, jugUrl(fruit), asBytes);
   const flesh = useLoader(TextureLoader, fleshUrl(fruit)) as Texture;
@@ -388,6 +422,7 @@ export function Pieces({ fruit, cut: c, tRef, iceMaterial, children }: { fruit: 
       const sail = easeInOut(seg(t, T_HIT, T_HIT + 0.5));
       leaf.current.quaternion.multiply(qb.setFromAxisAngle(UP, -c.yaw * sail));
       leaf.current.position.add(leafOff.copy(c.leaf.middle).applyAxisAngle(UP, -c.yaw).sub(c.leaf.middle).multiplyScalar(-LAND * (1 - sail)).applyQuaternion(LAND_TURN));
+      landAslant(data, c, t, leaf.current.position, leaf.current.quaternion);
       if (t >= T_HIT) castShadow(WEDGES, leaf.current, LAND, c.leaf.corners);
     }
     items.forEach((it, i) => {
@@ -404,6 +439,7 @@ export function Pieces({ fruit, cut: c, tRef, iceMaterial, children }: { fruit: 
       g.visible = true;
       if (it.frames && t < it.t0) {
         onBoard(it.frames, t, g.position, g.quaternion);
+        landAslant(data, c, t, g.position, g.quaternion);
         g.scale.setScalar(LAND);
         castShadow(i, g, LAND, c.wedges[i].corners);
         return;

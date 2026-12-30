@@ -3,12 +3,13 @@ import { asset } from '@/data/projects';
 import type { FruitId } from '@/theme/fruits';
 import { canvas, loadImage, tex } from './canvas';
 import { rnd } from './film';
+import { metalOf, type Metal } from './metals';
 import type { Recipe } from './recipes';
 import { can } from './sceneText';
 
-// What is printed for the can: the sleeve in the fruit's colour, the paper label with the recipe, and both again in gold.
+// What is printed for the can: the sleeve in the fruit's colour, the paper label with the wish, and both again in
+// the metal of a secret recipe.
 
-const GOLD = { top: '#ffb92e', bottom: '#f28f0c', line: '#a86a08' };
 /** The sleeve goes once round the can and from its foot to its shoulder. */
 const W = 2048;
 const H = 1060;
@@ -19,8 +20,12 @@ export interface Print {
   sleeve: Texture;
   paper: Texture;
 }
+/** The same two in the metal of a secret recipe. */
+export interface MetalPrint extends Print {
+  metal: Metal;
+}
 
-async function sleeveOf(top: string, bottom: string, gold: boolean): Promise<Texture> {
+async function sleeveOf(top: string, bottom: string, metal: Metal | null): Promise<Texture> {
   const [c, ctx] = canvas(W, H);
   const g = ctx.createLinearGradient(0, 0, 0, H);
   g.addColorStop(0, top);
@@ -28,10 +33,10 @@ async function sleeveOf(top: string, bottom: string, gold: boolean): Promise<Tex
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
   // rays from behind the paper label, as on the stickers, once on the front and once on the back
-  ctx.fillStyle = gold ? 'rgba(255,244,205,0.34)' : 'rgba(255,255,255,0.17)';
   for (const mid of [W / 2, 0, W])
     for (let i = 0; i < 40; i++) {
       const a = (i / 40) * Math.PI * 2;
+      ctx.fillStyle = metal ? metal.rays[i % metal.rays.length] : 'rgba(255,255,255,0.17)';
       ctx.save();
       ctx.beginPath();
       ctx.rect(mid - W / 4, 0, W / 2, H);
@@ -43,16 +48,16 @@ async function sleeveOf(top: string, bottom: string, gold: boolean): Promise<Tex
       ctx.fill();
       ctx.restore();
     }
-  ctx.fillStyle = gold ? '#a9690a' : '#141414';
+  ctx.fillStyle = metal?.band ?? '#141414';
   ctx.fillRect(0, 0, W, 40);
   ctx.fillRect(0, H - 40, W, 40);
-  ctx.fillStyle = gold ? '#fff0c0' : 'rgba(255,255,255,0.75)';
+  ctx.fillStyle = metal?.rim ?? 'rgba(255,255,255,0.75)';
   ctx.fillRect(0, 50, W, 5);
   ctx.fillRect(0, H - 55, W, 5);
   // it has been handled, like everything here
   const wear = await loadImage(asset('img/wear/scratches.webp'));
   if (wear) {
-    ctx.globalAlpha = gold ? 0.35 : 0.55;
+    ctx.globalAlpha = metal ? 0.35 : 0.55;
     ctx.drawImage(wear, 0, 0, W, H);
   }
   return tex(c);
@@ -90,7 +95,7 @@ async function paperOf(line: string, wish: string, fruit: FruitId, gold: Recipe 
   for (let x = lw - 24; x >= 24; x -= step) ctx.lineTo(lx + x, ly + lh - edge(x + 1700));
   for (let y = lh - 24; y >= 24; y -= step) ctx.lineTo(lx + edge(y + 2600), ly + y);
   ctx.closePath();
-  ctx.fillStyle = gold ? '#f3dfa6' : '#dcc7a2';
+  ctx.fillStyle = gold ? metalOf(gold).paper : '#dcc7a2';
   ctx.fill();
   ctx.save();
   ctx.clip();
@@ -110,8 +115,11 @@ async function paperOf(line: string, wish: string, fruit: FruitId, gold: Recipe 
   ctx.stroke();
   ctx.textAlign = 'center';
   ctx.fillStyle = brown;
-  ctx.font = "italic 400 74px 'Snell Roundhand', 'Segoe Script', 'Brush Script MT', 'Apple Chancery', cursive";
-  ctx.fillText(can.title(!!gold), mid, ly + 98);
+  const title = can.title(gold);
+  let ts = 74;
+  do ctx.font = `italic 400 ${ts}px 'Snell Roundhand', 'Segoe Script', 'Brush Script MT', 'Apple Chancery', cursive`;
+  while (ctx.measureText(title).width > 500 && (ts -= 2) > 40); // clear of the stamp in the corner
+  ctx.fillText(title, mid, ly + 98);
   ctx.strokeStyle = 'rgba(58,42,28,0.55)';
   ctx.lineWidth = 3;
   ctx.beginPath();
@@ -147,7 +155,7 @@ async function paperOf(line: string, wish: string, fruit: FruitId, gold: Recipe 
   ctx.stroke();
   ctx.font = "900 15px 'Archivo', Arial, sans-serif";
   const [stampTop, stampBottom] = gold ? can.goldStamp() : can.stamp();
-  ctx.fillText(stampTop, 0, -4);
+  ctx.fillText(stampTop, 0, -4, 82);
   ctx.fillText(stampBottom, 0, 18);
   ctx.restore();
   const wear = await loadImage(asset('img/wear/scratches.webp'));
@@ -160,11 +168,12 @@ async function paperOf(line: string, wish: string, fruit: FruitId, gold: Recipe 
 }
 
 /** The can as it is made, and as it turns out to be if the stickers are a secret recipe. */
-export async function printCan(accent: string, deep: string, wish: string, fruit: FruitId, gold: Recipe | null, words: string): Promise<{ plain: Print; golden: Print | null }> {
+export async function printCan(accent: string, deep: string, wish: string, fruit: FruitId, gold: Recipe | null, words: string): Promise<{ plain: Print; golden: MetalPrint | null }> {
   // the words are set in the site's own type: wait for it, or the can is printed in another
   await document.fonts?.load("800 80px 'Archivo'", wish).catch(() => undefined);
-  const [sleeve, paper] = await Promise.all([sleeveOf(accent, deep, false), paperOf(accent, wish, fruit, null)]);
+  const [sleeve, paper] = await Promise.all([sleeveOf(accent, deep, null), paperOf(accent, wish, fruit, null)]);
   if (!gold) return { plain: { sleeve, paper }, golden: null };
-  const [s, p] = await Promise.all([sleeveOf(GOLD.top, GOLD.bottom, true), paperOf(GOLD.line, words, fruit, gold)]);
-  return { plain: { sleeve, paper }, golden: { sleeve: s, paper: p } };
+  const metal = metalOf(gold);
+  const [s, p] = await Promise.all([sleeveOf(metal.top, metal.bottom, metal), paperOf(metal.line, words, fruit, gold)]);
+  return { plain: { sleeve, paper }, golden: { sleeve: s, paper: p, metal } };
 }

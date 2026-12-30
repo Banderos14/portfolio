@@ -1,6 +1,7 @@
 // With two or more films playing, Chrome draws the whole page at their own rate, 30 frames a second, and the site scrolls in steps.
 // So the films of a site shown in a block are drawn on canvases over them, which leaves the page its full rate. They play as before.
 
+import { isPassing } from './arrival';
 import { isViewing } from './siteReach';
 
 /** For as long as the site is there. Returns the way to stop it; the canvases stay, for even one frame with the films back would slow the page. */
@@ -39,7 +40,7 @@ export function filmsOnCanvas(page: Document) {
   };
   const step = (now: number) => {
     id = inside.requestAnimationFrame(step);
-    if (isViewing()) return;
+    if (isViewing() || isPassing()) return;
     if (now - looked > 700) {
       looked = now;
       // a film opened in a window of its own is left as it is

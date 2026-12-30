@@ -95,8 +95,9 @@ function Stage({ project, still, leaving, onClose }: { project: Project; still: 
   const touch = useMedia('(hover: none)');
   // one column: the devices go right under the site they change
   const narrow = useMedia('(max-width: 900px)');
-  const [device, setDevice] = useState<Device>('desktop');
   const site = LIVE[project.slug];
+  // on a phone a game in a laptop's window would be too small to play
+  const [device, setDevice] = useState<Device>(site?.game && window.innerWidth <= 560 ? 'phone' : 'desktop');
   const change = useDeviceChange(device);
   const shape = leaving ? 'desktop' : change.shown;
   const lifted = useRef<HTMLDivElement>(null);
@@ -123,6 +124,7 @@ function Stage({ project, still, leaving, onClose }: { project: Project; still: 
           <motion.div data-words className={styles.hint} {...ARRIVE} transition={{ ...SOFT, delay: 0.8 }}>
             {narrow && devices}
             <span>{t(site.mac ? (touch ? 'live.macTouch' : 'live.mac') : site.game ? (touch ? 'live.playTouch' : 'live.play') : touch ? 'live.hintTouch' : 'live.hint')}</span>
+            {site.test && <span>{t('live.test')}</span>}
           </motion.div>
         )}
       </div>

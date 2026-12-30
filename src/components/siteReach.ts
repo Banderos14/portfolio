@@ -123,6 +123,8 @@ export function keepMaps(doc: Document) {
  * A site that goes to one of its sections, or puts the keyboard into a field, asks every page around it to show that place too: the
  * portfolio would jump. It stays where it is. A window of the site that puts the keyboard on its first button by itself shows no ring
  * round it either; the Tab key still does.
+ * And a window that has been closed gives the keyboard back to its button in the header without moving the site: the button never left the
+ * screen, but a site that keeps room for its header (scroll-padding) would be scrolled up by the browser to show it.
  */
 export function keepPage(doc: Document) {
   const its = doc.defaultView as (Window & typeof globalThis) | null;
@@ -148,7 +150,11 @@ export function keepPage(doc: Document) {
   }) as typeof its.scrollTo;
   const { Element: Any, HTMLElement: Html } = its;
   Any.prototype.scrollIntoView = still(Any.prototype.scrollIntoView as (this: HTMLElement, how?: boolean | ScrollIntoViewOptions) => void);
-  Html.prototype.focus = still(Html.prototype.focus, (e) => {
+  const pinned = (e: Element | null): boolean => !!e && (/fixed|sticky/.test(its.getComputedStyle(e).position) || pinned(e.parentElement));
+  const focus = still(Html.prototype.focus, (e) => {
     if (!e.matches('input, textarea, select')) e.toggleAttribute('data-quiet', performance.now() - tab > 200);
   });
+  Html.prototype.focus = function (this: HTMLElement, how?: FocusOptions) {
+    focus.call(this, pinned(this) ? { ...how, preventScroll: true } : how);
+  };
 }

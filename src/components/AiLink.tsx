@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
-import { useT } from '@/i18n';
 import { BRAND } from './brandIcons';
-import styles from './AiLink.module.scss';
+import { IconLink } from './IconLink';
 
 /** Fallback glyphs, used only if a logo is missing from brandIcons (all five assistants have their real marks there). */
 const GLYPHS: Record<string, ReactNode> = {
@@ -39,17 +38,13 @@ interface Props {
   href: string;
 }
 
-/** 32px square icon link. On hover it lights up in the fruit's colour and the assistant's name comes up over it. */
+/** An assistant that opens with a question about Anton. */
 export function AiLink({ id, label, href }: Props) {
-  const t = useT();
   return (
-    <a className={styles.link} href={href} target="_blank" rel="noreferrer noopener" aria-label={t('about.newTab', { name: label })}>
-      <svg className={styles.icon} viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+    <IconLink name={label} href={href}>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
         {BRAND[id] ? <path d={BRAND[id]} fill="currentColor" fillRule="evenodd" stroke="none" /> : GLYPHS[id]}
       </svg>
-      <span className={styles.name} aria-hidden="true">
-        {label}
-      </span>
-    </a>
+    </IconLink>
   );
 }

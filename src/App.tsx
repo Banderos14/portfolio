@@ -7,7 +7,7 @@ import { Guard } from '@/components/Guard';
 import { Header } from '@/components/Header';
 import { centre, JuiceProvider, type Passed } from '@/components/Juice';
 import { Preloader } from '@/components/Preloader';
-import { ReadyProvider } from '@/components/Ready';
+import { ReadyProvider, useReady } from '@/components/Ready';
 import { LangProvider, useT } from '@/i18n';
 import { useContent } from '@/i18n/content';
 import { FruitProvider } from '@/theme/FruitContext';
@@ -54,6 +54,9 @@ function useArrival() {
     if (first || sameBoard) return;
     window.scrollTo({ top: how === 'POP' ? (places.current.get(key) ?? 0) : 0, behavior: 'instant' });
     if (row && how === 'POP') centre(row);
+    // back at the row that led away: the keyboard goes on from it
+    const led = row && how === 'POP' ? document.getElementById(row)?.querySelector<HTMLElement>('h3 a, button[aria-expanded]') : null;
+    if (led) return led.focus({ preventScroll: true });
     const heading = [...document.querySelectorAll<HTMLElement>('main h1')].find((h) => h.checkVisibility?.({ visibilityProperty: true }) ?? h.offsetParent);
     if (!heading) return;
     heading.tabIndex = -1;
@@ -78,15 +81,18 @@ function Pages() {
   useArrival();
   const onWorks = pathname.startsWith('/works');
   const onWish = pathname === '/wish';
-  // Work is built once, a moment after the page opens (or when first visited), and then only shown and hidden.
+  // Work is built once, a moment after the page opens (or when first visited), and then only shown and hidden. On a slow line it does not
+  // take anything from the first screen.
+  const opened = useReady().ready;
   const [worksBuilt, setWorksBuilt] = useState(false);
   useEffect(() => {
     if (onWorks) return setWorksBuilt(true);
+    if (!opened) return;
     const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
     const run = () => setWorksBuilt(true);
     if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: 6000 });
     else window.setTimeout(run, 3000);
-  }, [onWorks]);
+  }, [onWorks, opened]);
   // Nothing of Wish exists until it is asked for; then it is built hidden, behind the loading bar, and kept.
   const wanted = useSyncExternalStore(onWishWanted, wishWanted);
   const [visited, setVisited] = useState(false);
@@ -112,7 +118,7 @@ function Pages() {
       )}
       {wishBuilt && (
         <div {...(onWish ? {} : { style: { position: 'fixed', inset: 0, visibility: 'hidden', pointerEvents: 'none' } as const, 'aria-hidden': true })}>
-          <Guard fallback={<Failed text="failed.wish" />}>
+          <Guard fallback={<Failed text="failed.wish" />} resetKey={pathname}>
             <Suspense fallback={null}>
               <Wish active={onWish} />
             </Suspense>

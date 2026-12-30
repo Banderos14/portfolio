@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru">
-  <head><meta name="robots" content="noindex"><script>(() => {
+  <head><meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob:; form-action 'none'"><meta name="robots" content="noindex"><script>(() => {
   // settings of the copy live under names of their own: it shares the storage with the portfolio it is shown in
   const P = Storage.prototype, k = (n) => 'theatre-demo:' + n, { getItem, setItem, removeItem } = P;
   P.getItem = function (n) { return getItem.call(this, k(n)); };
@@ -19,6 +19,8 @@
     if (path === '/api/show-availability') return say({ ok: true, shows: { 'funtik-2027-01-10-1500': seats(41), 'sladosti-2027-01-10-1100': seats(47) } });
     if (path === '/api/create-booking') return say({ ok: true, bookingId: 'demo', ticketCode: 'DEMO-2026', checkoutUrl: location.origin + location.pathname + '?checkout=success&booking=demo' });
     if (path === '/api/public-ticket') return say({ ok: true, ticket: { code: 'DEMO-2026', state: 'active', showId: 'funtik-2027-01-10-1500', title, date: { RU: '10 января 2027', FR: '10 janvier 2027' }, time: '15:00', seats: 2, lines: [{ type: 'funtik_std_1a1c', quantity: 1 }], payment: 'paid' } });
+    if (path === '/api/cancel-booking') { window.dispatchEvent(new CustomEvent('demo:cancelled', { detail: JSON.parse(init?.body ?? '{}').bookingId })); return say({ ok: true }); }
+    if (path === '/api/register-audience') return say({ ok: true });
     return say({}, 404);
   };
 })();
@@ -136,7 +138,22 @@
          явного согласия; отказ действительно означает, что gtag.js не грузится.
          Идентификатор измерения хранится тут же, чтобы его было легко заменить. -->
     
-    <script type="module" crossorigin src="/demo/theatre/assets/index-Cw1LOo9x.js"></script>
+    <script type="module" crossorigin src="/demo/theatre/assets/index-DD9SLI_I.js"></script>
+    <link rel="modulepreload" crossorigin href="/demo/theatre/assets/rolldown-runtime-Dl_DZoUm.js">
+    <link rel="modulepreload" crossorigin href="/demo/theatre/assets/ru-Zr_LaLto.js">
+    <link rel="modulepreload" crossorigin href="/demo/theatre/assets/chunk-Z7SQORRT-Dedxb7dk.js">
+    <link rel="modulepreload" crossorigin href="/demo/theatre/assets/LangContext-Y0oh1-rH.js">
+    <link rel="modulepreload" crossorigin href="/demo/theatre/assets/preload-helper-CJcLkQNE.js">
+    <link rel="modulepreload" crossorigin href="/demo/theatre/assets/jsx-runtime-CDeO8eVo.js">
+    <link rel="modulepreload" crossorigin href="/demo/theatre/assets/AuthContext-D_lRBZMQ.js">
+    <link rel="modulepreload" crossorigin href="/demo/theatre/assets/fetchWithTimeout-B_yDHeJP.js">
+    <link rel="modulepreload" crossorigin href="/demo/theatre/assets/salesMode-8buF1cAO.js">
+    <link rel="modulepreload" crossorigin href="/demo/theatre/assets/useModalA11y-D5ks1JYJ.js">
+    <link rel="modulepreload" crossorigin href="/demo/theatre/assets/IconUser-sjU0kalk.js">
+    <link rel="modulepreload" crossorigin href="/demo/theatre/assets/links-CsRCbCNV.js">
+    <link rel="modulepreload" crossorigin href="/demo/theatre/assets/smoothScroll-CRYOkYfv.js">
+    <link rel="modulepreload" crossorigin href="/demo/theatre/assets/shows-DSznobdd.js">
+    <link rel="modulepreload" crossorigin href="/demo/theatre/assets/bookingDeepLink-DCZiClUR.js">
     <link rel="stylesheet" crossorigin href="/demo/theatre/assets/index-BwB1vX4F.css">
   </head>
   <body>

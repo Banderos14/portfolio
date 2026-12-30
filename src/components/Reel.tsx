@@ -6,6 +6,7 @@ import { useT } from '@/i18n';
 import { useContent } from '@/i18n/content';
 import { wantsCalm } from './calm';
 import { Film } from './Film';
+import { useReady } from './Ready';
 import { useMedia } from './useMedia';
 import { WORK_ADVANCE, WORK_CAP, WORK_PATH, WORK_STEM } from './workOutline';
 import styles from './Reel.module.scss';
@@ -24,6 +25,8 @@ const ZOOM_END = 1;
 export function Reel() {
   const t = useT();
   const small = useMedia('(max-width: 800px)');
+  // its first picture is fetched once the opening is over, behind what is seen first
+  const opened = useReady().ready;
   const ref = useRef<HTMLDivElement>(null);
   const zoomRef = useRef<SVGGElement>(null);
   const wordRef = useRef<SVGPathElement>(null);
@@ -50,14 +53,20 @@ export function Reel() {
     return () => v.cancelVideoFrameCallback(id);
   }, []);
 
-  // The showreel is fetched and played only once the visitor has started to scroll towards it, never with the first screen.
+  // The film never runs behind the first screen. The first scroll fetches it, and it starts from its beginning when the word WORK, which
+  // stands in the middle of the pinned screen, comes up over the lower edge of the window.
   useEffect(() => {
     const v = videoRef.current;
     const box = ref.current;
     if (!v || !box || wantsCalm()) return;
-    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? void v.play().catch(() => undefined) : v.pause()), { rootMargin: '-1px' });
+    const fetchIt = () => (v.preload = 'auto');
+    window.addEventListener('scroll', fetchIt, { passive: true, once: true });
+    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? void v.play().catch(() => undefined) : v.pause()), { rootMargin: '-1px 0px -40% 0px' });
     io.observe(box);
-    return () => io.disconnect();
+    return () => {
+      io.disconnect();
+      window.removeEventListener('scroll', fetchIt);
+    };
   }, []);
 
   useEffect(() => {
@@ -114,7 +123,7 @@ export function Reel() {
       <div className={styles.pin}>
         <div className={styles.media}>
           <motion.div className={styles.stack} style={{ scale }}>
-            <Film ref={videoRef} name={small ? SHOWREEL_SMALL : SHOWREEL} big className={styles.media2} preload="none" poster={asset(small ? '/img/shots/showreel-poster-sm.jpg' : '/img/shots/showreel-poster.jpg')} />
+            <Film ref={videoRef} name={small ? SHOWREEL_SMALL : SHOWREEL} big className={styles.media2} preload="none" poster={opened ? asset(small ? '/img/shots/showreel-poster-sm.jpg' : '/img/shots/showreel-poster.jpg') : undefined} />
           </motion.div>
           <motion.p className={styles.caption} style={{ opacity: capOpacity }}>
             {projects.find((p) => p.slug === slug)?.title}

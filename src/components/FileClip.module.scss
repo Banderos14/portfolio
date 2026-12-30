@@ -1,0 +1,89 @@
+// On the line of the field, at its right end. Under the pointer it is filled and its name comes up over it, as with the icons (IconLink).
+.clip {
+  position: absolute;
+  top: 32px;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  color: inherit;
+  transition: background-color 0.35s var(--ease-smooth), color 0.35s var(--ease-smooth);
+
+  &:hover,
+  &:focus-visible {
+    background: var(--line-on);
+    color: var(--on-line);
+
+    .name {
+      opacity: 1;
+    }
+  }
+}
+
+.name {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: calc(100% + 7px);
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: var(--tip);
+  color: var(--on-tip);
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 16px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease-smooth);
+}
+
+.files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-2xs);
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    padding-left: 10px;
+    border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+    border-radius: 4px;
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    color: inherit;
+  }
+}
+
+.file {
+  overflow: hidden;
+  max-width: 220px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.size {
+  flex: none;
+  opacity: 0.7;
+}
+
+.limit {
+  margin: 10px 0 0;
+  font-size: var(--fs-2xs);
+}

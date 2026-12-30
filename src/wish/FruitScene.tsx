@@ -37,6 +37,8 @@ export interface FruitExport {
 
 /** What the page can ask the 3D scene to do. */
 export interface SceneApi {
+  /** The fruit that is there: for a moment after another one was chosen, still the old one. */
+  fruit: FruitId;
   /** Stick a texture where the screen point hits the fruit. False if the point misses. */
   attach: (clientX: number, clientY: number, texture: Texture) => boolean;
   /** Peel off the n-th sticker, counted in the order they were put on. */
@@ -354,6 +356,7 @@ function Fruit({ fruit, apiRef, onSticker }: Props) {
       };
     }
     apiRef.current = {
+      fruit,
       attach: (clientX, clientY, texture) => {
         const spin = spinRef.current;
         if (!spin) return false;
@@ -441,12 +444,13 @@ export default function FruitScene({ fruit, apiRef, onSticker, active = true }: 
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
   }, []);
-  // the other two fruits come once the page has settled
+  // the other two fruits come once the page has been opened and has settled: behind the loading bar they would only stand in the way
   const [settled, setSettled] = useState(false);
   useEffect(() => {
+    if (!active) return;
     const id = window.setTimeout(() => setSettled(true), 2500);
     return () => window.clearTimeout(id);
-  }, []);
+  }, [active]);
   // Another fruit is not cut in: the one on the floor draws back into the light, the new one comes forward out of it.
   const [shown, setShown] = useState(fruit);
   const box = useRef<HTMLDivElement>(null);

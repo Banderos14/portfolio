@@ -141,6 +141,11 @@
   border-radius: 8px;
 }
 
+// The fruit on the Wish page stands alone on its square, with no white plate round it.
+.bare {
+  background: none;
+}
+
 // The current choice: the cut fruit on its accent square, or the language on a plain one (.plain).
 .trigger {
   display: grid;
@@ -178,10 +183,16 @@
   cursor: pointer;
   transition: background-color 0.5s var(--ease-smooth), border-color 0.5s var(--ease-smooth);
 
-  &:hover,
   &:focus-visible {
     background: var(--accent);
     border-color: var(--accent);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
   }
 }
 
@@ -228,8 +239,10 @@
   color: var(--ink-2);
   transition: color 0.5s var(--ease-smooth), border-color 0.5s var(--ease-smooth);
 
-  &:hover {
-    color: var(--ink);
+  @media (hover: hover) {
+    &:hover {
+      color: var(--ink);
+    }
   }
 
   &[aria-pressed='true'] {
@@ -252,7 +265,6 @@
   color: var(--ink);
   transition: color 0.5s var(--ease-smooth);
 
-  &:hover,
   &:focus-visible,
   &[aria-expanded='true'] {
     border-color: var(--ink);
@@ -261,6 +273,18 @@
 
     .wipe {
       transform: none;
+    }
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--ink);
+      background: transparent;
+      color: var(--paper);
+
+      .wipe {
+        transform: none;
+      }
     }
   }
 }
@@ -282,5 +306,36 @@
 @media (max-width: 600px) {
   .nav {
     gap: 0; // the buttons' own white plates keep them apart
+  }
+}
+
+// no room beside the buttons: the choices open over the neighbour, and nothing moves
+@media (max-width: 900px) {
+  .slide {
+    position: absolute;
+    top: 0;
+    right: 36px;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    height: 40px;
+    padding-left: 4px;
+    border-radius: 8px 0 0 8px;
+    background: var(--paper);
+  }
+}
+
+@media (max-width: 380px) {
+  .header {
+    padding-right: 8px;
+  }
+}
+
+// a finger is wider than the mark
+@media (pointer: coarse) {
+  .logo::after {
+    content: '';
+    position: absolute;
+    inset: -13px;
   }
 }

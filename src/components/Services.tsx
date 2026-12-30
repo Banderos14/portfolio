@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { useLayoutEffect, useRef, type MouseEvent } from 'react';
+import { motion } from 'motion/react';
 import type { Service } from '@/data/content';
 import { useContent } from '@/i18n/content';
 import { useT } from '@/i18n';
@@ -7,6 +7,7 @@ import { useFruit } from '@/theme/FruitContext';
 import { rise } from './rise';
 import { FruitIcon } from './FruitIcon';
 import { useNav } from './Juice';
+import { useFold } from './useFold';
 import { useOnScreen } from './useOnScreen';
 import { WipeButton } from './WipeButton';
 import { Words } from './Words';
@@ -32,7 +33,9 @@ function Marquee({ service, reverse }: { service: Service; reverse: boolean }) {
   }, []);
   const group = Array.from({ length: REPEAT }, (_, i) => (
     <span key={i} className={styles.unit}>
-      <span className={styles.text}>{service.title}</span>
+      <span className={styles.text} data-text={service.title}>
+        {service.title}
+      </span>
       <FruitIcon fruit={fruit} size={96} className={styles.slice} />
     </span>
   ));
@@ -47,75 +50,72 @@ function Marquee({ service, reverse }: { service: Service; reverse: boolean }) {
   );
 }
 
-// Open: the details unfold downward from the title. Closed: they fold back up into it.
-const body = {
-  initial: { height: 0, opacity: 0 },
-  animate: { height: 'auto', opacity: 1, transition: { height: { duration: 0.7, ease: EASE }, opacity: { duration: 0.45, delay: 0.1 } } },
-  exit: { height: 0, opacity: 0, transition: { height: { duration: 0.45, ease: [0.32, 0.72, 0, 1] }, opacity: { duration: 0.25, ease: 'easeOut' } } },
-} as const;
-
-/** One row. The header never moves: the marquee turns into the solid title in place, and the details grow out of its bottom edge. */
-function Row({ service, reverse, open, onToggle }: { service: Service; reverse: boolean; open: boolean; onToggle: () => void }) {
+/** One row. The marquee turns into the solid title in place, and the details grow out of its bottom edge (useFold moves it all). */
+function Row({ service, reverse, open, closing, onToggle }: { service: Service; reverse: boolean; open: boolean; closing: boolean; onToggle: () => void }) {
   const nav = useNav();
   const t = useT();
   const { projects } = useContent();
   const proof = service.projects.flatMap((slug) => projects.filter((p) => p.slug === slug));
-  const show = (slug: string) => (e: MouseEvent) => {
+  const lead = (go: () => void) => (e: MouseEvent) => {
     // new tab, new window and the like stay the browser's business
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
     e.preventDefault();
-    nav.details(`/works/${slug}`, `service-${service.id}`);
+    go();
   };
   return (
     <>
       <button type="button" className={styles.row} onClick={onToggle} aria-expanded={open} data-cursor={open ? 'close' : 'open'} data-open={open}>
-        <span className={styles.marquee} data-open={open} aria-hidden="true">
+        <span className={styles.marquee} data-fold="marquee" data-open={open} aria-hidden="true">
           {/* each line slides in a little from the side as it arrives */}
           <motion.span className={styles.enter} initial={{ opacity: 0, x: reverse ? 48 : -48 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, margin: '0px 0px -6% 0px' }} transition={{ duration: 1.1, ease: EASE }}>
             <Marquee service={service} reverse={reverse} />
           </motion.span>
         </span>
-        <span className={styles.openTitle} data-open={open}>
+        <span className={styles.openTitle} data-fold="title" data-open={open}>
           {service.title}
         </span>
       </button>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div key="body" className={styles.fold} {...body}>
-            <div className={styles.detail}>
-              <p className={styles.problem}>{service.problem}</p>
-              <p className={styles.desc}>{service.detail}</p>
-              <p className={styles.proof}>
-                <span>{t('services.proof')}</span>
-                {proof.map((p) => (
-                  <a key={p.slug} href={`/works/${p.slug}`} onClick={show(p.slug)}>
-                    {p.title}
-                  </a>
+      {(open || closing) && (
+        <div className={styles.fold} data-fold="fold" data-closing={!open || undefined} {...(open ? {} : { inert: '' })}>
+          <div className={styles.detail} data-fold="inner">
+            <p className={styles.problem}>{service.problem}</p>
+            <p className={styles.desc}>{service.detail}</p>
+            <p className={styles.proof}>
+              <span>{t('services.proof')}</span>
+              {service.here && (
+                <a href="/wish" onClick={lead(() => nav.to('/wish'))}>
+                  {t('services.here')}
+                </a>
+              )}
+              {proof.map((p) => (
+                <a key={p.slug} href={`/works/${p.slug}`} onClick={lead(() => nav.details(`/works/${p.slug}`, `service-${service.id}`))}>
+                  {p.title}
+                </a>
+              ))}
+            </p>
+            <div className={styles.foot}>
+              <ul className={styles.tags}>
+                {service.tags.map((t) => (
+                  <li key={t}>{t}</li>
                 ))}
-              </p>
-              <div className={styles.foot}>
-                <ul className={styles.tags}>
-                  {service.tags.map((t) => (
-                    <li key={t}>{t}</li>
-                  ))}
-                </ul>
-                <WipeButton arrow onClick={() => nav.section('contact')}>
-                  {t('nav.start')}
-                </WipeButton>
-              </div>
+              </ul>
+              <WipeButton arrow onClick={() => nav.section('contact')}>
+                {t('nav.start')}
+              </WipeButton>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+        </div>
+      )}
+      <span className={styles.line} data-fold="line" aria-hidden="true" />
     </>
   );
 }
 
 export function Services() {
-  const [open, setOpen] = useState<string | null>(null);
   const { services } = useContent();
   const list = useRef<HTMLUListElement>(null);
   useOnScreen(list);
+  const { open, closing, toggle } = useFold(list);
   const t = useT();
 
   return (
@@ -130,8 +130,8 @@ export function Services() {
       </div>
       <ul ref={list} className={styles.list}>
         {services.map((s, i) => (
-          <li key={s.id} id={`service-${s.id}`} className={styles.item}>
-            <Row service={s} reverse={i % 2 === 1} open={open === s.id} onToggle={() => setOpen(open === s.id ? null : s.id)} />
+          <li key={s.id} id={`service-${s.id}`} data-row={s.id} className={styles.item}>
+            <Row service={s} reverse={i % 2 === 1} open={open === s.id} closing={closing.includes(s.id)} onToggle={() => toggle(s.id)} />
           </li>
         ))}
       </ul>

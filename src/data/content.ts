@@ -10,9 +10,8 @@ export const socials = [
 ] as const;
 
 export const hero = {
-  // DRAFT headline: edit freely.
-  title: ['Websites that keep', 'working after launch.'],
-  sub: 'Full-stack engineer, frontend-focused. I build web products end to end, from layout to payments, and stay for what happens after launch.',
+  title: ['Freshly squeezed websites', 'from design and code.'],
+  sub: 'Full-stack engineer, frontend-focused. I make landing pages, online shops and CRM systems that are easy and pleasant to use, not just nice to look at.',
 };
 
 
@@ -25,6 +24,8 @@ export interface Service {
   tags: string[];
   /** The slugs of the projects where it has been done. */
   projects: string[];
+  /** It can be seen on this very site too, on the Wish page. */
+  here?: boolean;
 }
 
 // Each line stands on work that can be looked at (`projects`): a promise without one is left out.
@@ -50,7 +51,7 @@ export const services: Service[] = [
   {
     id: 'admin',
     title: 'CRM systems & accounts',
-    problem: 'A team that lives in spreadsheets.',
+    problem: 'A team that lives in one panel, not in spreadsheets.',
     detail:
       'A CRM built around the way the team works: clients and their history, bookings, check-in, filters and newsletters in one place, so that nobody has to call a developer. People sign in with their own role and see only what they should. The rules are kept on the server, so they cannot be got round from the browser.',
     tags: ['CRM system', 'Sign-in & roles', 'Newsletters'],
@@ -70,8 +71,9 @@ export const services: Service[] = [
     title: '3D & motion',
     problem: 'A site that looks like everyone else’s.',
     detail:
-      'Models prepared in Blender and brought to life in the browser with Three.js, and movement that leads the eye instead of getting in the way. In SAVVA a coffee bean turns behind the whole page; on the Wish page here a fruit is pressed into a can. For those who ask their device for less motion, it stays calm.',
+      'Models prepared in Blender and brought to life in the browser with Three.js, and movement that leads the eye instead of getting in the way. You can see how it works right on this site: on the Wish page a fruit is pressed into a can. And on the SAVVA site a coffee bean turns behind the whole page. For those who ask their device for less motion, it stays calm.',
     tags: ['Three.js', 'Blender', 'Animation'],
+    here: true,
     projects: ['nice_cafe'],
   },
   {
@@ -95,15 +97,14 @@ export const services: Service[] = [
 ];
 
 export const about = {
-  title: ['One engineer, from', 'brief to launch.'],
-  intro: ['I’m Anton Shyshenko,', 'a full-stack engineer.'],
-  // The three blocks are the texts from the existing portfolio's About page, verbatim.
+  title: ['One engineer,', 'from brief to launch.'],
+  intro: 'I’m Anton Shyshenko, a full-stack engineer.',
   blocks: [
     {
       id: 'profile',
       title: 'Profile',
       paragraphs: [
-        'I’m a full-stack engineer with a focus on frontend, 22, born in Ukraine. I’m finishing a Master’s in Computer Science and, alongside it, a full-stack programme at Mate Academy. I started working on real projects early, to learn what courses and books don’t teach: requirements that keep changing, real users, and responsibility for a product after launch. I have two commercial projects. The first is the platform for Tête-à-Tête, a theatre in Nice. The second is the website of Soloway, an art studio and school, which is currently in development.',
+        'I’m a full-stack engineer with a focus on frontend, 22, born in Ukraine. I’m finishing a Master’s in Computer Science and, alongside it, already completing a full-stack programme at Mate Academy. I started working on real projects early, to learn what courses and books don’t teach: requirements that keep changing, real users, and responsibility for a product after launch. At the moment I have two commercial projects. The first is the platform for Tête-à-Tête, a theatre in Nice. The second is the website of Soloway, an art studio, school and online school, which is currently in development.',
       ],
     },
     {
@@ -117,7 +118,7 @@ export const about = {
       id: 'direction',
       title: 'Direction',
       paragraphs: [
-        'What draws me to frontend is not only design, which I’ve loved since childhood, and I have my own vision of how a product should look and feel. I also care about the link between engineering decisions and how people actually use a site: what visitors look for, where a flow becomes unclear, and what they expect to do next. Real projects taught me to look past a single screen, at a person’s whole path through the site, from the first visit to the result (for example: booked, paid, got the ticket), and at what happens after launch. It matters to me not only to make it look good, but to ship a working product that people find easy and comfortable to use.',
+        'What draws me to frontend is not only design, which I’ve loved since childhood and where I have my own vision of how a product should look and feel. I also care about the link between engineering decisions and how people actually use a site: what visitors look for, where a flow becomes unclear, and what they expect to do next on the page (where to click, what to open). Real projects taught me to look past a single screen, at a person’s whole path through the site, from the first visit to the result (for example: booked, paid, got the ticket), and at what happens after launch. It matters to me not only to make it look good, but to ship a working product that people find easy and comfortable to use.',
         'Going forward, I want to know the backend as well as I know the frontend. I already work actively with AI agents and their different setups in development, and I want to get even better at it: I believe that is the future and that these tools noticeably speed up the work. At the same time, I don’t write blindly with AI: I watch security, architecture and accessibility, including for screen readers, and rely on the fundamentals. After that, I want to learn React Native, to build not only websites but mobile products too.',
       ],
     },
@@ -128,12 +129,12 @@ export const about = {
       items: [
         { name: 'HTML', href: 'https://developer.mozilla.org/docs/Web/HTML' },
         { name: 'CSS', href: 'https://developer.mozilla.org/docs/Web/CSS' },
+        { name: 'Sass', href: 'https://sass-lang.com' },
         { name: 'JavaScript', href: 'https://developer.mozilla.org/docs/Web/JavaScript' },
         { name: 'TypeScript', href: 'https://www.typescriptlang.org' },
         { name: 'React', href: 'https://react.dev' },
         { name: 'Next.js', href: 'https://nextjs.org' },
         { name: 'Angular', href: 'https://angular.dev' },
-        { name: 'Sass', href: 'https://sass-lang.com' },
       ],
     },
     {
@@ -151,6 +152,7 @@ export const about = {
       label: '3D & motion',
       items: [
         { name: 'Three.js', href: 'https://threejs.org' },
+        { name: 'Motion', href: 'https://motion.dev' },
         { name: 'Blender', href: 'https://www.blender.org' },
         { name: 'Figma', href: 'https://www.figma.com' },
       ],
@@ -166,7 +168,8 @@ export const about = {
     {
       label: 'Communication',
       items: [
-        { name: 'Telegram', href: 'https://telegram.org' },
+        { name: 'WhatsApp', href: 'https://wa.me/33749661940' },
+        { name: 'Telegram', href: 'https://t.me/ShiSha1401' },
         { name: 'Gmail', href: 'mailto:anton.shyshenko@gmail.com' },
         { name: 'Zoom', href: 'https://zoom.us' },
         { name: 'Google Meet', href: 'https://meet.google.com' },

@@ -1,30 +1,41 @@
-import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useMotionValue } from 'motion/react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { motion, useMotionValue } from 'motion/react';
 import { useLocation } from 'react-router-dom';
 import { useT } from '@/i18n';
 import type { UiKey } from '@/i18n/ui';
+import { wantsCalm } from './calm';
 import { INSIDE, type Inside } from './sitePointer';
 import styles from './Cursor.module.scss';
 
-type Mode = 'idle' | 'hover' | 'label';
+type Mode = 'idle' | 'hover' | 'label' | 'none';
 
-const OPENS = { duration: 0.45, ease: [0.22, 1, 0.36, 1] } as const;
+// one circle for everything: a dot, a ring over what can be pressed, a full disc with a word; where something is written it is gone
+const DOT = 18;
+const RING = 56;
+const DISC = 96;
+const GONE = 5;
+const TURNS = { duration: 0.35, ease: [0.16, 1, 0.3, 1] } as const;
+// it trails the pointer softly: after this many ms a third of the way is left
+const TRAILS = 80;
+const WRITTEN = 'textarea, input:not([type=checkbox], [type=radio], [type=button], [type=submit], [type=range], [type=file], [type=color])';
 
 /**
- * A small dot in the fruit colour. Over anything that can be pressed it opens into a ring, so the word under it stays readable.
- * Elements can ask for a text bubble with data-cursor="drag | open | close | view".
- * It sits exactly under the real pointer, with no lag, and nowhere gives way to the system's one: it lies in the browser's top layer, over
- * windows too, and the sites shown in frames pass on what they know of the pointer (sitePointer.ts).
+ * A dot in the fruit colour, ink on the fruit-coloured stage. It is a single circle that turns into whatever is asked of it, at one pace.
+ * Elements can ask for a word with data-cursor="drag | open | close | view".
+ * The visitor's own pointer stays as it is, and this goes after it. It lies in the browser's top layer, over windows too, and the sites shown
+ * in frames pass on what they know of the pointer (sitePointer.ts).
  */
 export function Cursor() {
   const t = useT();
   const [enabled, setEnabled] = useState(false);
   const [mode, setMode] = useState<Mode>('idle');
   const [label, setLabel] = useState('');
+  const word = useRef<HTMLSpanElement>(null);
+  const [disc, setDisc] = useState(DISC);
   const [down, setDown] = useState(false);
   const x = useMotionValue(-100);
   const y = useMotionValue(-100);
-  const [hidden, setHidden] = useState(false);
+  const [hidden, setHidden] = useState(true);
   const root = useRef<HTMLDivElement>(null);
   const last = useRef<{ x: number; y: number } | null>(null);
   const { pathname } = useLocation();
@@ -33,12 +44,10 @@ export function Cursor() {
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     if (!fine) return;
     setEnabled(true);
-    document.body.classList.add('has-cursor');
 
-    // On the fruit-coloured stage the dot turns ink, and where it can meet its own colour (a fruit, a site) it gets a white rim.
+    // On the fruit-coloured stage it turns ink.
     const tint = (under: Element | null) => {
       document.body.toggleAttribute('data-cursor-ink', !!under?.closest('[data-accent]'));
-      document.body.toggleAttribute('data-cursor-rim', !!under?.closest('[data-cursor-rim]'));
     };
     const read = (t: Element | null) => {
       // what is under the pointer in a frame, the site in it says itself
@@ -48,6 +57,7 @@ export function Cursor() {
         setLabel(kind);
         return setMode('label');
       }
+      if (kind !== 'dot' && t?.closest(WRITTEN)) return setMode('none');
       setMode(kind !== 'dot' && (kind === 'hover' || t?.closest('a, button, input, textarea, select, label')) ? 'hover' : 'idle');
     };
     const look = (p: { x: number; y: number }) => {
@@ -55,10 +65,36 @@ export function Cursor() {
       tint(under);
       read(under);
     };
+    let raf = 0;
+    let before = 0;
+    let away = true;
+    const follow = (now: number) => {
+      raf = 0;
+      const to = last.current;
+      if (!to) return;
+      const left = Math.exp(-Math.min(64, Math.max(4, now - before)) / TRAILS);
+      before = now;
+      const [dx, dy] = [(to.x - x.get()) * left, (to.y - y.get()) * left];
+      const there = Math.abs(dx) + Math.abs(dy) < 0.1;
+      x.set(there ? to.x : to.x - dx);
+      y.set(there ? to.y : to.y - dy);
+      if (!there) raf = requestAnimationFrame(follow);
+    };
     const place = (px: number, py: number) => {
       last.current = { x: px, y: py };
-      x.set(px);
-      y.set(py);
+      // it comes in where the pointer came in, not from where it was last seen
+      if (away || wantsCalm()) {
+        x.set(px);
+        y.set(py);
+      } else if (!raf) {
+        before = performance.now();
+        raf = requestAnimationFrame(follow);
+      }
+      away = false;
+    };
+    const gone = () => {
+      away = true;
+      setHidden(true);
     };
     const move = (e: PointerEvent) => {
       place(e.clientX, e.clientY);
@@ -74,7 +110,8 @@ export function Cursor() {
     const inside = (e: Event) => {
       const { x: px, y: py, over: pressed } = (e as CustomEvent<Inside>).detail;
       place(px, py);
-      setHidden(pressed === null);
+      if (pressed === null) gone();
+      else setHidden(false);
       setMode(pressed ? 'hover' : 'idle');
     };
     // the page can move under a still pointer (scroll, another page): look again at what is there now
@@ -93,13 +130,14 @@ export function Cursor() {
     window.addEventListener('pointerdown', dn);
     window.addEventListener('pointerup', up);
     window.addEventListener('click', pressed);
+    document.documentElement.addEventListener('mouseleave', gone);
     return () => {
-      document.body.classList.remove('has-cursor');
+      cancelAnimationFrame(raf);
+      document.documentElement.removeEventListener('mouseleave', gone);
       window.removeEventListener('pointermove', move);
       window.removeEventListener(INSIDE, inside);
       window.removeEventListener('scroll', scrolled);
       document.body.removeAttribute('data-cursor-ink');
-      document.body.removeAttribute('data-cursor-rim');
       window.removeEventListener('pointerover', over);
       window.removeEventListener('pointerdown', dn);
       window.removeEventListener('pointerup', up);
@@ -125,36 +163,25 @@ export function Cursor() {
   // a bubble from the page just left ("drag" on Wish) must not follow onto the next one
   useEffect(() => setMode('idle'), [pathname]);
 
+  // a long word gets a larger disc and never runs out of it
+  const text = label ? t(`cursor.${label}` as UiKey) : '';
+  useLayoutEffect(() => setDisc(Math.max(DISC, (word.current?.offsetWidth ?? 0) + 26)), [text]);
+
   if (!enabled) return null;
+
+  const size = { idle: DOT, hover: RING, label: disc, none: GONE }[mode];
 
   return (
     <div ref={root} className={styles.root} data-hidden={hidden || undefined} aria-hidden="true">
       <motion.div className={styles.follow} style={{ x, y }}>
-        <AnimatePresence mode="popLayout" initial={false}>
-          {mode === 'label' ? (
-            <motion.div
-              key="label"
-              className={styles.bubble}
-              data-kind={label}
-              initial={{ scale: 0.2, opacity: 0 }}
-              animate={{ scale: down ? 0.9 : 1, opacity: 1 }}
-              exit={{ scale: 0.2, opacity: 0 }}
-              transition={{ type: 'spring', stiffness: 420, damping: 26 }}
-            >
-              {label ? t(`cursor.${label}` as UiKey) : ''}
-            </motion.div>
-          ) : (
-            <motion.div key="dot" className={styles.mark} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
-              <motion.span className={styles.dot} initial={false} animate={{ scale: mode === 'hover' ? 0 : down ? 0.8 : 1 }} transition={OPENS} />
-              <motion.span
-                className={styles.ring}
-                initial={false}
-                animate={mode === 'hover' ? { scale: down ? 0.86 : 1, opacity: 1 } : { scale: 0.3, opacity: 0 }}
-                transition={OPENS}
-              />
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <div className={styles.press} data-down={down || undefined}>
+          <motion.div className={styles.circle} data-mode={mode} initial={false} animate={{ width: size, height: size, opacity: mode === 'none' ? 0 : 1 }} transition={TURNS}>
+            <motion.span className={styles.fill} initial={false} animate={{ opacity: mode === 'hover' ? 0 : 1 }} transition={TURNS} />
+            <motion.span ref={word} className={styles.word} initial={false} animate={{ opacity: mode === 'label' ? 1 : 0 }} transition={TURNS}>
+              {text}
+            </motion.span>
+          </motion.div>
+        </div>
       </motion.div>
     </div>
   );

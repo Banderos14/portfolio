@@ -8,6 +8,10 @@
   color: inherit;
   // the coloured line of a field, a link or a tick: bright on the dark stage, ink while the stage is the fruit's own colour
   --line-on: var(--accent-bright);
+  // what stands on that colour, and the small dark or light label of an icon
+  --on-line: var(--ink);
+  --tip: var(--paper);
+  --on-tip: var(--ink);
 }
 
 .title {
@@ -90,6 +94,13 @@
     font-size: var(--fs-xs);
     resize: none;
     transition: background-size 0.6s var(--ease-out);
+    // the first empty field is brought into view clear of the logo, with its name
+    scroll-margin-top: 120px;
+
+    // an iPhone zooms the page in on a field with smaller letters
+    @media (pointer: coarse) {
+      font-size: var(--fs-sm);
+    }
 
     &::placeholder {
       color: inherit;
@@ -137,6 +148,15 @@
   }
 }
 
+// the link, and at its end the paper clip
+.link {
+  position: relative;
+
+  &[data-clip] input[name='link'] {
+    padding-right: 48px;
+  }
+}
+
 // the stickers of a can sent from the Wish page
 .order {
   display: flex;
@@ -174,7 +194,8 @@
   input {
     flex: none;
     appearance: none;
-    position: relative;
+    display: grid;
+    place-content: center;
     width: 16px;
     height: 16px;
     margin: 2px 0 0;
@@ -191,15 +212,12 @@
     }
 
     &:checked::after {
+      // the tick fills its own small field from edge to edge, so the field in the middle is the tick in the middle
       content: '';
-      position: absolute;
-      left: 4px;
-      top: 0;
-      width: 4px;
-      height: 9px;
-      border: solid var(--ink);
-      border-width: 0 2px 2px 0;
-      transform: rotate(45deg);
+      width: 10px;
+      height: 8px;
+      background: var(--ink);
+      clip-path: polygon(0 50%, 14% 32%, 38% 62%, 86% 0, 100% 18%, 38% 100%);
     }
 
     &:focus-visible {
@@ -250,8 +268,11 @@
 // quieter text reads well on dark, but on the fruit colour it needs its full strength
 :global([data-accent]) .contact {
   --line-on: var(--ink);
+  --on-line: var(--paper);
+  --tip: var(--ink);
+  --on-tip: var(--paper);
 
   .field ::placeholder {
-    opacity: 0.8;
+    opacity: 0.9;
   }
 }

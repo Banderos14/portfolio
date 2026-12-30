@@ -260,10 +260,16 @@
   border-radius: 4px;
   transition: background-color 0.35s var(--ease-smooth), color 0.35s var(--ease-smooth);
 
-  &:hover,
   &:focus-visible {
     background: var(--ink);
     color: var(--paper);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--ink);
+      color: var(--paper);
+    }
   }
 }
 
@@ -302,8 +308,10 @@
     transition: transform 0.5s var(--ease-smooth);
   }
 
-  &:hover::after {
-    transform: scaleX(0);
+  @media (hover: hover) {
+    &:hover::after {
+      transform: scaleX(0);
+    }
   }
 }
 

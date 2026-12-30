@@ -6,9 +6,9 @@ import { useFruit } from '@/theme/FruitContext';
 import { rush } from '@/wish/quiet';
 import { filmReady } from '@/wish/filmReady';
 import { requestWishBuild, warmWish, wishReady } from '@/wish/warm';
-import { setCovered } from './arrival';
+import { setCovered, setPassing } from './arrival';
 import { scrollStyle } from './calm';
-import { JuiceWipe, type Flow, type WipeHandle } from './JuiceWipe';
+import { JuicePass, type Flow, type PassHandle } from './JuicePass';
 import { LoadingBar } from './LoadingBar';
 
 type Go = (to: string, after?: () => void, state?: Passed) => void;
@@ -37,17 +37,19 @@ function wayTo(to: string): Flow {
   return to === '/' ? 'up' : 'down';
 }
 
-/** Waits until the new page draws evenly: three frames in a row with nothing long between them, or a third of a second at most. */
+/** Waits until the new page has been drawn and draws evenly: two frames in a row with nothing long between them, five at most. */
 const calm = () =>
   new Promise<void>((resolve) => {
     const from = performance.now();
     let last = from;
     let even = 0;
+    let frames = 0;
     const look = () => {
       const now = performance.now();
       even = now - last < 24 ? even + 1 : 0;
       last = now;
-      if (even >= 3 || now - from > 350) resolve();
+      frames += 1;
+      if (even >= 2 || frames > 4 || now - from > 250) resolve();
       else requestAnimationFrame(look);
     };
     requestAnimationFrame(look);
@@ -55,7 +57,7 @@ const calm = () =>
 
 /**
  * Full-screen "juice" wipe between pages (every route change). One sheet of fruit-coloured juice runs down the
- * screen in fat drips; the route changes while the screen is covered, then the juice runs off. A little over 0.7 s.
+ * screen in fat drips and on, off its other side, in one movement; the route changes while the screen is covered. About 0.6 s.
  */
 export function JuiceProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
@@ -64,7 +66,7 @@ export function JuiceProvider({ children }: { children: ReactNode }) {
   const reduce = useReducedMotion();
   const { fruit } = useFruit();
   const busy = useRef(false);
-  const wipe = useRef<WipeHandle>(null);
+  const wipe = useRef<PassHandle>(null);
   // how far the Wish page has loaded, 0..1; null while no loading bar is shown
   const [loading, setLoading] = useState<number | null>(null);
   const wishLoaded = useRef(new Set<string>());
@@ -93,6 +95,7 @@ export function JuiceProvider({ children }: { children: ReactNode }) {
           if (to === '/wish' && !wishLoaded.current.has(fruit)) {
             setLoading(0);
             rush(true);
+            const from = performance.now();
             const ready = warmWish(fruit, (done) => setLoading((v) => Math.max(v ?? 0, done * 0.7)))
               .then(() => {
                 requestWishBuild();
@@ -104,7 +107,8 @@ export function JuiceProvider({ children }: { children: ReactNode }) {
                 if (!drawn) return;
                 // the film behind the button is built here too, so the page has nothing left to do once it is seen
                 const creep = window.setInterval(() => setLoading((v) => (v === null ? v : v + (0.97 - v) * 0.14)), 200);
-                await Promise.race([filmReady(fruit), sleep(7000)]);
+                // (on a slow line the page opens without it: it is got ready while the stickers are chosen)
+                await Promise.race([filmReady(fruit), sleep(Math.max(600, 7000 - (performance.now() - from)))]);
                 window.clearInterval(creep);
               })
               .catch((error: unknown) => console.error(error));
@@ -113,27 +117,30 @@ export function JuiceProvider({ children }: { children: ReactNode }) {
             rush(false);
             setLoading(1);
             await sleep(420);
+            // the visitor has gone somewhere else meanwhile (the browser's Back): that is where they stay
+            if (window.location.pathname !== pathname) return setLoading(null);
           }
           const warm = to.startsWith('/works') ? import('@/pages/Works').catch(() => undefined) : Promise.resolve();
-          const dir = wayTo(to);
-          await Promise.all([wipe.current?.cover(300, dir), warm]);
-          setLoading(null);
-          setCovered(true);
-          // the page is switched while the juice covers everything, and is laid out and painted under it: the frame that takes is not seen
-          flushSync(() => navigate(to, { state: passed }));
-          window.scrollTo({ top: 0, behavior: 'instant' });
-          await calm();
-          setCovered(false);
-          await wipe.current?.reveal(400);
-          wipe.current?.set(false);
+          setPassing(true);
+          await wipe.current?.pass(wayTo(to), async () => {
+            await warm;
+            setLoading(null);
+            setCovered(true);
+            // the page is switched while the juice covers everything, and is laid out and painted under it: the frame that takes is not seen
+            flushSync(() => navigate(to, { state: passed }));
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            await calm();
+            setCovered(false);
+          });
         } catch (error) {
           // whatever went wrong with the juice, the visitor still gets the page
           console.error(error);
           setLoading(null);
           navigate(to, { state: passed });
-          wipe.current?.set(false);
+          wipe.current?.clear();
         } finally {
           setCovered(false);
+          setPassing(false);
           rush(false);
           busy.current = false;
         }
@@ -161,13 +168,13 @@ export function JuiceProvider({ children }: { children: ReactNode }) {
         });
       void (async () => {
         try {
-          if (!reduce) await wipe.current?.cover(300, 'up');
-          await step();
-          if (reduce) return;
-          await calm();
-          await wipe.current?.reveal(400);
+          if (reduce) return await step();
+          // (two frames of the page that is come back to are waited for in the step itself)
+          setPassing(true);
+          await wipe.current?.pass('up', step);
         } finally {
-          wipe.current?.set(false);
+          wipe.current?.clear();
+          setPassing(false);
           busy.current = false;
         }
       })();
@@ -181,7 +188,7 @@ export function JuiceProvider({ children }: { children: ReactNode }) {
     <JuiceContext.Provider value={value}>
       {children}
       <LoadingBar value={loading} />
-      <JuiceWipe ref={wipe} fruit={fruit} z={1000} />
+      <JuicePass ref={wipe} fruit={fruit} />
     </JuiceContext.Provider>
   );
 }

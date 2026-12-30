@@ -31,28 +31,28 @@ export const ui = {
 
   // wish page
   'wish.title': { en: 'Make a wish for your site', fr: 'Fais un vœu pour ton site', ru: 'Загадай свой сайт' },
-  'wish.dragHint': { en: 'Stick on {fruit} what your site should be good at. I’ll press it into a can.', fr: 'Colle sur {fruit} ce que ton site doit savoir faire. J’en ferai une canette.', ru: 'Наклей на {fruit} то, что должен уметь твой сайт. Я отожму это в банку.' },
+  'wish.dragHint': { en: 'Choose what matters for your site and stick it on {fruit}. In return you get a can with a wish for your day.', fr: 'Choisis ce qui compte pour ton site et colle-le sur {fruit}. En retour, une canette avec un vœu pour ta journée.', ru: 'Выбери, что важно для твоего сайта, и наклей на {fruit}. В ответ получишь банку с пожеланием на день.' },
   'wish.peel': { en: 'Take off: {label}', fr: 'Décoller : {label}', ru: 'Снять: {label}' },
-  'wish.stickLabel': { en: 'Stick on {fruit}: a site that {label}', fr: 'Coller sur {fruit} : un site qui {label}', ru: 'Наклеить на {fruit}: сайт, который {label}' },
-  'wish.get': { en: 'Press my site', fr: 'Presser mon site', ru: 'Отжать мой сайт' },
+  'wish.stickLabel': { en: 'Stick on {fruit}: {label}', fr: 'Coller sur {fruit} : {label}', ru: 'Наклеить на {fruit}: {label}' },
+  'wish.get': { en: 'Get my wish', fr: 'Voir mon vœu', ru: 'Моё пожелание' },
   'wish.reset': { en: 'Reset', fr: 'Réinitialiser', ru: 'Сбросить' },
   'juicer.back': { en: 'Back', fr: 'Retour', ru: 'Назад' },
   'juicer.skip': { en: 'Skip', fr: 'Passer', ru: 'Пропустить' },
   'juicer.contact': { en: 'Send it to Anton', fr: 'L’envoyer à Anton', ru: 'Отправить Антону' },
   'juicer.drag': { en: 'Drag to turn the can', fr: 'Glisse pour faire tourner la canette', ru: 'Потяни, чтобы повернуть банку' },
   'juicer.secret': {
-    en: 'Secret mixes of 2, 3 and 4 stickers turn the can to gold. Found {n} of {all}.',
-    fr: 'Des mélanges secrets de 2, 3 et 4 autocollants changent la canette en or. Trouvées : {n} sur {all}.',
-    ru: 'Тайные наборы из 2, 3 и 4 стикеров превращают банку в золотую. Найдено {n} из {all}.',
+    en: 'Secret mixes of 2, 3 and 4 stickers make a copper, a gold and a diamond can. Found {n} of {all}.',
+    fr: 'Des mélanges secrets de 2, 3 et 4 autocollants donnent une canette de cuivre, d’or et de diamant. Trouvés : {n} sur {all}.',
+    ru: 'Тайные наборы из 2, 3 и 4 стикеров дают медную, золотую и бриллиантовую банку. Найдено {n} из {all}.',
   },
   'juicer.gold': {
     en: 'Secret recipe “{name}”. Found {n} of {all}.',
-    fr: 'Recette secrète « {name} ». Trouvées : {n} sur {all}.',
+    fr: 'Recette secrète « {name} ». Trouvées : {n} sur {all}.',
     ru: 'Тайный рецепт «{name}». Найдено {n} из {all}.',
   },
   'juicer.goldAll': {
     en: 'Secret recipe “{name}”. You have found all {all}!',
-    fr: 'Recette secrète « {name} ». Tu as trouvé les {all} !',
+    fr: 'Recette secrète « {name} ». Tu as trouvé les {all} !',
     ru: 'Тайный рецепт «{name}». Найдены все {all}!',
   },
   'juicer.recipe': { en: 'Secret recipe no. {n}', fr: 'Recette secrète n° {n}', ru: 'Тайный рецепт № {n}' },
@@ -81,7 +81,7 @@ export const ui = {
   'cursor.view': { en: 'VIEW', fr: 'VOIR', ru: 'СМОТРЕТЬ' },
 
   // projects
-  'cases.title': { en: 'Real projects. One job each.', fr: 'De vrais projets. Une mission chacun.', ru: 'Настоящие проекты. У каждого своя задача.' },
+  'cases.title': { en: 'Real projects. One job each.', fr: 'De vrais projets. Une mission chacun.', ru: 'Настоящие проекты. У каждого своя задача.' },
   'project.kind': { en: 'Project', fr: 'Projet', ru: 'Проект' },
   'project.year': { en: 'Year', fr: 'Année', ru: 'Год' },
   'project.role': { en: 'Role', fr: 'Rôle', ru: 'Роль' },
@@ -97,6 +97,7 @@ export const ui = {
   'live.site': { en: '{title}, the site itself', fr: '{title}, le site lui-même', ru: '{title}, сам сайт' },
   'live.hint': { en: 'This is the working site. Scroll it and press anything', fr: 'C’est le vrai site. Faites défiler et cliquez où vous voulez', ru: 'Это рабочий сайт. Листайте и нажимайте прямо здесь' },
   'live.hintTouch': { en: 'This is the working site. Tap it, then scroll', fr: 'C’est le vrai site. Touchez-le, puis faites défiler', ru: 'Это рабочий сайт. Коснитесь его и листайте' },
+  'live.test': { en: 'The account is a test one: change anything, the real site stays as it is', fr: 'Le compte est un compte de test : modifiez tout, le vrai site ne change pas', ru: 'Аккаунт тестовый: меняйте что угодно, на настоящем сайте ничего не сохранится' },
   'live.mac': { en: 'The app itself on a MacBook. Watch, or point at the notch and press anything', fr: 'L’app elle-même sur un MacBook. Regardez, ou survolez l’encoche et cliquez', ru: 'Приложение на MacBook. Смотрите или наведите на вырез и нажимайте' },
   'live.macTouch': { en: 'The app itself on a MacBook. Watch, or tap the notch and press anything', fr: 'L’app elle-même sur un MacBook. Regardez, ou touchez l’encoche', ru: 'Приложение на MacBook. Смотрите или нажмите на вырез' },
   'live.play': { en: 'Play right here: the first arrow starts the game', fr: 'Jouez ici même : la première flèche lance la partie', ru: 'Играйте прямо здесь: первая же стрелка начнёт игру' },
@@ -131,16 +132,17 @@ export const ui = {
   'works.title': { en: 'All work.', fr: 'Tous les projets.', ru: 'Все работы.' },
   'works.how': { en: 'How it works', fr: 'Comment ça marche', ru: 'Как это работает' },
   'works.who': { en: 'Who it is for', fr: 'Pour qui', ru: 'Для кого' },
-  'works.ctaLine1': { en: 'Let’s make the', fr: 'Faisons le', ru: 'Давайте сделаем' },
-  'works.ctaLine2': { en: 'next one together.', fr: 'prochain ensemble.', ru: 'следующий вместе.' },
+  'works.ctaLine1': { en: 'Let’s make the', fr: 'Faisons', ru: 'Давайте сделаем' },
+  'works.ctaLine2': { en: 'next one together.', fr: 'le prochain ensemble.', ru: 'следующий вместе.' },
 
   // services
   'services.title': { en: 'Start where you are', fr: 'Partez de là où vous êtes', ru: 'Начните с того, что есть' },
   'services.lede': {
-    en: 'People rarely come just for “a website”. They come because bookings are still done by hand, the team lives in spreadsheets, or visitors leave without understanding what is on offer. Open the line that sounds like you: what I do about it, and where I have already done it.',
-    fr: 'On vient rarement juste pour « un site web ». On vient parce que les réservations se font encore à la main, que l’équipe vit dans des tableurs ou que les visiteurs repartent sans avoir compris ce qu’on leur propose. Ouvrez la ligne qui vous ressemble : ce que je fais, et où je l’ai déjà fait.',
-    ru: 'Просто за «сайтом» приходят редко. Приходят, потому что бронирование до сих пор ведётся вручную, команда живёт в таблицах или посетители уходят, так и не поняв, что им предлагают. Откройте строку, которая похожа на вашу ситуацию: что я с этим делаю и где уже сделал.',
+    en: 'The word “website” has long meant more than a landing page. It is also a CRM system, online booking, a shop. People want something new and modern, and a site they can run themselves: see requests, look after clients, change what is on the page. Open the line that sounds like you: what I do about it, and where I have already done it.',
+    fr: 'Le mot « site » ne veut plus dire seulement une landing page. C’est aussi un CRM, une réservation en ligne, une boutique. On veut quelque chose de neuf et de moderne, et un site que l’on gère soi-même : voir les demandes, suivre ses clients, changer le contenu. Ouvrez la ligne qui vous ressemble : ce que je fais, et où je l’ai déjà fait.',
+    ru: 'Слово «сайт» давно означает не только лендинг. Это и CRM-система, и онлайн-бронирование, и магазин. Людям хочется нового и современного, а ещё чтобы сайтом можно было управлять самим: видеть заявки, вести клиентов, менять содержимое. Откройте строку, которая похожа на вашу ситуацию: что я с этим делаю и где уже сделал.',
   },
+  'services.here': { en: 'Wish, on this site', fr: 'Souhait, sur ce site', ru: '«Желание» на этом сайте' },
   'services.proof': { en: 'Already done:', fr: 'Déjà réalisé :', ru: 'Уже сделано:' },
 
   // proof
@@ -176,7 +178,7 @@ export const ui = {
     fr: 'S’ouvre dans un nouvel onglet. Rien n’est stocké sur ce site.',
     ru: 'Откроется в новой вкладке. На этом сайте ничего не сохраняется.',
   },
-  'ask.dock': { en: 'Ask AI about Anton', fr: 'Demandez à l’IA sur Anton', ru: 'Спросите ИИ об Антоне' },
+  'ask.dock': { en: 'Ask AI about Anton', fr: 'Interrogez l’IA sur Anton', ru: 'Спросите ИИ об Антоне' },
   'ask.context': { en: 'Context', fr: 'Contexte', ru: 'Контекст' },
 
   // contact
@@ -192,6 +194,9 @@ export const ui = {
   'contact.emailPh': { en: 'Your email', fr: 'Votre e-mail', ru: 'Ваша почта' },
   'contact.link': { en: 'Link, if you have one', fr: 'Lien, si vous en avez un', ru: 'Ссылка, если есть' },
   'contact.linkPh': { en: 'Figma file, current site or a project', fr: 'Fichier Figma, site actuel ou projet', ru: 'Файл Figma, нынешний сайт или проект' },
+  'contact.attach': { en: 'Attach files', fr: 'Joindre des fichiers', ru: 'Прикрепить файлы' },
+  'contact.fileDrop': { en: 'Remove {name}', fr: 'Retirer {name}', ru: 'Убрать {name}' },
+  'contact.fileLimit': { en: 'Up to 5 files, 5 MB each.', fr: 'Jusqu’à 5 fichiers, 5 Mo chacun.', ru: 'До 5 файлов, каждый до 5 МБ.' },
   'contact.message': { en: 'Message', fr: 'Message', ru: 'Сообщение' },
   'contact.messagePh': { en: 'What should the new site do better?', fr: 'Que doit faire de mieux le nouveau site ?', ru: 'Что новый сайт должен делать лучше?' },
   'contact.consent': {
@@ -199,12 +204,17 @@ export const ui = {
     fr: 'J’accepte que mon message serve à me répondre.',
     ru: 'Я согласен, что моё сообщение используется для ответа мне.',
   },
-  'contact.order': { en: 'From your can', fr: 'De ta canette', ru: 'Из твоей банки' },
-  'contact.orderText': { en: 'I would like this: {text}', fr: 'Voici ce que j’aimerais : {text}', ru: 'Мне нужен вот такой: {text}' },
+  'contact.order': { en: 'From your can', fr: 'De votre canette', ru: 'Из вашей банки' },
+  'contact.orderText': { en: 'What matters for my site: {text}.', fr: 'Ce qui compte pour mon site : {text}.', ru: 'Для моего сайта важно: {text}.' },
   'contact.orderDrop': { en: 'Remove', fr: 'Retirer', ru: 'Убрать' },
   'contact.submit': { en: 'Start the conversation', fr: 'Lancer la conversation', ru: 'Начать разговор' },
   'contact.sending': { en: 'Sending…', fr: 'Envoi…', ru: 'Отправляю…' },
   'contact.sent': { en: 'Sent. I’ll reply by email.', fr: 'Envoyé. Je répondrai par e-mail.', ru: 'Отправлено. Отвечу на почту.' },
+  'contact.sentNoFiles': {
+    en: 'Your message is sent, but the files did not go through. Please send them to {email}.',
+    fr: 'Votre message est envoyé, mais pas les fichiers. Envoyez-les à {email}.',
+    ru: 'Сообщение отправлено, а файлы не прошли. Пришлите их, пожалуйста, на {email}.',
+  },
   'contact.failed': {
     en: 'It didn’t go through. Try again, or write to {email}.',
     fr: 'L’envoi a échoué. Réessayez ou écrivez à {email}.',
@@ -220,16 +230,16 @@ export const ui = {
   'footer.talk': { en: 'LET’S TALK', fr: 'PARLONS-EN', ru: 'ПОГОВОРИМ' },
   'footer.lookMeUp': { en: 'Look me up on AI', fr: 'Cherchez-moi sur une IA', ru: 'Найдите меня через ИИ' },
   'footer.note1': {
-    en: 'Opens your own assistant with a review prompt about Anton: what is verified, what is a claim, what to ask him directly.',
-    fr: 'Ouvre votre propre assistant avec une demande d’analyse sur Anton : ce qui est vérifié, ce qui est déclaratif, ce qu’il faut lui demander directement.',
-    ru: 'Откроет вашего ассистента с запросом об Антоне: что подтверждено, что лишь заявлено и что спросить у него напрямую.',
+    en: 'Opens your own assistant with a question about me: what is verified, what is only a claim, and what to ask me directly.',
+    fr: 'Ouvre votre propre assistant avec une question sur moi : ce qui est vérifié, ce qui est seulement déclaré et ce qu’il faut me demander directement.',
+    ru: 'Откроет вашего ассистента с запросом обо мне: что подтверждено, что лишь заявлено и что спросить у меня напрямую.',
   },
-  'footer.note2': { en: 'His public facts only, nothing invented.', fr: 'Uniquement des faits publics, rien d’inventé.', ru: 'Только открытые факты, ничего выдуманного.' },
+  'footer.note2': { en: 'Public facts only, nothing invented.', fr: 'Uniquement des faits publics, rien d’inventé.', ru: 'Только открытые факты, ничего выдуманного.' },
   'footer.social': { en: 'Social Media', fr: 'Réseaux sociaux', ru: 'Соцсети' },
   'footer.reply': { en: 'Reply within a few hours', fr: 'Réponse sous quelques heures', ru: 'Отвечаю в течение нескольких часов' },
-  'footer.role': { en: 'Full-stack engineer, frontend-focused · Web designer', fr: 'Développeur full-stack, orienté frontend · Designer web', ru: 'Full-stack инженер, больше фронтенд · Веб-дизайнер' },
+  'footer.role': { en: 'Full-stack engineer, frontend-focused · Web designer', fr: 'Développeur full-stack, orienté frontend · Designer web', ru: 'Full-stack инженер, больше фронтенд · Веб-дизайнер' },
   'footer.kinds1': { en: 'SaaS, ecommerce, booking systems,', fr: 'SaaS, e-commerce, systèmes de réservation,', ru: 'SaaS, интернет-магазины, системы бронирования,' },
-  'footer.kinds2': { en: 'CRM systems, landing pages', fr: 'systèmes CRM, pages d’atterrissage', ru: 'CRM-системы, лендинги' },
+  'footer.kinds2': { en: 'CRM systems, landing pages', fr: 'systèmes CRM, landing pages', ru: 'CRM-системы, лендинги' },
   'footer.credit': {
     en: 'Design & build by Anton Shyshenko',
   },

@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
-import { useT } from '@/i18n';
 import { BRAND } from './brandIcons';
-import styles from './ToolIcon.module.scss';
+import { IconLink } from './IconLink';
 
 const badge = (t: string) => (
   <text x="12" y="16.2" textAnchor="middle" fontFamily="Archivo, sans-serif" fontWeight="700" fontSize={t.length > 2 ? 8 : 10.5} fill="currentColor" stroke="none">
@@ -58,14 +57,13 @@ interface Props {
   href: string;
 }
 
-/** A 32px square icon link for a tool; the name is kept as the accessible name and a tooltip. */
+/** A tool he works with; it leads to the tool's own site. */
 export function ToolIcon({ name, href }: Props) {
-  const t = useT();
   return (
-    <a className={styles.icon} href={href} target="_blank" rel="noreferrer noopener" aria-label={t('about.newTab', { name })} title={name}>
+    <IconLink name={name} href={href}>
       <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" aria-hidden="true">
         {BRAND[name] ? <path d={BRAND[name]} fill="currentColor" stroke="none" /> : (GLYPHS[name] ?? badge(name.slice(0, 2)))}
       </svg>
-    </a>
+    </IconLink>
   );
 }
