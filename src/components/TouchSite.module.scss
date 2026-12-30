@@ -10,6 +10,6 @@
   border-radius: var(--radius-shot);
 }
 
-.card[data-phone] .hit {
-  border-radius: calc(var(--phone-w) * 0.167);
+.card[data-held] .hit {
+  border-radius: var(--held-round);
 }

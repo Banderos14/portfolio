@@ -48,12 +48,12 @@
   background: var(--dark-2);
   will-change: transform;
 
-  // on a phone: the site as a phone shows it
+  // on a phone or a tablet: the site as that shows it
   &[data-whole] {
-    width: var(--phone-w);
+    width: min(100%, var(--held-w));
     margin-inline: auto;
     overflow: visible;
-    aspect-ratio: 424 / 894;
+    aspect-ratio: var(--held-shape);
     background: none;
 
     &::after {
@@ -336,6 +336,47 @@
   }
 }
 
+// the corners of the phone or the tablet that is drawn there
+.slot:has([data-held]) {
+  .hit,
+  .empty {
+    border-radius: var(--held-round);
+  }
+}
+
+// A tablet: iPads side by side, two in a row or three. The one wide picture among them (an app for the Mac) closes the board across the whole of it,
+// or stands on the line of its neighbours.
+@media (hover: none) and (min-width: 701px) and (min-height: 600px) {
+  .grid:not([hidden]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 72px 32px;
+  }
+
+  .place:last-child:not(:has([data-held])) {
+    grid-column: 1 / -1;
+  }
+
+  .line {
+    padding-right: 0;
+  }
+
+  @media (orientation: landscape) {
+    .grid:not([hidden]) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .place:last-child:not(:has([data-held])) {
+      grid-column: auto;
+      align-content: end;
+    }
+
+    // the iPad, and the words right beside it
+    .stage:has([data-whole]) {
+      grid-template-columns: var(--held-w) minmax(0, 1fr);
+    }
+  }
+}
+
 // a finger is wider than the word
 @media (pointer: coarse) {
   .close::after {
@@ -366,14 +407,9 @@
     gap: 64px;
   }
 
-  .slot:has([data-phone]) {
+  .slot:has([data-held]) {
     justify-self: center;
-    width: var(--phone-w);
-
-    .hit,
-    .empty {
-      border-radius: calc(var(--phone-w) * 0.167);
-    }
+    width: var(--held-w);
   }
 
   .name {

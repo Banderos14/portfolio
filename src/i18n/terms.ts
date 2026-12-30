@@ -84,6 +84,7 @@ export const terms: Record<Lang, Terms> = {
         title: 'The projects you can try',
         parts: [
           'The sites shown here are working copies for demonstration. In the theatre project the account, the visitors and the payments are invented: nothing you book there is a real order. Please do not enter real personal or payment data in them.',
+          'Some of them load maps and fonts from Google, or pictures and films from the project’s own site. Those servers then see your IP address, as on any other site.',
         ],
       },
       {
@@ -177,6 +178,7 @@ export const terms: Record<Lang, Terms> = {
         title: 'Les projets à essayer',
         parts: [
           'Les sites présentés ici sont des copies de démonstration. Dans le projet du théâtre, le compte, les visiteurs et les paiements sont inventés : rien de ce que vous y réservez n’est une vraie commande. Merci de ne pas y saisir de vraies données personnelles ou de paiement.',
+          'Certains chargent des cartes et des polices de Google, ou des images et des films depuis le site du projet. Ces serveurs voient alors votre adresse IP, comme sur tout autre site.',
         ],
       },
       {
@@ -270,6 +272,7 @@ export const terms: Record<Lang, Terms> = {
         title: 'Проекты, которые можно попробовать',
         parts: [
           'Сайты здесь открываются как рабочие копии для показа. В проекте театра аккаунт, зрители и оплата выдуманы: ничего из того, что вы там забронируете, не станет настоящим заказом. Пожалуйста, не вводите в них настоящие личные и платёжные данные.',
+          'Некоторые из них загружают карты и шрифты Google или картинки и видео с сайта самого проекта. Эти серверы видят ваш IP-адрес, как и на любом другом сайте.',
         ],
       },
       {

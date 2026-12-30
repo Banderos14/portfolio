@@ -6,9 +6,9 @@
   position: relative;
   aspect-ratio: 16 / 9;
 
-  // the site as a phone shows it, in the phone (PhoneShell)
+  // the site as a phone or a tablet shows it, in the drawing of it (DeviceShell)
   &[data-tall] {
-    aspect-ratio: 424 / 894;
+    aspect-ratio: var(--held-shape);
 
     &::before {
       display: none;

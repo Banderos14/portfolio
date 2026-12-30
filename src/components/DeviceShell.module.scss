@@ -1,9 +1,9 @@
-// The body is 424x894 of its own points, the glass 402x872 with corners of 60, the strip with the clock 58 high (fruit-reel/reel/phone.mjs).
+// The phone. Its body is 424x894 of its own points, the glass 402x872 with corners of 60, the strip with the clock 58 high (fruit-reel/reel/phone.mjs).
 @function pt($n) {
   @return calc(#{$n} / 424 * 100cqw);
 }
 
-.phone {
+.device {
   position: absolute;
   inset: 0;
   container-type: inline-size;
@@ -79,5 +79,65 @@
     max-width: none;
     object-fit: cover;
     object-position: top;
+  }
+}
+
+// The tablet. Its body is 876x1252 of its own points, the glass 834x1210 with corners of 21, the strip with the clock 30 high: an iPad Pro of 11 inches,
+// drawn as in the live block (LiveFrame).
+@function pad($n) {
+  @return calc(#{$n} / 876 * 100cqw);
+}
+
+.device[data-pad] {
+  // the band of metal, lit from the upper left, and the black edge of the glass in it
+  &::before {
+    inset: 0;
+    border-radius: 4.795% / 3.355%;
+    background: linear-gradient(128deg, #fbfaf8, #c9c6c1 7%, #8e8b87 20%, #d9d6d1 36%, #a5a29d 50%, #77746f 66%, #b9b6b1 82%, #efedea 94%, #a09d98);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: pad(3);
+    border-radius: pad(39);
+    background: #040404;
+  }
+
+  .glass {
+    inset: pad(21);
+    z-index: 1;
+    border-radius: pad(21);
+
+    &::after {
+      bottom: pad(8);
+      width: pad(230);
+      height: pad(6);
+      border-radius: pad(3);
+    }
+  }
+
+  .status {
+    grid-template-columns: 1fr auto;
+    height: pad(30);
+    padding: 0 pad(24);
+    font-size: var(--fs-pad-clock);
+
+    span {
+      justify-self: start;
+    }
+
+    i {
+      display: none;
+    }
+
+    svg {
+      width: pad(78);
+      height: pad(14);
+    }
+  }
+
+  .screen {
+    inset: pad(30) 0 0;
   }
 }

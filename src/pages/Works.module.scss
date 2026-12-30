@@ -84,3 +84,15 @@
     padding-inline: max(32px, calc((100vw - 1600px) / 2));
   }
 }
+
+// A tablet on its side is low, and the iPad of an open project is tall: it begins higher.
+@media (hover: none) and (min-width: 701px) and (min-height: 600px) and (orientation: landscape) {
+  .head {
+    padding-top: 104px;
+    padding-bottom: 40px;
+  }
+
+  .title {
+    font-size: var(--fs-xl);
+  }
+}

@@ -40,8 +40,8 @@
   background: var(--accent);
 }
 
-// on the drawn phone: in the middle, clear of its round corners and of the line at its foot
-:global([data-phone]) .place {
-  bottom: calc(var(--phone-w) * 0.085);
+// on the drawn phone or tablet: in the middle, clear of its round corners and of the line at its foot
+:global([data-held]) .place {
+  inset: 0 0 var(--held-foot);
   justify-content: center;
 }

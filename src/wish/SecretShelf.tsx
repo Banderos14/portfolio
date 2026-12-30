@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type MutableRefObject, type RefOb
 import { useFrame, useLoader, useThree } from '@react-three/fiber';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { Color, DoubleSide, Euler, Group, LatheGeometry, Matrix4, Mesh, MeshStandardMaterial, Quaternion, RingGeometry, TorusGeometry, Vector2, Vector3, type Material, type Texture } from 'three';
+import type { Held } from '@/components/screens';
 import { asset } from '@/data/projects';
 import { canvas, loadImage, tex } from './canvas';
 import { lidShape, tabShape } from './canParts';
@@ -30,6 +31,8 @@ const PAPER = '#eadbb8';
 // A phone's picture ends right beside the can, so there the rack hangs behind it, over its lid, on two ropes from the ceiling.
 // (to the left of its middle: the straw leans to the right and would hide the count on the plate)
 const HUNG = { x: -0.62, y: 1.16, z: -3.9, size: 0.94 };
+// an upright tablet's camera stands nearer, and the rack must still be whole in the picture
+const PAD_SIZE = 0.76;
 const ROPES = [-1.42, 1.42];
 
 const spot = new Vector3();
@@ -219,8 +222,8 @@ interface Props {
   picked: string | null;
   onPick: (id: string | null) => void;
   tagRef: RefObject<HTMLElement>;
-  /** On a phone: it hangs over the counter and does not stand on it. */
-  hung: boolean;
+  /** On a phone or an upright tablet: it hangs over the counter and does not stand on it. */
+  hung: Held | null;
 }
 
 export function SecretShelf({ tRef, shelf, gold, shadow, picked, onPick, tagRef, hung }: Props) {
@@ -320,7 +323,7 @@ export function SecretShelf({ tRef, shelf, gold, shadow, picked, onPick, tagRef,
     </>
   );
   return (
-    <group position={hung ? [X_C + HUNG.x, HUNG.y, HUNG.z] : [x, FLOOR, -2.9]} rotation={[0, hung ? 0 : -0.28, 0]} scale={hung ? HUNG.size : 1}>
+    <group position={hung ? [X_C + HUNG.x, HUNG.y, HUNG.z] : [x, FLOOR, -2.9]} rotation={[0, hung ? 0 : -0.28, 0]} scale={hung === 'pad' ? PAD_SIZE : hung ? HUNG.size : 1}>
       {hung && (
         <>
           <mesh position={[0, -0.06, 0.02]}>

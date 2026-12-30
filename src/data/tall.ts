@@ -1,6 +1,6 @@
 import { asset } from './projects';
 
-// How the sites look on a phone, for whoever visits on one: slow films and pictures of their first moment, both made
+// How the sites look on a phone and on a tablet, for whoever visits on one: slow films and pictures of their first moment, both made
 // by fruit-reel/capture/cards.mjs. BearlyCopy is a Mac app and keeps its wide picture.
 const FILMS = new Set(['tete_a_tete', 'soloway', 'nice_gadgets', 'nice_cafe', 'coffee_shop', 'mibike']);
 /** The colour of each site along its top edge: the strip with the clock goes on in it. */
@@ -15,6 +15,9 @@ const BARS: Record<string, string> = {
   game_2048: '#fbf8ef',
 };
 
+/** Where a tablet's page begins in another colour. */
+const PAD_BARS: Record<string, string> = { mibike: '#252827' };
+
 export interface Tall {
   image: string;
   srcSet: string;
@@ -23,9 +26,11 @@ export interface Tall {
   film?: string;
 }
 
-export function tallOf(slug: string): Tall | null {
-  const bar = BARS[slug];
+export function tallOf(slug: string, held: 'phone' | 'pad' = 'phone'): Tall | null {
+  const bar = held === 'pad' ? (PAD_BARS[slug] ?? BARS[slug]) : BARS[slug];
   if (!bar) return null;
-  const image = asset(`/img/tall/${slug}.webp`);
-  return { image, srcSet: `${asset(`/img/tall/${slug}-sm.webp`)} 780w, ${image} 1206w`, bar, film: FILMS.has(slug) ? `/video/tall/${slug}` : undefined };
+  const at = held === 'pad' ? `tall/pad/${slug}` : `tall/${slug}`;
+  const [small, large] = held === 'pad' ? [834, 1250] : [780, 1206];
+  const image = asset(`/img/${at}.webp`);
+  return { image, srcSet: `${asset(`/img/${at}-sm.webp`)} ${small}w, ${image} ${large}w`, bar, film: FILMS.has(slug) ? `/video/${at}` : undefined };
 }

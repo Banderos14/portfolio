@@ -139,10 +139,60 @@
   .row:nth-child(n) .picture {
     width: 100%;
 
-    &:has([data-phone]) {
-      justify-self: center;
-      width: var(--phone-w);
+  }
+}
+
+// on the drawn phone or tablet it is only as wide as that
+@media (hover: none) {
+  .row:nth-child(n) .picture:has([data-held]) {
+    justify-self: center;
+    width: min(100%, var(--held-w));
+  }
+}
+
+// An upright tablet: the iPad in the middle of the page, under it a fine line with the number, what it was and when, then the name on the left and
+// the story on the right.
+@media (hover: none) and (min-width: 701px) and (min-height: 600px) and (orientation: portrait) {
+  .rows {
+    gap: 128px;
+  }
+
+  .row:nth-child(n) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+
+    .picture {
+      order: 0;
     }
+  }
+
+  .words {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 16px 32px;
+
+    > * {
+      grid-column: 2;
+    }
+  }
+
+  .top {
+    grid-column: 1 / -1;
+
+    p {
+      width: 100%;
+      padding-top: 14px;
+      border-top: 1px solid var(--work-edge);
+    }
+
+    p span:last-child {
+      margin-left: auto;
+    }
+  }
+
+  .name {
+    grid-row: 2 / span 3;
+    grid-column: 1;
+    text-wrap: balance;
   }
 }
 
