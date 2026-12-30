@@ -24,7 +24,7 @@ const ZOOM_END = 1;
 const STEP = 1.6;
 // There the block comes up with the word whole in the middle of it and nothing moving but the page. Once it stands, the word grows over GROWS of the way,
 // and the screen goes right into the stem of the R until there is nothing but the film.
-const GROWS = 0.74;
+const GROWS = 0.62;
 const SOFT = 0.22; // of that way at either end: the word sets out and arrives gently, and in between it grows by the same share with every point of the page
 /** 0 to 1, gathering speed over `SOFT`, even after that, and slowing down over the last `SOFT`. */
 const evenly = (u: number) => {
@@ -33,14 +33,18 @@ const evenly = (u: number) => {
   if (u > 1 - SOFT) return 1 - (top * (1 - u) * (1 - u)) / (2 * SOFT);
   return top * (u - SOFT / 2);
 };
-// A finger moves the page in jerks. The word follows it as something with a weight would, on a spring that never swings over: a flick is played as one
-// movement. It never trails by more than the rest of the way after the zoom, so it is always through before the film leaves.
-const WEIGHT = 90; // ms
+// A finger moves the page in jerks, and let go it throws the page across the whole block in a third of a second. So it is the size of the word that is
+// led, not the page: on a spring that never swings over, and never quicker than an eye can follow. Moved slowly, the word goes with the finger; thrown,
+// it grows a little quicker the further it is behind, evenly and to the end, and is through as the film leaves.
+const WEIGHT = 40; // ms: a finger must not feel it
+const QUICKEST = 0.002; // of the whole zoom in a ms
+const HURRY = 0.0016; // and so much more when it is all of it behind
+const PUSH = 0.000012; // the most its speed may gain in a ms: thrown, it still sets out gently
 // of each sheet's time, the last part in which the next one comes up over it: their edges are not equally sharp, and a cut from one to the other is seen
 const BLEND = 0.35;
 // The film has white pictures too, and a word cut out of white paper is not to be read on them: so it is darkened while the word is still a word.
 const DIMMED = 0.6;
-const CLEARS = 0.5;
+const CLEARS = 0.62; // of the zoom
 
 /**
  * Pinned reel. A huge "WORK" is a window onto the project video. As you scroll the word grows towards the stem of
@@ -111,24 +115,33 @@ export function Reel() {
     // the header stands on the film: its name turns light (Header)
     let under = false;
     const tell = () => document.documentElement.toggleAttribute('data-film', !!stack.current && under && shown < 0);
-    const apply = (v: number) => {
-      // The stem reaches every screen edge at 88% of the zoom range, so the sheet is gone before the range ends.
+    /** The stem is brought to the middle of the screen on the way in, as if one walked up to it: how far aside it is at this size of the word. */
+    const aside = (s: number) => (g.mid - g.cx) * ((1 - 1 / s) / (1 - 1 / g.max));
+    /** How far the zoom should be at this point of the page. */
+    const wanted = (v: number) => {
       const way = Math.min(Math.max(v / (touch ? GROWS : ZOOM_END * 0.88), 0), 1);
-      const k = touch ? evenly(way) : way;
+      return touch ? evenly(way) : way;
+    };
+    // how far it is
+    let at = wanted(p.get());
+    const apply = (k: number) => {
+      // The stem reaches every screen edge at 88% of the zoom range, so the sheet is gone before the range ends.
       const s = Math.exp(k * Math.log(g.max));
-      if (dim.current) dim.current.style.opacity = String(DIMMED * (1 - Math.min(Math.max(v / CLEARS, 0), 1)));
+      if (dim.current) dim.current.style.opacity = String(DIMMED * (1 - Math.min(Math.max(k / CLEARS, 0), 1)));
       zoomRef.current?.setAttribute('transform', `translate(${g.cx} ${g.cy}) scale(${s}) translate(${-g.cx} ${-g.cy})`);
       if (sheet.current) sheet.current.style.display = k >= 1 ? 'none' : '';
       // a phone: the sheet drawn for the nearest smaller size of the word, only enlarged from there, and over it, in time, the next one
       const step = Math.log(s) / Math.log(STEP) + 1e-6;
       const on = k >= 1 ? -1 : Math.min(sheets.length - 1, Math.floor(step));
       const over = on < 0 || on + 1 >= sheets.length ? 0 : Math.max(0, (step - on - (1 - BLEND)) / BLEND);
-      // the stem is brought to the middle of the screen on the way in, as if one walked up to it
-      const aside = touch ? (g.mid - g.cx) * ((1 - 1 / s) / (1 - 1 / g.max)) : 0;
       const lay = (n: number, opacity: number) => {
         const sheetOf = sheets[n];
         if (!sheetOf) return;
-        if (opacity) sheetOf.style.transform = `translate3d(${aside.toFixed(2)}px, 0, 0) scale(${(s / STEP ** n).toFixed(5)})`;
+        // it is drawn with the stem where it belongs at its own size, so it only has to go the little way from there, and never bares an edge of the film
+        if (opacity) {
+          const larger = s / STEP ** n;
+          sheetOf.style.transform = `translate3d(${(aside(s) - aside(STEP ** n) * larger).toFixed(2)}px, 0, 0) scale(${larger.toFixed(5)})`;
+        }
         sheetOf.style.opacity = String(opacity);
       };
       if (on >= 0) {
@@ -160,7 +173,7 @@ export function Reel() {
         pen.fillRect(0, 0, c.width, c.height);
         pen.globalCompositeOperation = 'destination-out';
         pen.scale(c.width / vw, c.height / vh);
-        pen.translate(g.cx, g.cy);
+        pen.translate(g.cx + aside(STEP ** i), g.cy);
         pen.scale(STEP ** i, STEP ** i);
         pen.translate(g.x0 - g.cx, g.base - g.cy);
         pen.scale(g.r, g.r);
@@ -193,7 +206,8 @@ export function Reel() {
       if (size !== `${vw}x${vh}`) draw(vw, vh);
       size = `${vw}x${vh}`;
       wordRef.current?.setAttribute('transform', `translate(${x0} ${base}) scale(${r})`);
-      apply(p.get());
+      if (!touch) at = wanted(p.get());
+      apply(at);
     };
     measure();
     // also tells when the page comes back from behind another one
@@ -201,20 +215,22 @@ export function Reel() {
     const cover = stack.current ?? sheet.current?.ownerSVGElement;
     if (cover) box.observe(cover);
     let raf = 0;
-    let at = p.get();
     let last = 0;
     let speed = 0;
     const follow = (now: number) => {
       let dt = Math.min(now - last, 50);
       last = now;
-      const to = p.get();
+      const to = wanted(p.get());
       // in small steps, so that a frame that came late does not change the way it moves
       for (; dt > 0; dt -= 4) {
         const h = Math.min(dt, 4);
-        speed += ((to - at) / (WEIGHT * WEIGHT) - (2 * speed) / WEIGHT) * h;
-        at += speed * h;
+        const push = (to - at) / (WEIGHT * WEIGHT) - (2 * speed) / WEIGHT;
+        // (slowing down it is free to be as quick as it must)
+        speed += (push * speed < 0 ? push : Math.min(Math.max(push, -PUSH), PUSH)) * h;
+        const most = QUICKEST + HURRY * Math.abs(to - at);
+        speed = Math.min(Math.max(speed, -most), most);
+        at = Math.min(Math.max(at + speed * h, 0), 1);
       }
-      if (to - at > 1 - GROWS) at = to - (1 - GROWS);
       const done = Math.abs(to - at) < 0.0002 && Math.abs(speed) < 0.000004;
       if (done) {
         at = to;
@@ -224,7 +240,7 @@ export function Reel() {
       raf = done ? 0 : requestAnimationFrame(follow);
     };
     const off = p.on('change', (v) => {
-      if (!touch) return apply(v);
+      if (!touch) return apply((at = wanted(v)));
       if (raf) return;
       last = performance.now();
       raf = requestAnimationFrame(follow);
