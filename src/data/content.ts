@@ -10,8 +10,8 @@ export const socials = [
 ] as const;
 
 export const hero = {
-  title: ['I build websites where people', 'book, buy and pay online.'],
-  sub: 'Full-stack engineer, frontend-focused. I make landing pages, online shops and CRM systems that are easy and pleasant to use, not just nice to look at.',
+  title: ['I design and build', 'web products.'],
+  sub: 'Full-stack engineer, frontend-focused. I make landing pages, online shops and CRM systems. Open to joining a team and to individual projects.',
 };
 
 
