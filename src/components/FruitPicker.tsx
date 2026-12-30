@@ -9,7 +9,7 @@ import styles from './FruitPicker.module.scss';
 
 // The hint comes once the first screen has settled, stays long enough to be read twice, and is gone for good.
 const HINT_IN = 1300;
-const HINT_OUT = HINT_IN + 4600;
+const HINT_OUT = HINT_IN + 6600;
 
 // The words come and go letter by letter, each a soft puff: they condense out of the air, and later evaporate upwards.
 const letter = {

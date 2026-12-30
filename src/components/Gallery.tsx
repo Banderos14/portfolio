@@ -96,7 +96,6 @@ export function Gallery({ project, all }: { project: Project; all: boolean }) {
         <dialog
           ref={box}
           className={styles.viewer}
-          data-cursor-rim
           aria-label={item.caption}
           onClose={() => setAt(null)}
           onClick={(e) => e.target === e.currentTarget && box.current?.close()}

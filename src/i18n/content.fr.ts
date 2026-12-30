@@ -2,8 +2,8 @@ import type { ContentOverlay } from './content';
 
 export const fr: ContentOverlay = {
   hero: {
-    title: ['Des sites qui continuent', 'de fonctionner après le lancement.'],
-    sub: 'Développeur full-stack, orienté frontend. Je construis des produits web, de la maquette au paiement, et je reste après le lancement.',
+    title: ['Des sites fraîchement pressés,', '100 % design et code.'],
+    sub: 'Développeur full-stack, orienté frontend. Je crée des landing pages, des boutiques en ligne et des systèmes CRM simples et agréables à utiliser, pas seulement beaux à regarder.',
   },
   manifesto: [['LE', 'CODE', 'EST'], ['UNE', 'DÉCISION'], ['SUR', 'UN', 'PROBLÈME'], ['DE', 'PRODUIT']],
   services: {
@@ -23,7 +23,7 @@ export const fr: ContentOverlay = {
     },
     admin: {
       title: 'Systèmes CRM et comptes',
-      problem: 'Une équipe qui vit dans des tableurs.',
+      problem: 'Une équipe qui vit dans un seul espace, pas dans des tableurs.',
       detail:
         'Un CRM pensé pour la façon dont l’équipe travaille : les clients et leur historique, les réservations, le contrôle à l’entrée, les filtres et les newsletters au même endroit, sans avoir à appeler un développeur. Chacun se connecte avec son rôle et ne voit que ce qui le concerne. Les règles sont appliquées côté serveur, on ne peut donc pas les contourner depuis le navigateur.',
       tags: ['Système CRM', 'Connexion et rôles', 'Newsletters'],
@@ -39,7 +39,7 @@ export const fr: ContentOverlay = {
       title: '3D et animation',
       problem: 'Un site qui ressemble à tous les autres.',
       detail:
-        'Des modèles préparés dans Blender et animés dans le navigateur avec Three.js, et un mouvement qui guide le regard au lieu de gêner. Dans SAVVA, un grain de café tourne derrière toute la page ; sur la page Souhait d’ici, un fruit est pressé en canette. Pour ceux qui demandent moins d’animations à leur appareil, tout reste calme.',
+        'Des modèles préparés dans Blender et animés dans le navigateur avec Three.js, et un mouvement qui guide le regard au lieu de gêner. On le voit directement sur ce site : sur la page Souhait, un fruit est pressé en canette. Et sur le site SAVVA, un grain de café tourne derrière toute la page. Pour ceux qui demandent moins d’animations à leur appareil, tout reste calme.',
       tags: ['Three.js', 'Blender', 'Animation'],
     },
     multilingual: {
@@ -59,16 +59,16 @@ export const fr: ContentOverlay = {
   },
   about: {
     title: ['Un seul développeur, du', 'brief au lancement.'],
-    intro: ['Je suis Anton Shyshenko,', 'développeur full-stack.'],
+    intro: 'Je suis Anton Shyshenko, développeur full-stack.',
     blocks: {
       profile: [
-        'Je suis développeur full-stack, orienté frontend, j’ai 22 ans et je suis né en Ukraine. Je termine un master en informatique et, en parallèle, un programme full-stack à Mate Academy. J’ai commencé très tôt à travailler sur de vrais projets, pour apprendre ce que les cours et les livres n’enseignent pas : des exigences qui changent sans cesse, de vrais utilisateurs et la responsabilité d’un produit après son lancement. J’ai deux projets commerciaux. Le premier est la plateforme du Tête-à-Tête, un théâtre à Nice. Le second est le site de Soloway, un atelier et une école d’art, actuellement en développement.',
+        'Je suis développeur full-stack, orienté frontend, j’ai 22 ans et je suis né en Ukraine. Je termine un master en informatique et, en parallèle, j’achève déjà un programme full-stack à Mate Academy. J’ai commencé très tôt à travailler sur de vrais projets, pour apprendre ce que les cours et les livres n’enseignent pas : des exigences qui changent sans cesse, de vrais utilisateurs et la responsabilité d’un produit après son lancement. À ce jour, j’ai deux projets commerciaux. Le premier est la plateforme du Tête-à-Tête, un théâtre à Nice. Le second est le site de Soloway, un atelier, une école d’art et une école en ligne, actuellement en développement.',
       ],
       product: [
         'Je voulais de l’expérience sur de vrais projets, alors j’ai commencé à construire et à maintenir des produits web commerciaux : des pages d’atterrissage aux systèmes CRM que des équipes utilisent chaque jour. Je prends en général un projet de bout en bout, de la conception et la mise en page jusqu’au paiement et au lancement. Le plus important est la plateforme du Tête-à-Tête, un théâtre à Nice. Les spectateurs réservent et paient en ligne et reçoivent des billets avec un code QR. L’équipe gère réservations, contrôle d’entrée et newsletters depuis un seul CRM. Le système compte déjà plus de 250 utilisateurs inscrits et plus de 200 réservations, les ventes de billets ont été multipliées par 2,5 (de mi-août à décembre 2026) et le site a remboursé le coût des spectacles en six mois.',
       ],
       direction: [
-        'Ce qui m’attire dans le frontend, ce n’est pas seulement le design, que j’aime depuis l’enfance et pour lequel j’ai ma propre vision de ce que doit être l’aspect et la sensation d’un produit. Je m’intéresse aussi au lien entre les choix techniques et la façon dont les gens utilisent réellement un site : ce que cherchent les visiteurs, où un parcours devient flou, et ce qu’ils comptent faire ensuite. Les vrais projets m’ont appris à regarder au-delà d’un seul écran, vers tout le chemin d’une personne sur le site, de la première visite jusqu’au résultat (par exemple : réservé, payé, billet reçu), et vers ce qui se passe après le lancement. Ce qui compte pour moi, ce n’est pas seulement que ce soit beau, mais de livrer un produit qui fonctionne et que les gens trouvent simple et agréable à utiliser.',
+        'Ce qui m’attire dans le frontend, ce n’est pas seulement le design, que j’aime depuis l’enfance et pour lequel j’ai ma propre vision de ce que doit être l’aspect et la sensation d’un produit. Je m’intéresse aussi au lien entre les choix techniques et la façon dont les gens utilisent réellement un site : ce que cherchent les visiteurs, où un parcours devient flou, et ce qu’ils comptent faire ensuite sur la page (où cliquer, quoi ouvrir). Les vrais projets m’ont appris à regarder au-delà d’un seul écran, vers tout le chemin d’une personne sur le site, de la première visite jusqu’au résultat (par exemple : réservé, payé, billet reçu), et vers ce qui se passe après le lancement. Ce qui compte pour moi, ce n’est pas seulement que ce soit beau, mais de livrer un produit qui fonctionne et que les gens trouvent simple et agréable à utiliser.',
         'À l’avenir, je veux connaître le backend aussi bien que le frontend. Je travaille déjà activement avec des agents IA et leurs différentes configurations en développement, et je veux y devenir encore meilleur : je crois que c’est l’avenir et que ces outils accélèrent nettement le travail. En même temps, je n’écris pas à l’aveugle avec l’IA : je surveille la sécurité, l’architecture et l’accessibilité, y compris pour les lecteurs d’écran, et je m’appuie sur les fondamentaux. Ensuite, je veux apprendre React Native, pour construire non seulement des sites, mais aussi des produits mobiles.',
       ],
     },

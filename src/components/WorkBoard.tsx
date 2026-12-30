@@ -123,6 +123,7 @@ function Stage({ project, still, leaving, onClose }: { project: Project; still: 
           <motion.div data-words className={styles.hint} {...ARRIVE} transition={{ ...SOFT, delay: 0.8 }}>
             {narrow && devices}
             <span>{t(site.mac ? (touch ? 'live.macTouch' : 'live.mac') : site.game ? (touch ? 'live.playTouch' : 'live.play') : touch ? 'live.hintTouch' : 'live.hint')}</span>
+            {site.test && <span>{t('live.test')}</span>}
           </motion.div>
         )}
       </div>

@@ -97,6 +97,7 @@ export const ui = {
   'live.site': { en: '{title}, the site itself', fr: '{title}, le site lui-même', ru: '{title}, сам сайт' },
   'live.hint': { en: 'This is the working site. Scroll it and press anything', fr: 'C’est le vrai site. Faites défiler et cliquez où vous voulez', ru: 'Это рабочий сайт. Листайте и нажимайте прямо здесь' },
   'live.hintTouch': { en: 'This is the working site. Tap it, then scroll', fr: 'C’est le vrai site. Touchez-le, puis faites défiler', ru: 'Это рабочий сайт. Коснитесь его и листайте' },
+  'live.test': { en: 'The account is a test one: change anything, the real site stays as it is', fr: 'Le compte est un compte de test : modifiez tout, le vrai site ne change pas', ru: 'Аккаунт тестовый: меняйте что угодно, на настоящем сайте ничего не сохранится' },
   'live.mac': { en: 'The app itself on a MacBook. Watch, or point at the notch and press anything', fr: 'L’app elle-même sur un MacBook. Regardez, ou survolez l’encoche et cliquez', ru: 'Приложение на MacBook. Смотрите или наведите на вырез и нажимайте' },
   'live.macTouch': { en: 'The app itself on a MacBook. Watch, or tap the notch and press anything', fr: 'L’app elle-même sur un MacBook. Regardez, ou touchez l’encoche', ru: 'Приложение на MacBook. Смотрите или нажмите на вырез' },
   'live.play': { en: 'Play right here: the first arrow starts the game', fr: 'Jouez ici même : la première flèche lance la partie', ru: 'Играйте прямо здесь: первая же стрелка начнёт игру' },
@@ -137,10 +138,11 @@ export const ui = {
   // services
   'services.title': { en: 'Start where you are', fr: 'Partez de là où vous êtes', ru: 'Начните с того, что есть' },
   'services.lede': {
-    en: 'People rarely come just for “a website”. They come because bookings are still done by hand, the team lives in spreadsheets, or visitors leave without understanding what is on offer. Open the line that sounds like you: what I do about it, and where I have already done it.',
-    fr: 'On vient rarement juste pour « un site web ». On vient parce que les réservations se font encore à la main, que l’équipe vit dans des tableurs ou que les visiteurs repartent sans avoir compris ce qu’on leur propose. Ouvrez la ligne qui vous ressemble : ce que je fais, et où je l’ai déjà fait.',
-    ru: 'Просто за «сайтом» приходят редко. Приходят, потому что бронирование до сих пор ведётся вручную, команда живёт в таблицах или посетители уходят, так и не поняв, что им предлагают. Откройте строку, которая похожа на вашу ситуацию: что я с этим делаю и где уже сделал.',
+    en: 'The word “website” has long meant more than a landing page. It is also a CRM system, online booking, a shop. People want something new and modern, and a site they can run themselves: see requests, look after clients, change what is on the page. Open the line that sounds like you: what I do about it, and where I have already done it.',
+    fr: 'Le mot « site » ne veut plus dire seulement une landing page. C’est aussi un CRM, une réservation en ligne, une boutique. On veut quelque chose de neuf et de moderne, et un site que l’on gère soi-même : voir les demandes, suivre ses clients, changer le contenu. Ouvrez la ligne qui vous ressemble : ce que je fais, et où je l’ai déjà fait.',
+    ru: 'Слово «сайт» давно означает не только лендинг. Это и CRM-система, и онлайн-бронирование, и магазин. Людям хочется нового и современного, а ещё чтобы сайтом можно было управлять самим: видеть заявки, вести клиентов, менять содержимое. Откройте строку, которая похожа на вашу ситуацию: что я с этим делаю и где уже сделал.',
   },
+  'services.here': { en: 'Wish, on this site', fr: 'Souhait, sur ce site', ru: '«Желание» на этом сайте' },
   'services.proof': { en: 'Already done:', fr: 'Déjà réalisé :', ru: 'Уже сделано:' },
 
   // proof
@@ -192,6 +194,9 @@ export const ui = {
   'contact.emailPh': { en: 'Your email', fr: 'Votre e-mail', ru: 'Ваша почта' },
   'contact.link': { en: 'Link, if you have one', fr: 'Lien, si vous en avez un', ru: 'Ссылка, если есть' },
   'contact.linkPh': { en: 'Figma file, current site or a project', fr: 'Fichier Figma, site actuel ou projet', ru: 'Файл Figma, нынешний сайт или проект' },
+  'contact.attach': { en: 'Attach files', fr: 'Joindre des fichiers', ru: 'Прикрепить файлы' },
+  'contact.fileDrop': { en: 'Remove {name}', fr: 'Retirer {name}', ru: 'Убрать {name}' },
+  'contact.fileLimit': { en: 'Up to 5 files, 5 MB each.', fr: 'Jusqu’à 5 fichiers, 5 Mo chacun.', ru: 'До 5 файлов, каждый до 5 МБ.' },
   'contact.message': { en: 'Message', fr: 'Message', ru: 'Сообщение' },
   'contact.messagePh': { en: 'What should the new site do better?', fr: 'Que doit faire de mieux le nouveau site ?', ru: 'Что новый сайт должен делать лучше?' },
   'contact.consent': {
@@ -205,6 +210,11 @@ export const ui = {
   'contact.submit': { en: 'Start the conversation', fr: 'Lancer la conversation', ru: 'Начать разговор' },
   'contact.sending': { en: 'Sending…', fr: 'Envoi…', ru: 'Отправляю…' },
   'contact.sent': { en: 'Sent. I’ll reply by email.', fr: 'Envoyé. Je répondrai par e-mail.', ru: 'Отправлено. Отвечу на почту.' },
+  'contact.sentNoFiles': {
+    en: 'Your message is sent, but the files did not go through. Please send them to {email}.',
+    fr: 'Votre message est envoyé, mais pas les fichiers. Envoyez-les à {email}.',
+    ru: 'Сообщение отправлено, а файлы не прошли. Пришлите их, пожалуйста, на {email}.',
+  },
   'contact.failed': {
     en: 'It didn’t go through. Try again, or write to {email}.',
     fr: 'L’envoi a échoué. Réessayez ou écrivez à {email}.',
@@ -220,11 +230,11 @@ export const ui = {
   'footer.talk': { en: 'LET’S TALK', fr: 'PARLONS-EN', ru: 'ПОГОВОРИМ' },
   'footer.lookMeUp': { en: 'Look me up on AI', fr: 'Cherchez-moi sur une IA', ru: 'Найдите меня через ИИ' },
   'footer.note1': {
-    en: 'Opens your own assistant with a review prompt about Anton: what is verified, what is a claim, what to ask him directly.',
-    fr: 'Ouvre votre propre assistant avec une demande d’analyse sur Anton : ce qui est vérifié, ce qui est déclaratif, ce qu’il faut lui demander directement.',
-    ru: 'Откроет вашего ассистента с запросом об Антоне: что подтверждено, что лишь заявлено и что спросить у него напрямую.',
+    en: 'Opens your own assistant with a question about me: what is verified, what is only a claim, and what to ask me directly.',
+    fr: 'Ouvre votre propre assistant avec une question sur moi : ce qui est vérifié, ce qui est seulement déclaré et ce qu’il faut me demander directement.',
+    ru: 'Откроет вашего ассистента с запросом обо мне: что подтверждено, что лишь заявлено и что спросить у меня напрямую.',
   },
-  'footer.note2': { en: 'His public facts only, nothing invented.', fr: 'Uniquement des faits publics, rien d’inventé.', ru: 'Только открытые факты, ничего выдуманного.' },
+  'footer.note2': { en: 'Public facts only, nothing invented.', fr: 'Uniquement des faits publics, rien d’inventé.', ru: 'Только открытые факты, ничего выдуманного.' },
   'footer.social': { en: 'Social Media', fr: 'Réseaux sociaux', ru: 'Соцсети' },
   'footer.reply': { en: 'Reply within a few hours', fr: 'Réponse sous quelques heures', ru: 'Отвечаю в течение нескольких часов' },
   'footer.role': { en: 'Full-stack engineer, frontend-focused · Web designer', fr: 'Développeur full-stack, orienté frontend · Designer web', ru: 'Full-stack инженер, больше фронтенд · Веб-дизайнер' },

@@ -184,10 +184,16 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  // two lines of one note stand close; beside each other they keep their distance
+  gap: 2px 14px;
   margin: 14px 0 0;
   font-size: var(--fs-xs);
   line-height: 1.4;
+
+  // the switches of the devices, on a phone
+  > div {
+    margin-bottom: 12px;
+  }
 
   > span {
     color: var(--work-dim);

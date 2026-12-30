@@ -1,1 +1,0 @@
-import{f as e}from"./index-Cw1LOo9x.js";function t(t,n){let r=String(t.showTitle??``).trim(),i=t.showId?e[t.showId]:void 0;return n===`RU`?r||i?.title||``:i?.titleFR||String(t.showTitleFR??``).trim()||r||``}export{t};

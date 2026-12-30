@@ -3,67 +3,55 @@ import type { FruitId } from '@/theme/fruits';
 import { aheadOf, bitOf, blowBubbles, juiceFor, strewBits, surfaceAt, writeWord, type Juice } from './wipe/drips';
 
 /**
- * The page wipe: the fruit's juice runs down the screen and ends in uneven, fat-bellied drips, with a few bits of the fruit and bubbles
- * in it (wipe/drips). It comes in three sheets, one behind another, each a shade lighter than the one before it, like the juice in the
- * letters of LET'S TALK. They are flat shapes set out once and only slid along, so they cost next to nothing to paint.
- *
- * `cover` pours the juice over the screen, `reveal` lets it run off the bottom. Each returns a promise.
+ * The opening's juice, painted on a canvas because its surface is alive: it fills the screen like a glass and slides off the top.
+ * (The juice between two pages, with its drips, is JuicePass.)
  */
-export type Flow = 'down' | 'up';
 export interface WipeHandle {
-  /** Which way the juice runs: 'down' from the top, 'up' from the bottom. */
-  cover: (ms?: number, dir?: Flow) => Promise<void>;
-  reveal: (ms?: number) => Promise<void>;
-  /** The opening: juice rises from the bottom like a glass filling, with a calm, living surface (no fingers). */
+  /** Juice rises from the bottom like a glass filling, with a calm, living surface (no fingers). */
   rise: (to: number, ms: number, accelerate?: boolean) => Promise<void>;
-  /** The opening's ending: the whole juice, with the word on it, slides up and off the top of the screen. */
+  /** The ending: the whole juice, with the word on it, slides up and off the top of the screen. */
   exitUp: (ms: number) => Promise<void>;
   /** Keep the surface playing at its level until `until` has settled and at least `minMs` have passed. */
   hold: (until: Promise<unknown>, minMs: number) => Promise<void>;
-  /** Jump to fully covered (true) or fully clear (false). */
-  set: (covered: boolean) => void;
 }
 
 const easeSine = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * t); // the gentlest start and stop
-const easeIn = (t: number) => 0.5 * (t * t * (1.6 - 0.6 * t)) + 0.5 * easeSine(t); // gravity pulls it along, but it settles softly instead of stopping dead
 
-export const JuiceWipe = forwardRef<WipeHandle, { fruit: FruitId; z?: number; covered?: boolean; label?: string; under?: string }>(function JuiceWipe({ fruit, z = 1000, covered = false, label, under }, ref) {
+export const JuiceWipe = forwardRef<WipeHandle, { fruit: FruitId; z?: number; label?: string; under?: string }>(function JuiceWipe({ fruit, z = 1000, label, under }, ref) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const sheet = useRef<Juice | null>(null);
-  const state = useRef({ top: 0, bottom: covered ? 1 : 0, raf: 0, fruit, dir: 'down' as Flow, flat: false, exit: false });
+  const state = useRef({ bottom: 0, raf: 0, fruit, exit: false });
   state.current.fruit = fruit;
 
   const draw = () => {
     const c = canvas.current;
     const g = c?.getContext('2d');
     if (!c || !g) return;
-    const { top, bottom, dir, flat, exit, fruit: of } = state.current;
+    const { bottom: q, exit, fruit: of } = state.current;
     const W = c.width;
     const H = c.height;
     g.clearRect(0, 0, W, H);
-    const nothing = bottom <= 0 || top >= 1;
+    const nothing = q <= 0;
     c.style.visibility = nothing ? 'hidden' : 'visible';
     if (nothing) return;
     const css = getComputedStyle(document.documentElement);
     const s = (sheet.current ??= juiceFor(W, H));
-    // coming, the juice hangs from the side it comes from; leaving, it is the same pour turned over and run backwards on the other side
-    const leaving = top > 0;
-    const q = leaving ? 1 - top : bottom;
     const colour = (name: string) => css.getPropertyValue(name).trim();
     const [front, back, light] = [colour('--accent') || '#fb9526', colour('--accent-bright') || '#ffb257', colour('--accent-soft') || '#ffe4c2'];
     g.save();
-    if ((dir === 'up') !== leaving) {
+    // rising, it is the sheet turned over; leaving, it is upright
+    if (!exit) {
       g.translate(0, H);
       g.scale(1, -1);
     }
     g.translate(0, q * s.reach - s.room);
     g.lineWidth = Math.max(2, H * 0.0024);
     g.strokeStyle = light;
-    s.layers.forEach((layer, i) => {
+    s.layers.forEach((_, i) => {
       const last = i === s.layers.length - 1;
-      const { body, edge } = flat ? surfaceAt(s, i, q, W) : layer;
+      const { body, edge } = surfaceAt(s, i, q, W);
       g.save();
-      g.translate(0, aheadOf(i, q, H) * (flat ? 0.45 : 1));
+      g.translate(0, aheadOf(i, q, H) * 0.45);
       g.fillStyle = i === 0 ? back : front;
       g.fill(body);
       if (i === 1) {
@@ -78,11 +66,11 @@ export const JuiceWipe = forwardRef<WipeHandle, { fruit: FruitId; z?: number; co
       g.restore();
     });
     g.restore();
-    // the opening's juice takes the word and the bits away with it; between pages the bits are only drawn along a little
-    const gone = exit ? (bottom - 1) * s.reach : 0;
-    const drawn = flat ? 0 : (leaving ? top : bottom - 1) * H * 0.1 * (dir === 'up' ? -1 : 1);
-    strewBits(g, bitOf(of), W, H, top + (exit ? 1 : bottom), gone + drawn);
-    blowBubbles(g, W, H, top + (exit ? 1 : bottom), gone + drawn, light);
+    // leaving, it takes the word and the bits away with it
+    const gone = exit ? (q - 1) * s.reach : 0;
+    const at = exit ? 1 : q;
+    strewBits(g, bitOf(of), W, H, at, gone);
+    blowBubbles(g, W, H, at, gone, light);
     if (label) writeWord(g, label, W, H * 0.76 + gone, css.getPropertyValue('--ink').trim() || '#141414', under, W / window.innerWidth);
   };
 
@@ -107,34 +95,11 @@ export const JuiceWipe = forwardRef<WipeHandle, { fruit: FruitId; z?: number; co
   }, []);
 
   useImperativeHandle(ref, () => {
-    const run = (key: 'top' | 'bottom', ease: (t: number) => number, ms: number) =>
-      new Promise<void>((resolve) => {
-        const st = state.current;
-        const t0 = performance.now();
-        const tick = (now: number) => {
-          const t = Math.min(1, (now - t0) / ms);
-          st[key] = ease(t);
-          draw();
-          if (t < 1) st.raf = requestAnimationFrame(tick);
-          else resolve();
-        };
-        st.raf = requestAnimationFrame(tick);
-      });
     return {
-      cover: (ms = 420, dir = 'down') => {
-        cancelAnimationFrame(state.current.raf);
-        state.current.dir = dir;
-        state.current.top = 0;
-        state.current.bottom = 0;
-        return run('bottom', easeIn, ms);
-      },
       rise: (to, ms, accelerate = false) =>
         new Promise<void>((resolve) => {
           const st = state.current;
           cancelAnimationFrame(st.raf);
-          st.dir = 'up';
-          st.flat = true;
-          st.top = 0;
           const from = st.bottom;
           const t0 = performance.now();
           const tick = (now: number) => {
@@ -151,10 +116,7 @@ export const JuiceWipe = forwardRef<WipeHandle, { fruit: FruitId; z?: number; co
           const st = state.current;
           cancelAnimationFrame(st.raf);
           // fully covered now: the same sheet, upright, slides up; its lower edge is the living surface
-          st.dir = 'down';
-          st.flat = true;
           st.exit = true;
-          st.top = 0;
           st.bottom = 1;
           const t0 = performance.now();
           const tick = (now: number) => {
@@ -182,18 +144,6 @@ export const JuiceWipe = forwardRef<WipeHandle, { fruit: FruitId; z?: number; co
           };
           st.raf = requestAnimationFrame(tick);
         }),
-      reveal: (ms = 520) => {
-        cancelAnimationFrame(state.current.raf);
-        state.current.top = 0;
-        state.current.bottom = 1;
-        return run('top', easeSine, ms);
-      },
-      set: (isCovered) => {
-        cancelAnimationFrame(state.current.raf);
-        state.current.top = 0;
-        state.current.bottom = isCovered ? 1 : 0;
-        draw();
-      },
     };
   }, []);
 

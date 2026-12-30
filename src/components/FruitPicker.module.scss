@@ -55,8 +55,12 @@
 
 .hint {
   position: absolute;
-  inset: auto 0 0;
-  font-size: var(--fs-sm);
+  // wider than the fruits in most languages: centred under the middle one by its own width
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  font-size: var(--fs-xs);
   line-height: 24px;
   color: var(--ink-2);
   text-align: center;

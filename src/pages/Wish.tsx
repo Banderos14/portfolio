@@ -223,7 +223,7 @@ export default function Wish({ active = true }: { active?: boolean }) {
   };
 
   return (
-    <main className={styles.wish} data-cursor-rim>
+    <main className={styles.wish}>
       <WornSheet />
       {/* never set to 'visible': that would show the fruit through the hidden, prebuilt page, on top of another one */}
       <div ref={stage} className={styles.stage} style={fruitGone ? { visibility: 'hidden' } : undefined}>

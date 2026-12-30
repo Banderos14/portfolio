@@ -88,9 +88,7 @@ export function About() {
 
         <div className={styles.copy}>
           <motion.p className={styles.intro} {...reveal}>
-            {about.intro[0]}
-            <br />
-            {about.intro[1]}
+            {about.intro}
           </motion.p>
 
           <div className={styles.blocks}>

@@ -1,5 +1,5 @@
 // A frame keeps every move of the pointer over it to itself. The sites in the blocks are on this host, so they are asked to pass it on:
-// the portfolio's own cursor (Cursor.tsx) goes on over them.
+// the circle that goes after the pointer (Cursor.tsx) goes on over them.
 
 export interface Inside {
   x: number;
@@ -16,9 +16,11 @@ const followed = new WeakSet<Document>();
 export function followPointer(page: Document, own?: string) {
   if (followed.has(page) || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   followed.add(page);
-  const style = page.createElement('style');
-  style.textContent = `*,*::before,*::after{cursor:none!important}${own ? `${own}{display:none!important}` : ''}`;
-  page.head.append(style);
+  if (own) {
+    const style = page.createElement('style');
+    style.textContent = `${own}{display:none!important}*{cursor:auto!important}:is(${PRESSED}),:is(${PRESSED}) *{cursor:pointer!important}`;
+    page.head.append(style);
+  }
   let at: [number, number] | null = null;
   const tell = (x: number, y: number, target: Element | null) => {
     const frame = page.defaultView?.frameElement as HTMLIFrameElement | null | undefined;

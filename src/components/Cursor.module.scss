@@ -12,9 +12,10 @@
   background: none;
   color: inherit;
   pointer-events: none;
+  transition: opacity 0.3s;
 
   &[data-hidden] {
-    visibility: hidden;
+    opacity: 0;
   }
 }
 
@@ -26,80 +27,59 @@
   height: 0;
 }
 
-.mark {
-  position: absolute;
+.press {
+  transition: scale 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  &[data-down] {
+    scale: 0.9;
+  }
 }
 
-.dot,
-.ring,
-.bubble {
+.circle {
   position: absolute;
   display: grid;
   place-items: center;
+  border-radius: 999px;
+  color: var(--accent);
   translate: -50% -50%;
-  filter: drop-shadow(0 2px 4px var(--shadow));
-}
+  transition: color 0.3s;
 
-.dot {
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
-  background: var(--accent);
-  filter: none;
-  transition: background-color 0.4s var(--ease-out);
-}
-
-.ring {
-  box-sizing: border-box;
-  width: 56px;
-  height: 56px;
-  border: 2px solid var(--accent);
-  border-radius: 50%;
-  filter: none;
-  transition: border-color 0.4s var(--ease-out);
-}
-
-:global(body[data-cursor-rim]) {
-  .dot {
-    box-shadow: 0 0 0 2px var(--paper);
+  // the line round it, thicker on the ring
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid currentcolor;
+    border-radius: inherit;
   }
 
-  .ring {
-    box-shadow:
-      0 0 0 1.5px var(--paper),
-      inset 0 0 0 1.5px var(--paper);
+  &[data-mode='hover']::after {
+    border-width: 2px;
+  }
+
+  :global(body[data-cursor-ink]) & {
+    color: var(--ink);
   }
 }
 
-:global(body[data-cursor-ink]) {
-  .dot {
-    background: var(--ink);
-  }
-
-  .ring {
-    border-color: var(--ink);
-  }
+.fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentcolor;
 }
 
-.bubble {
-  // A circle that follows its text: the width is the word plus some air, the height is the same, so a long word (ОТКРЫТЬ, СМОТРЕТЬ)
-  // gets a bigger circle and never spills out, and a short one (OPEN) keeps about the usual 52px.
-  box-sizing: border-box;
-  width: max-content;
-  min-width: 52px;
-  aspect-ratio: 1;
-  padding-inline: 12px;
-  white-space: nowrap;
-  border-radius: 50%;
-  background: var(--accent);
+.word {
+  position: relative;
   color: var(--ink);
   font-size: var(--fs-2xs);
   font-weight: 500;
   letter-spacing: 0.1em;
-  filter: none;
-}
+  // the space after the last letter would push the word off the middle
+  margin-right: -0.1em;
+  white-space: nowrap;
 
-// the circle over a project picture is as large as on the reference
-.bubble[data-kind='view'] {
-  min-width: 96px;
+  :global(body[data-cursor-ink]) & {
+    color: var(--paper);
+  }
 }

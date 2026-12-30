@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { asset } from '@/data/projects';
 import type { LiveSite } from '@/data/live';
+import { usePassing } from './arrival';
 import { autoScroll } from './autoScroll';
 import { wantsCalm } from './calm';
 import { cleanTheme, setTheme } from './cleanTheme';
@@ -121,6 +122,10 @@ export function LiveFrame({ site, title, change, onReady }: { site: LiveSite; ti
     }
   });
   const frame = useRef<HTMLIFrameElement>(null);
+  // a site is a whole page to start: it is asked for once the juice between the pages has gone
+  const passing = usePassing();
+  const asked = useRef(false);
+  asked.current ||= !passing;
   const [scale, setScale] = useState(0);
   // the taller of the two heights the block goes between: the ground has it from the start, and is only uncovered
   const tall = useRef(0);
@@ -303,7 +308,7 @@ export function LiveFrame({ site, title, change, onReady }: { site: LiveSite; ti
   const light = bar[0] * 0.3 + bar[1] * 0.59 + bar[2] * 0.11 > 140;
   const look = { '--k': scale, '--bar': `rgb(${bar.map(Math.round).join(' ')})`, '--on-bar': light ? '#000' : '#fff', '--ground': `url(${asset(`/img/grounds/${site.ground}.webp`)})` } as CSSProperties;
   return (
-    <div ref={block} className={styles.block} data-shape={device} data-away={away || undefined} data-moving={moving || undefined} data-open={!covered || undefined} data-cursor-rim style={look} onPointerLeave={(e) => e.pointerType === 'mouse' && setCovered(true)}>
+    <div ref={block} className={styles.block} data-shape={device} data-away={away || undefined} data-moving={moving || undefined} data-open={!covered || undefined} style={look} onPointerLeave={(e) => e.pointerType === 'mouse' && setCovered(true)}>
       {/* under a laptop's site there is nothing: it has the block to itself */}
       {(moving || device !== 'desktop') && <div className={styles.ground} />}
       <div className={styles.body}>
@@ -326,7 +331,7 @@ export function LiveFrame({ site, title, change, onReady }: { site: LiveSite; ti
           )}
           <iframe
             ref={frame}
-            src={site.src}
+            src={asked.current ? site.src : undefined}
             title={title}
             width={page.w}
             height={page.h + (inside === 'desktop' ? 0 : SEAM)}

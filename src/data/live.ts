@@ -21,6 +21,8 @@ export interface LiveSite {
   pointer?: string;
   /** Opens with a curtain: not before somebody is looking. */
   curtain?: boolean;
+  /** There is a test account in it: whatever is changed there stays in the visitor's own window, until the page is loaded again. */
+  test?: boolean;
   /** A game: it does not scroll by itself, and is shown in a smaller window, so larger to the eye. */
   game?: boolean;
   /** An app for the Mac, on a MacBook of its own: there is nothing to scroll, and no other device to put it on. */
@@ -28,7 +30,7 @@ export interface LiveSite {
 }
 
 export const LIVE: Record<string, LiveSite> = {
-  tete_a_tete: { src: demo('theatre/index.html'), ground: 'theatre', curtain: true },
+  tete_a_tete: { src: demo('theatre/index.html'), ground: 'theatre', curtain: true, test: true },
   soloway: { src: demo('soloway/ua.html'), ground: 'soloway' },
   nice_gadgets: { src: '/react_phone-catalog/', ground: 'gadgets', theme: ['nice_gadgets_theme', 'light'] },
   nice_cafe: {

@@ -219,7 +219,7 @@ export function Hero() {
                 animate={{ y: ready ? '0%' : '110%' }}
                 transition={ready ? { duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.1 + li * 0.08 } : AT_ONCE}
               >
-                {line}
+                {line}{li < hero.title.length - 1 && ' '}
               </motion.span>
             </span>
           ))}

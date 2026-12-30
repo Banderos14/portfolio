@@ -1,6 +1,6 @@
 import type { FruitId } from '@/theme/fruits';
 
-// The shape of the juice between two pages, as it is painted by JuiceWipe: three sheets of it, one behind another, each with its own fat
+// The shape of the juice between two pages, as it is painted by JuicePass (and JuiceWipe, for the opening): three sheets of it, one behind another, each with its own fat
 // drips (as in the letters of LET'S TALK), and the bits of fruit and the bubbles that float in them.
 
 const rnd = (i: number, k: number) => {
@@ -65,6 +65,8 @@ export interface Layer {
   /** The sheet with its drips, its edge at rest just above the screen; and that edge alone, for the light along it. */
   body: Path2D;
   edge: Path2D;
+  /** The same edge as numbers: how far down it hangs, evenly over the width. */
+  heights: ArrayLike<number>;
 }
 
 export interface Juice {
@@ -85,7 +87,7 @@ const layerOf = (heights: ArrayLike<number>, W: number, top: number): Layer => {
   body.lineTo(W + 4, top);
   body.lineTo(-4, top);
   body.closePath();
-  return { body, edge };
+  return { body, edge, heights };
 };
 
 /** The juice for a screen of W by H. */
@@ -134,21 +136,30 @@ const BITS = Array.from({ length: COLS * ROWS }, (_, i) => ({
   fx: 0.8 + rnd(i, 16) * 0.8, // and how fast it sways
 }));
 
+/** How large a bit is against its sway, and where bit `i` is when the pour has come `at` of its way; nothing for one that is left out on a phone. */
+// (on a phone they are fewer, and not too small to be told)
+const grain = (W: number, H: number) => (W < H ? H * 0.0066 : W * 0.0075);
+export function bitPose(i: number, W: number, H: number, at: number) {
+  const b = BITS[i];
+  if (W < H && i % 2 === Math.floor(i / COLS) % 2) return null;
+  const k = grain(W, H);
+  // they hang in the juice as in jelly: a slow sway as it goes
+  const phase = at * 6.5 * b.fx + b.ph;
+  return { x: b.x * W + Math.sin(phase) * k * 1.6, y: b.y * H + Math.cos(phase * 0.8) * k * 1.9, turn: b.a + Math.sin(phase * 0.9) * 0.5, size: k * b.s * 6 };
+}
+export const BIT_COUNT = BITS.length;
+
 /** Puts the bits on the juice that is already painted, and nowhere else. `at` is how far the pour has come, `shift` how far it carries them. */
 export function strewBits(g: CanvasRenderingContext2D, bit: HTMLCanvasElement, W: number, H: number, at: number, shift: number) {
-  // on a phone they are fewer, and not too small to be told
-  const narrow = W < H;
-  const k = narrow ? H * 0.0066 : W * 0.0075;
   g.save();
   g.globalCompositeOperation = 'source-atop';
-  BITS.forEach((b, i) => {
-    if (narrow && i % 2 === Math.floor(i / COLS) % 2) return;
-    // they hang in the juice as in jelly: a slow sway as it goes
-    const phase = at * 6.5 * b.fx + b.ph;
-    const size = k * b.s * 6;
+  BITS.forEach((_, i) => {
+    const pose = bitPose(i, W, H, at);
+    if (!pose) return;
+    const { x, y, turn, size } = pose;
     g.save();
-    g.translate(b.x * W + Math.sin(phase) * k * 1.6, b.y * H + Math.cos(phase * 0.8) * k * 1.9 + shift);
-    g.rotate(b.a + Math.sin(phase * 0.9) * 0.5);
+    g.translate(x, y + shift);
+    g.rotate(turn);
     g.drawImage(bit, -size / 2, -size / 2, size, size);
     g.restore();
   });
@@ -158,19 +169,25 @@ export function strewBits(g: CanvasRenderingContext2D, bit: HTMLCanvasElement, W
 // Bubbles on their way up through it: place, size, how fast.
 const BUBBLES = Array.from({ length: 18 }, (_, i) => ({ x: (i + 0.15 + rnd(i, 31) * 0.7) / 18, y: rnd(i, 32), r: 0.0024 + rnd(i, 33) * 0.0042, v: 0.35 + rnd(i, 34) * 0.5 }));
 
-export function blowBubbles(g: CanvasRenderingContext2D, W: number, H: number, at: number, shift: number, colour: string) {
+/** Bubble `i`: `turns` is how many times it has left at the top and come in again at the bottom. */
+export function bubblePose(i: number, W: number, H: number, at: number) {
+  const b = BUBBLES[i];
   const side = Math.max(W, H * 0.9);
+  const way = b.y - at * b.v * 0.5;
+  return { x: b.x * W + Math.sin(at * 7 + i * 1.7) * side * 0.004, y: (((way % 1) + 1) % 1) * H, r: b.r * side, turns: Math.floor(way) };
+}
+export const BUBBLE_COUNT = BUBBLES.length;
+
+export function blowBubbles(g: CanvasRenderingContext2D, W: number, H: number, at: number, shift: number, colour: string) {
   g.save();
   g.globalCompositeOperation = 'source-atop';
   g.globalAlpha = 0.8;
   g.fillStyle = colour;
   g.beginPath();
-  BUBBLES.forEach((b, i) => {
-    const y = ((((b.y - at * b.v * 0.5) % 1) + 1) % 1) * H + shift;
-    const x = b.x * W + Math.sin(at * 7 + i * 1.7) * side * 0.004;
-    const r = b.r * side;
-    g.moveTo(x + r, y);
-    g.arc(x, y, r, 0, Math.PI * 2);
+  BUBBLES.forEach((_, i) => {
+    const { x, y, r } = bubblePose(i, W, H, at);
+    g.moveTo(x + r, y + shift);
+    g.arc(x, y + shift, r, 0, Math.PI * 2);
   });
   g.fill();
   g.restore();

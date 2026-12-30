@@ -60,11 +60,11 @@ function Row({ service, reverse, open, onToggle }: { service: Service; reverse: 
   const t = useT();
   const { projects } = useContent();
   const proof = service.projects.flatMap((slug) => projects.filter((p) => p.slug === slug));
-  const show = (slug: string) => (e: MouseEvent) => {
+  const lead = (go: () => void) => (e: MouseEvent) => {
     // new tab, new window and the like stay the browser's business
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
     e.preventDefault();
-    nav.details(`/works/${slug}`, `service-${service.id}`);
+    go();
   };
   return (
     <>
@@ -87,8 +87,13 @@ function Row({ service, reverse, open, onToggle }: { service: Service; reverse: 
               <p className={styles.desc}>{service.detail}</p>
               <p className={styles.proof}>
                 <span>{t('services.proof')}</span>
+                {service.here && (
+                  <a href="/wish" onClick={lead(() => nav.to('/wish'))}>
+                    {t('services.here')}
+                  </a>
+                )}
                 {proof.map((p) => (
-                  <a key={p.slug} href={`/works/${p.slug}`} onClick={show(p.slug)}>
+                  <a key={p.slug} href={`/works/${p.slug}`} onClick={lead(() => nav.details(`/works/${p.slug}`, `service-${service.id}`))}>
                     {p.title}
                   </a>
                 ))}
