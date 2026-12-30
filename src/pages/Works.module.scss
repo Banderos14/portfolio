@@ -58,3 +58,18 @@
   position: relative;
   z-index: 1;
 }
+
+// A computer: measured on the reference, the same on every window from 1200px up.
+@media (min-width: 1200px) {
+  .head {
+    padding: 200px max(32px, calc((100vw - 1600px) / 2)) 60px;
+  }
+
+  .title {
+    max-width: none;
+  }
+
+  .grid {
+    padding-inline: max(32px, calc((100vw - 1600px) / 2));
+  }
+}

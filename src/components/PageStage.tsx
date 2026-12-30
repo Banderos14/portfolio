@@ -10,8 +10,8 @@ export function homeTone(): Tone {
   const sentence = at('manifesto');
   const consent = at('contact-consent');
   const contact = at('contact-title');
-  // on a phone the form is taller than the screen: there it is dark as soon as the form itself has arrived
-  if ((consent && consent.top < vh * 1.1) || (contact && contact.top < vh * 0.4)) return 'dark';
+  // on a phone the form is taller than the screen: there it is dark as soon as the form itself has arrived; on a computer by the time its heading is read
+  if ((consent && consent.top < vh * 1.1) || (contact && contact.top < vh * (window.innerWidth >= 1200 ? 0.72 : 0.4))) return 'dark';
   const box = at('ask-box');
   if (box && box.top < vh * 0.95) return 'accent';
   const list = at('work-list');

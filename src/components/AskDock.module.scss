@@ -1,13 +1,13 @@
 .dock {
   position: fixed;
   z-index: 90;
-  bottom: 20px;
+  bottom: 24px;
   left: 32px;
   display: flex;
   align-items: center;
   gap: 12px;
   height: 40px;
-  padding: 0 4px 0 14px;
+  padding: 0 4px 0 13px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--paper);

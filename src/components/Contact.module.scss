@@ -276,3 +276,10 @@
     opacity: 0.9;
   }
 }
+
+// A computer: measured on the reference, the same on every window from 1200px up.
+@media (min-width: 1200px) {
+  .contact {
+    padding-block: 120px;
+  }
+}

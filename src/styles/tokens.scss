@@ -89,7 +89,7 @@
   --fs-sm: 16px;
   --fs-md: 20px;
   // Headings.
-  --fs-logo: clamp(24px, 2.23vw, 32px);
+  --fs-logo: 32px;
   --fs-lg: clamp(22px, 2.23vw, 32px);
   --fs-card: clamp(20px, 1.67vw, 24px);
   --fs-case: clamp(28px, 2.78vw, 40px);
@@ -97,7 +97,7 @@
   --fs-figure: clamp(24px, 2.1vw, 32px);
   --fs-intro: clamp(22px, 2.1vw, 30px);
   --fs-stat: clamp(72px, 9.4vw, 150px);
-  --fs-hero: clamp(30px, 3.34vw, 48px);
+  --fs-hero: 48px;
   // on a phone or an upright tablet
   --fs-hero-tall: clamp(24px, min(8.4vw, 4svh), 60px);
   --fs-xl: clamp(32px, 4.45vw, 64px);
@@ -132,6 +132,13 @@
   --ease-soft: cubic-bezier(0.45, 0, 0.2, 1); // starts as gently as it ends
 }
 
+@media (max-width: 1199px) {
+  :root {
+    --fs-logo: 28px;
+    --fs-hero: 36px;
+  }
+}
+
 :root[lang='fr'],
 :root[lang='ru'] {
   --talk-length: 6.5;
@@ -145,4 +152,31 @@
 :root[lang='fr'],
 :root[lang='ru'] {
   --fs-hero-tall: calc((clamp(24px, min(8.4vw, 4svh), 60px)) * 0.86);
+}
+
+// A computer: measured on the reference, the same on every window from 1200px up.
+@media (min-width: 1200px) {
+  :root {
+    --pad: 32px;
+    --fs-lg: 32px;
+    --fs-card: 24px;
+    --fs-case: 40px;
+    --fs-project: 40px;
+    --fs-figure: 32px;
+    --fs-intro: 32px;
+    --fs-xl: 64px;
+    --fs-2xl: 120px;
+    --fs-display: 120px;
+    --fs-display-half: 120px;
+    --fs-work-title: 120px;
+    --fs-service: 112px;
+    --fs-manifesto: 104px;
+    --fs-nav-big: 32px;
+    --fs-lead: 18px;
+  }
+
+  // two sentences, one to a line, on a small laptop too
+  :root[lang='ru'] {
+    --fs-work-title: min(120px, 8.4vw);
+  }
 }
