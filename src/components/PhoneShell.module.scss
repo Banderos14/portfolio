@@ -1,0 +1,83 @@
+// The body is 424x894 of its own points, the glass 402x872 with corners of 60, the strip with the clock 58 high (fruit-reel/reel/phone.mjs).
+@function pt($n) {
+  @return calc(#{$n} / 424 * 100cqw);
+}
+
+.phone {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(-3 / 424 * 100%);
+    background: url('./device/phone.svg') center / 100% 100% no-repeat;
+  }
+}
+
+.glass {
+  position: absolute;
+  inset: pt(11);
+  overflow: hidden;
+  border-radius: pt(60);
+  background: var(--bar);
+
+  // the line along the lower edge
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: pt(8);
+    left: 50%;
+    width: pt(138);
+    height: pt(5);
+    border-radius: pt(3);
+    background: #fff;
+    mix-blend-mode: difference;
+    opacity: 0.75;
+    translate: -50%;
+  }
+}
+
+.status {
+  display: grid;
+  grid-template-columns: 1fr pt(96) 1fr;
+  align-items: center;
+  justify-items: center;
+  height: pt(58);
+  padding-top: pt(4);
+  color: var(--on-bar);
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  font-size: var(--fs-phone-clock);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1;
+
+  i {
+    width: pt(96);
+    height: pt(33);
+    background: url('./device/island.svg') center / contain no-repeat;
+  }
+
+  svg {
+    width: pt(78);
+    height: pt(14);
+  }
+}
+
+.screen {
+  position: absolute;
+  inset: pt(58) 0 0;
+  overflow: hidden;
+
+  img,
+  video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: top;
+  }
+}

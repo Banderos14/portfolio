@@ -27,7 +27,10 @@ function ground(who: symbol, tone: Tone | null) {
   else asked.delete(who);
   const root = document.documentElement;
   const [next = 'paper'] = [...asked.values()].reverse();
-  if (root.dataset.ground !== next) root.dataset.ground = next;
+  if (root.dataset.ground === next) return;
+  root.dataset.ground = next;
+  // the bars of a phone's browser go with the page (Chrome on Android, and Safari before it began to look at the page itself)
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(root).getPropertyValue(`--${next}`).trim());
 }
 
 /**
@@ -76,6 +79,13 @@ export function PageStage({ tone: toneNow, children, className = '' }: { tone: (
 
   return (
     <div ref={stage} className={`${styles.stage} ${className}`}>
+      {/* a phone: the colour itself, one screen of it that stays in the window */}
+      <span className={styles.ground} aria-hidden="true">
+        <i>
+          <b />
+          <b />
+        </i>
+      </span>
       {children}
     </div>
   );

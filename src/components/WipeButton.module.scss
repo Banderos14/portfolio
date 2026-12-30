@@ -1,5 +1,6 @@
-// Under a real pointer, or reached with the keyboard. Not after a tap: there a hover would stay on.
+// Under a real pointer, or reached with the keyboard, or for the moment of a tap (press.ts): a hover would stay on there.
 @mixin lit {
+  &[data-lit],
   &:focus-visible {
     @content;
   }
@@ -313,5 +314,27 @@
   .icon {
     transition: none;
     animation: none;
+  }
+}
+
+// Where everything has to answer at once (the Wish page) the slab waits with the graphics card already, and the first tap finds it there.
+@media (hover: none) {
+  :global([data-ready]) .wipe {
+    will-change: transform;
+  }
+}
+
+// a tap is short: the slab is quicker under it
+.btn[data-lit] {
+  transition: background-color 0s 0.3s, transform 0.3s var(--ease-out);
+
+  .wipe {
+    transition-duration: 0.42s;
+  }
+
+  .label,
+  .mask,
+  .icon {
+    transition-duration: 0.3s;
   }
 }

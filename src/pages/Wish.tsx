@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { AnimatePresence, motion, type MotionStyle } from 'motion/react';
 import type { Texture } from 'three';
 import { useNav } from '@/components/Juice';
 import { Failed } from '@/components/Failed';
 import { Guard } from '@/components/Guard';
+import { useTouch } from '@/components/screens';
 import { WipeButton } from '@/components/WipeButton';
 import { fruits, type FruitId } from '@/theme/fruits';
 import { useLang } from '@/i18n';
@@ -14,13 +15,14 @@ import { Juicer } from '@/wish/Juicer';
 import type { FruitExport } from '@/wish/FruitScene';
 import { onRush, quietFor, rushed } from '@/wish/quiet';
 import { startRelease } from '@/wish/release';
-import { armFilmSound, playOff, playStick, prepareSounds, stopFilmSound } from '@/wish/sound';
+import { armFilmSound, playOff, playStick, prepareSounds, sleepSound, stopFilmSound, wakeSound } from '@/wish/sound';
 import { findRecipe, type Recipe } from '@/wish/recipes';
 import { features, listFeatures, wishOf } from '@/wish/wishText';
 import { setOrder } from '@/wish/order';
 import { stickerOf, stickers, type StickerId } from '@/wish/stickerData';
 import { loadAllStickerTextures } from '@/wish/stickers';
 import { signalWishReady } from '@/wish/warm';
+import { TouchSticker } from '@/wish/TouchSticker';
 import { WornSheet } from '@/wish/WornSheet';
 import styles from './Wish.module.scss';
 
@@ -50,6 +52,7 @@ export default function Wish({ active = true }: { active?: boolean }) {
   const { fruit } = useFruit();
   const { lang, t } = useLang();
   const nav = useNav();
+  const touch = useTouch();
   const apiRef = useRef<SceneApi | null>(null);
   const [textures, setTextures] = useState<Record<string, Texture>>({});
   const [stuck, setStuck] = useState<StickerId[]>([]);
@@ -124,9 +127,23 @@ export default function Wish({ active = true }: { active?: boolean }) {
 
   // the first sticker should not wait for its sound to be made
   useEffect(() => {
-    const id = window.setTimeout(prepareSounds, 600);
+    const id = window.setTimeout(prepareSounds, rushed() ? 0 : 600);
     return () => window.clearTimeout(id);
   }, []);
+  const here = useRef(active);
+  here.current = active;
+  // a phone is only heard once it has been touched
+  useEffect(() => {
+    if (!active) return;
+    // (opened by its address, there was no tap before; what the touch itself does is painted first)
+    const soon = () => void window.setTimeout(wakeSound, 120);
+    window.addEventListener('touchend', soon, { passive: true });
+    return () => {
+      window.removeEventListener('touchend', soon);
+      // once the juice has run off
+      window.setTimeout(() => !here.current && sleepSound(), 2500);
+    };
+  }, [active]);
 
   // The film's code and models are fetched as soon as the fruit is on screen: by the first sticker they are usually in.
   useEffect(() => {
@@ -154,9 +171,10 @@ export default function Wish({ active = true }: { active?: boolean }) {
   const stick = (id: StickerId, x: number, y: number) => {
     const tex = textures[id];
     // (not onto a fruit that is just leaving)
-    if (!tex || apiRef.current?.fruit !== fruit || !apiRef.current.attach(x, y, tex)) return;
+    if (!tex || apiRef.current?.fruit !== fruit || !apiRef.current.attach(x, y, tex)) return false;
     playStick();
     setStuck((list) => [...list, id]);
+    return true;
   };
   /** Take one off again: a tap on it, on the fruit or in the row over the button. */
   const peel = (n: number) => {
@@ -225,13 +243,39 @@ export default function Wish({ active = true }: { active?: boolean }) {
     nav.section('contact');
   };
 
+  // the film is a large thing to go through: a sticker more on the fruit is no reason to
+  const act = useRef({ settle, again, send });
+  act.current = { settle, again, send };
+  const juicer = useMemo(
+    () =>
+      film && (
+        // a part of the film that did not come in takes nothing away from the page itself
+        <Guard resetKey={film.fruit} fallback={released ? <Failed text="failed.wish" /> : null}>
+          <Juicer
+            go={released}
+            fruit={film.fruit}
+            fruitName={fruitName}
+            data={film.data}
+            wish={film.wish}
+            gold={film.gold}
+            onBack={() => act.current.settle()}
+            onStart={() => setFruitGone(true)}
+            onAgain={() => act.current.again()}
+            onContact={() => act.current.send()}
+          />
+        </Guard>
+      ),
+    [film, released, fruitName],
+  );
+
   // What was pressed is often gone after the press: the keyboard goes on from the page's title, or in the film from its first button, and not from nowhere.
   const page = useRef<HTMLElement>(null);
   const none = count === 0;
   const settled = useRef(false);
   useEffect(() => {
     if (!settled.current) return void (settled.current = true);
-    if (!active) return;
+    // (under a finger there is no keyboard to go on, and Safari would show the button as chosen)
+    if (!active || touch) return;
     const id = window.setTimeout(() => {
       if (document.activeElement && document.activeElement !== document.body && !document.activeElement.closest('[inert]')) return;
       const next = released ? [...(page.current?.querySelectorAll<HTMLElement>('button') ?? [])].find((b) => !b.closest('[inert]')) : page.current?.querySelector<HTMLElement>('h1');
@@ -239,7 +283,7 @@ export default function Wish({ active = true }: { active?: boolean }) {
       next?.focus({ preventScroll: true });
     }, 400);
     return () => window.clearTimeout(id);
-  }, [released, none, active]);
+  }, [released, none, active, touch]);
 
   return (
     <main ref={page} className={styles.wish}>
@@ -256,6 +300,8 @@ export default function Wish({ active = true }: { active?: boolean }) {
 
       {stickers.map((s, i) => {
         const spot = spotFor(i);
+        const label = t('wish.stickLabel', { label: features[lang][s.id], fruit: the });
+        if (touch) return <TouchSticker key={s.id} sticker={s} className={styles.sticker} style={{ ...spot, '--i': i, '--k': s.scale } as CSSProperties} label={label} onDrop={(x, y) => stick(s.id, x, y)} onTap={() => stickNearMiddle(s.id)} />;
         return (
           <motion.button
             key={s.id}
@@ -271,7 +317,7 @@ export default function Wish({ active = true }: { active?: boolean }) {
             dragSnapToOrigin
             dragElastic={0.12}
             dragMomentum={false}
-            aria-label={t('wish.stickLabel', { label: features[lang][s.id], fruit: the })}
+            aria-label={label}
             onDragEnd={(_, info) => {
               stick(s.id, info.point.x - window.scrollX, info.point.y - window.scrollY);
               // the click that ends a drag comes right after it
@@ -300,6 +346,7 @@ export default function Wish({ active = true }: { active?: boolean }) {
           <motion.div
             key="bar"
             className={styles.bar}
+            data-ready
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 16 }}
@@ -323,7 +370,8 @@ export default function Wish({ active = true }: { active?: boolean }) {
               {listFeatures(stuck, lang)}
             </p>
             <span onPointerEnter={() => poise(true)} onPointerLeave={() => poise(false)} onFocus={() => poise(true)} onBlur={() => poise(false)}>
-              <WipeButton arrow onClick={getWish}>
+              {/* (under a finger the dark slab is on its way before the work begins: it is moved by the graphics card and does not mind) */}
+              <WipeButton arrow onClick={touch ? () => requestAnimationFrame(() => window.setTimeout(getWish, 0)) : getWish}>
                 {t('wish.get')}
               </WipeButton>
             </span>
@@ -335,23 +383,7 @@ export default function Wish({ active = true }: { active?: boolean }) {
       </AnimatePresence>
       </div>
 
-      {film && (
-        // a part of the film that did not come in takes nothing away from the page itself
-        <Guard resetKey={film.fruit} fallback={released ? <Failed text="failed.wish" /> : null}>
-          <Juicer
-            go={released}
-            fruit={film.fruit}
-            fruitName={fruitName}
-            data={film.data}
-            wish={film.wish}
-            gold={film.gold}
-            onBack={settle}
-            onStart={() => setFruitGone(true)}
-            onAgain={again}
-            onContact={send}
-          />
-        </Guard>
-      )}
+      {juicer}
     </main>
   );
 }

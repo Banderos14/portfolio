@@ -64,6 +64,40 @@
   }
 }
 
+// under a finger (TouchText)
+.rows {
+  display: grid;
+  gap: inherit;
+}
+
+.slide,
+.still {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.slide {
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+@media (max-width: 700px) {
+  .pad {
+    padding-block: 44px 24px;
+  }
+
+  .text {
+    gap: 14px;
+  }
+
+  .pic {
+    flex-basis: 2.4em;
+    height: 48px;
+    border-radius: 4px;
+  }
+}
+
 // A computer: measured on the reference, the same on every window from 1200px up.
 @media (min-width: 1200px) {
   .text {

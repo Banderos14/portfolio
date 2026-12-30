@@ -11,8 +11,8 @@ interface Props {
   icon?: ReactNode;
   /** what the icon does under the pointer: a full turn (start again), or it leaves to the left and comes back in (go back) */
   iconMove?: 'turn' | 'back' | 'none';
-  /** adds the fruit-coloured arrow square attached to the label; 'down' and 'out' only draw it pointing down or up and out (the slide on hover stays sideways) */
-  arrow?: boolean | 'down' | 'out';
+  /** adds the fruit-coloured arrow square attached to the label; 'down' and 'out' only draw it pointing down or up and out (the slide on hover stays sideways), 'close' draws a cross */
+  arrow?: boolean | 'down' | 'out' | 'close';
   /** icon-only arrow square (no label) */
   square?: boolean;
   label?: string;
@@ -20,8 +20,8 @@ interface Props {
   disabled?: boolean;
 }
 
-type Way = 'on' | 'down' | 'out';
-const WAYS: Record<Way, string> = { on: 'M5 12h14M13 6l6 6-6 6', down: 'M12 5v14M6 13l6 6 6-6', out: 'M7 17 17 7M8.5 7H17v8.5' };
+type Way = 'on' | 'down' | 'out' | 'close';
+const WAYS: Record<Way, string> = { on: 'M5 12h14M13 6l6 6-6 6', down: 'M12 5v14M6 13l6 6 6-6', out: 'M7 17 17 7M8.5 7H17v8.5', close: 'M6 6l12 12M18 6 6 18' };
 
 function Arrow({ way }: { way: Way }) {
   return (

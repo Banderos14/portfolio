@@ -9,11 +9,13 @@ import { Words } from './Words';
 import { ToolIcon } from './ToolIcon';
 import { useNav } from './Juice';
 import { WipeButton } from './WipeButton';
+import { usePhone } from './screens';
 import styles from './About.module.scss';
 
 function Counter({ value, suffix }: { value: number; suffix: string }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: '0px 0px -10% 0px' });
+  // one under another on a phone: each begins when the eye has come to it, and not all of them at once
+  const inView = useInView(ref, { once: true, margin: usePhone() ? '0px 0px -34% 0px' : '0px 0px -10% 0px' });
   const [n, setN] = useState(0);
 
   useEffect(() => {
@@ -55,6 +57,9 @@ export function About() {
   const nav = useNav();
   const { about } = useContent();
   const t = useT();
+  // On a phone the three texts are two screens of letters in a row: there the first one is open, and the others open at a tap on their name.
+  const phone = usePhone();
+  const [read, setRead] = useState<string[]>([]);
   return (
     <section id="about" className={styles.about} aria-labelledby="about-title">
       <h2 id="about-title" className={styles.title} aria-label={about.title.join(' ')}>
@@ -94,10 +99,14 @@ export function About() {
           <div className={styles.blocks}>
             {about.blocks.map((b, i) => (
               <motion.div key={b.id} className={styles.block} data-pos={i} {...reveal} transition={{ ...reveal.transition, delay: i * 0.1 }}>
-                <span className="label">{BLOCK_KEY[b.id] ? t(BLOCK_KEY[b.id]) : b.title}</span>
-                {b.paragraphs.map((text) => (
-                  <p key={text}>{text}</p>
-                ))}
+                {phone && i > 0 ? (
+                  <button type="button" className={`label ${styles.opens}`} aria-expanded={read.includes(b.id)} onClick={() => setRead((r) => (r.includes(b.id) ? r.filter((id) => id !== b.id) : [...r, b.id]))}>
+                    {BLOCK_KEY[b.id] ? t(BLOCK_KEY[b.id]) : b.title}
+                  </button>
+                ) : (
+                  <span className="label">{BLOCK_KEY[b.id] ? t(BLOCK_KEY[b.id]) : b.title}</span>
+                )}
+                {(!phone || i === 0 || read.includes(b.id)) && b.paragraphs.map((text) => <p key={text}>{text}</p>)}
               </motion.div>
             ))}
           </div>
@@ -107,7 +116,7 @@ export function About() {
 
       <ul className={styles.stats}>
         {about.stats.map((s, i) => (
-          <motion.li key={s.label} {...reveal} transition={{ ...reveal.transition, delay: i * 0.1 }}>
+          <motion.li key={s.label} {...reveal} transition={{ ...reveal.transition, delay: phone ? 0 : i * 0.1 }}>
             <strong className={styles.value}>
               <Counter value={s.value} suffix={s.suffix} />
             </strong>

@@ -3,13 +3,18 @@
 
 const MOST = 2; // points to a CSS pixel: more than this nobody sees
 const STEP = 0.72;
-const STEPS = 4;
+// a phone's screen is small and close: while the film moves, less than this is not missed, and its card has a third less to fill
+const PHONE = window.matchMedia('(hover: none) and (max-width: 700px)').matches;
+const MOVING = PHONE ? 1.7 : MOST;
+const STEPS = PHONE ? 2 : 4;
+const LOOKS = PHONE ? 24 : 40; // pictures after which it is judged
+let helpless = false; // a phone that saves its battery shows thirty pictures a second however little is asked of it: then it may as well be sharp
 let slow = 0; // how many times the budget has been cut on this machine
 
 /** Points to a CSS pixel for a picture of w by h, `mega` million points at most. */
-export const sharpness = (w: number, h: number, mega: number) => {
+export const sharpness = (w: number, h: number, mega: number, moving = false) => {
   const points = mega * 1e6 * Math.pow(STEP, slow);
-  return Math.max(0.75, Math.min(window.devicePixelRatio || 1, MOST, Math.sqrt(points / Math.max(1, w * h))));
+  return Math.max(0.75, Math.min(window.devicePixelRatio || 1, moving ? MOVING : MOST, Math.sqrt(points / Math.max(1, w * h))));
 };
 
 export const PAGE = 3.4;
@@ -33,8 +38,14 @@ export function createPace() {
     if (dt < 0.12) {
       sum += dt;
       if (dt < 0.0115) quick++;
-      if (++n === 40) {
-        if (sum / n > 1 / 54 && slow < STEPS) slow += 1;
+      if (++n === LOOKS) {
+        if (sum / n > 1 / 54 && !helpless) {
+          if (slow < STEPS) slow += 1;
+          else if (PHONE && sum / n > 0.03) {
+            helpless = true;
+            slow = 0;
+          }
+        }
         else if (quick > 3 && quick < 36) every = 2;
         sum = quick = n = 0;
       }

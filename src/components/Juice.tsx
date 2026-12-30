@@ -4,12 +4,13 @@ import { useReducedMotion } from 'motion/react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useFruit } from '@/theme/FruitContext';
 import { rush } from '@/wish/quiet';
-import { filmReady } from '@/wish/filmReady';
+import { wake } from '@/wish/soundBuffers';
+import { filmReady, othersReady } from '@/wish/filmReady';
 import { requestWishBuild, warmWish, wishReady } from '@/wish/warm';
 import { setCovered, setPassing } from './arrival';
 import { scrollStyle } from './calm';
 import { JuicePass, type Flow, type PassHandle } from './JuicePass';
-import { LoadingBar } from './LoadingBar';
+import { FULL_MS, LoadingBar, type Load } from './LoadingBar';
 
 type Go = (to: string, after?: () => void, state?: Passed) => void;
 /** `alone`: the project is shown by itself, and closing it leads back to where it was asked for. */
@@ -67,8 +68,8 @@ export function JuiceProvider({ children }: { children: ReactNode }) {
   const { fruit } = useFruit();
   const busy = useRef(false);
   const wipe = useRef<PassHandle>(null);
-  // how far the Wish page has loaded, 0..1; null while no loading bar is shown
-  const [loading, setLoading] = useState<number | null>(null);
+  // the Wish page is being loaded, or just has been; null while no loading bar is shown
+  const [loading, setLoading] = useState<Load | null>(null);
   const wishLoaded = useRef(new Set<string>());
 
   const go = useCallback<Go>(
@@ -81,6 +82,9 @@ export function JuiceProvider({ children }: { children: ReactNode }) {
         window.scrollTo({ top: 0, behavior: scrollStyle() });
         return;
       }
+      // the tap that opens Wish is also the one that lets a phone be heard: its loudspeaker takes a moment, and here nobody waits for it
+      // (as soon as the bar is on the screen; the browser still counts it to the tap)
+      if (to === '/wish' && window.matchMedia('(hover: none)').matches) window.setTimeout(wake, 80);
       if (reduce) {
         navigate(to, { state: passed });
         window.scrollTo(0, 0);
@@ -93,10 +97,12 @@ export function JuiceProvider({ children }: { children: ReactNode }) {
           const sleep = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
           // Wish is heavy and is fetched only now, on request: the visitor sees a bar fill, and the juice pours when it is full.
           if (to === '/wish' && !wishLoaded.current.has(fruit)) {
-            setLoading(0);
+            setLoading('going');
+            // (the bar is on the screen before the page begins to be busy)
+            await sleep(60);
             rush(true);
             const from = performance.now();
-            const ready = warmWish(fruit, (done) => setLoading((v) => Math.max(v ?? 0, done * 0.7)))
+            const ready = warmWish(fruit)
               .then(() => {
                 requestWishBuild();
                 return Promise.race([wishReady().then(() => true), sleep(5000).then(() => false)]);
@@ -106,17 +112,15 @@ export function JuiceProvider({ children }: { children: ReactNode }) {
                 // nothing drawn: no 3D on this machine, and no film to wait for
                 if (!drawn) return;
                 // the film behind the button is built here too, so the page has nothing left to do once it is seen
-                const creep = window.setInterval(() => setLoading((v) => (v === null ? v : v + (0.97 - v) * 0.14)), 200);
                 // (on a slow line the page opens without it: it is got ready while the stickers are chosen)
-                await Promise.race([filmReady(fruit), sleep(Math.max(600, 7000 - (performance.now() - from)))]);
-                window.clearInterval(creep);
+                await Promise.race([Promise.all([filmReady(fruit), othersReady]), sleep(Math.max(600, 7000 - (performance.now() - from)))]);
               })
               .catch((error: unknown) => console.error(error));
             // a slow or broken connection is not held here for ever
             await Promise.race([ready, sleep(20000)]);
             rush(false);
-            setLoading(1);
-            await sleep(420);
+            setLoading('full');
+            await sleep(FULL_MS + 60);
             // the visitor has gone somewhere else meanwhile (the browser's Back): that is where they stay
             if (window.location.pathname !== pathname) return setLoading(null);
           }
@@ -187,7 +191,7 @@ export function JuiceProvider({ children }: { children: ReactNode }) {
   return (
     <JuiceContext.Provider value={value}>
       {children}
-      <LoadingBar value={loading} />
+      <LoadingBar load={loading} />
       <JuicePass ref={wipe} fruit={fruit} />
     </JuiceContext.Provider>
   );

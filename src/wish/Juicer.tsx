@@ -82,7 +82,7 @@ export function Juicer({ fruit, fruitName, data, wish, gold, onBack, onAgain, on
 
   return (
     <div className={styles.page} data-waiting={!go || undefined} {...(go ? {} : { inert: '' })}>
-      <motion.div className={styles.bar} initial={{ opacity: 0 }} animate={{ opacity: go ? 1 : 0 }} transition={go ? { delay: 1.2, duration: 0.5 } : { duration: 0.2 }}>
+      <motion.div className={styles.bar} data-ready initial={{ opacity: 0 }} animate={{ opacity: go ? 1 : 0 }} transition={go ? { delay: 1.2, duration: 0.5 } : { duration: 0.2 }}>
         <WipeButton onClick={onBack} icon={<ArrowLeft />} iconMove="back">
           {t('juicer.back')}
         </WipeButton>

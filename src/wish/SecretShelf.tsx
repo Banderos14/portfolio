@@ -27,6 +27,10 @@ const LOOKS = [
   { top: '#2f6449', bottom: '#122e20', trim: '#d8bf72' },
 ];
 const PAPER = '#eadbb8';
+// A phone's picture ends right beside the can, so there the rack hangs behind it, over its lid, on two ropes from the ceiling.
+// (to the left of its middle: the straw leans to the right and would hide the count on the plate)
+const HUNG = { x: -0.62, y: 1.16, z: -3.9, size: 0.94 };
+const ROPES = [-1.42, 1.42];
 
 const spot = new Vector3();
 
@@ -41,9 +45,12 @@ const PLACES: Record<number, Array<[number, number, number]>> = {
 async function skinOf(recipe: Recipe, found: boolean): Promise<Texture> {
   const W = 1536;
   const H = 831;
+  // on a phone the can is a thumb's width: half as many points show all there is to see
+  const fine = window.innerWidth < 700 ? 0.5 : 1;
   const metal = metalOf(recipe);
   const look = found ? { top: metal.top, bottom: metal.bottom, trim: metal.band } : LOOKS[(recipe.no - 1) % LOOKS.length];
-  const [c, ctx] = canvas(W, H);
+  const [c, ctx] = canvas(W * fine, H * fine);
+  ctx.scale(fine, fine);
   const mid = W / 2;
   const text = (words: string, x: number, y: number, size: number, room: number, colour: string) => {
     let s = size;
@@ -212,9 +219,11 @@ interface Props {
   picked: string | null;
   onPick: (id: string | null) => void;
   tagRef: RefObject<HTMLElement>;
+  /** On a phone: it hangs over the counter and does not stand on it. */
+  hung: boolean;
 }
 
-export function SecretShelf({ tRef, shelf, gold, shadow, picked, onPick, tagRef }: Props) {
+export function SecretShelf({ tRef, shelf, gold, shadow, picked, onPick, tagRef, hung }: Props) {
   const crate = useLoader(GLTFLoader, asset('models/juice/crate.glb'));
   const planks = useMemo(() => crateParts(crate.scene), [crate]);
   const wool = useMemo(woolOf, []);
@@ -234,7 +243,8 @@ export function SecretShelf({ tRef, shelf, gold, shadow, picked, onPick, tagRef 
   }, []);
   // found in this very film: until its moment nothing in the rack gives it away
   const fresh = gold && !shelf.includes(gold.id) ? gold.id : null;
-  const plates = useMemo(() => [plate(shelf.length), plate(shelf.length + (fresh ? 1 : 0))], [shelf, fresh]);
+  const known = shelf.length;
+  const plates = useMemo(() => [plate(known), plate(known + (fresh ? 1 : 0))], [known, fresh]);
   const parts = useMemo(() => {
     const pts: Vector2[] = [];
     for (let i = 0; i < 28; i++) {
@@ -310,7 +320,21 @@ export function SecretShelf({ tRef, shelf, gold, shadow, picked, onPick, tagRef 
     </>
   );
   return (
-    <group position={[x, FLOOR, -2.9]} rotation={[0, -0.28, 0]}>
+    <group position={hung ? [X_C + HUNG.x, HUNG.y, HUNG.z] : [x, FLOOR, -2.9]} rotation={[0, hung ? 0 : -0.28, 0]} scale={hung ? HUNG.size : 1}>
+      {hung && (
+        <>
+          <mesh position={[0, -0.06, 0.02]}>
+            <boxGeometry args={[3.1, 0.1, 1.05]} />
+            <meshStandardMaterial color="#6b4a33" roughness={0.7} />
+          </mesh>
+          {ROPES.map((at) => (
+            <mesh key={at} position={[at, 2.4, 0]}>
+              <cylinderGeometry args={[0.022, 0.022, 5, 8]} />
+              <meshStandardMaterial color="#b99c6b" roughness={0.95} />
+            </mesh>
+          ))}
+        </>
+      )}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.05, 0.004, 0.02]} scale={[3.3, 1.4, 1]} material={shadow} renderOrder={1}>
         <planeGeometry args={[1, 1]} />
       </mesh>
@@ -343,8 +367,9 @@ export function SecretShelf({ tRef, shelf, gold, shadow, picked, onPick, tagRef 
         <group
           key={r.id}
           position={[(i - 1) * APART, 0, 0]}
-          onPointerOver={() => tRef.current >= T_END && onPick(r.id)}
-          onPointerOut={() => onPick(null)}
+          {...(hung
+            ? { onClick: () => tRef.current >= T_END && onPick(picked === r.id ? null : r.id) }
+            : { onPointerOver: () => tRef.current >= T_END && onPick(r.id), onPointerOut: () => onPick(null) })}
         >
           <group
             ref={(el) => {

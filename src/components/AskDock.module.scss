@@ -29,6 +29,32 @@
 
 @media (max-width: 700px) {
   .dock {
-    display: none;
+    bottom: 24px;
+    left: var(--pad);
+    gap: 6px;
+    padding: 0 6px 0 13px;
+    transition: background-color 0.5s linear, color 0.5s linear, border-color 0.5s linear;
+
+    // with the page (PageStage)
+    :global([data-ground='dark']) & {
+      border-color: var(--line-light);
+      background: var(--dark-2);
+      color: var(--paper);
+    }
+  }
+
+  .icons {
+    gap: 0;
+
+    a {
+      color: inherit;
+    }
+  }
+}
+
+// on the same line as everything over it
+@media (hover: none) {
+  .dock {
+    left: var(--pad);
   }
 }

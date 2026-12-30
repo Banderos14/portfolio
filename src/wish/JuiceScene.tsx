@@ -12,6 +12,7 @@ import {
   BufferAttribute,
   BufferGeometry,
   CanvasTexture,
+  Texture,
   Color,
   DecrementWrapStencilOp,
   DoubleSide,
@@ -55,7 +56,8 @@ import { quietFor, rushed } from './quiet';
 import { createPace, FILM, sharpness, STILL } from './sharpness';
 import { signalFilmReady } from './filmReady';
 import { letGo, releasePose } from './release';
-import { trustShaders } from './renderer';
+import { keepShaders, trustShaders } from './renderer';
+import { loadAllStickerTextures } from './stickers';
 import { makeShadowTexture } from './shadow';
 import { metalOf } from './metals';
 import type { Recipe } from './recipes';
@@ -507,11 +509,12 @@ function Loaded({ flag }: { flag: MutableRefObject<boolean> }) {
  * pixel, a few per frame, which sends its shape and textures to the card. All of this happens while the visitor is still
  * putting stickers on, so the button has nothing left to wait for.
  */
-function Painter({ focus, go, tRef, goRef, loadedRef, skip, onPrimed, onStart, onSharpness }: { focus: FarFocus; go: boolean; tRef: MutableRefObject<number>; goRef: MutableRefObject<boolean>; loadedRef: MutableRefObject<boolean>; skip: () => void; onPrimed: () => void; onStart?: () => void; onSharpness: (dpr: number) => void }) {
+function Painter({ focus, go, printed, tRef, goRef, loadedRef, boardRef, skip, onPrimed, onStart, onSharpness }: { focus: FarFocus; /** The labels of this very can are painted and with the graphics card. */ printed: boolean; go: boolean; tRef: MutableRefObject<number>; goRef: MutableRefObject<boolean>; loadedRef: MutableRefObject<boolean>; boardRef: MutableRefObject<boolean>; skip: () => void; onPrimed: () => void; onStart?: () => void; onSharpness: (dpr: number) => void }) {
   const phase = useRef<'wait' | 'shaders' | 'objects' | 'primed' | 'run'>('wait');
   const at = useRef(0);
   const list = useRef<{ all: Object3D[]; drawn: Object3D[] }>({ all: [], drawn: [] });
   const live = useRef(true);
+  const asked = useRef(0);
   useEffect(() => {
     live.current = true;
     return () => {
@@ -543,17 +546,21 @@ function Painter({ focus, go, tRef, goRef, loadedRef, skip, onPrimed, onStart, o
   useFrame(({ gl, scene, camera, size, viewport, setDpr }, dt) => {
     if (phase.current === 'run') {
       if (!pace(dt)) return;
-      const want = sharpness(size.width, size.height, tRef.current >= T_END ? STILL : FILM);
+      const want = sharpness(size.width, size.height, tRef.current >= T_END ? STILL : FILM, tRef.current < T_END);
       if (Math.abs(want - viewport.dpr) > 0.01) {
         // just before the picture is painted, so the change of size is never seen as an empty one
         setDpr(want);
         onSharpness(want);
       }
-      return focus.paint(gl, scene, camera);
+      // (from here on nothing on the back wall changes any more but where it is seen from)
+      return focus.paint(gl, scene, camera, { settled: tRef.current > T_HIT + 1 });
     }
     if (phase.current === 'primed') {
       // ready and waiting for the button; then for the page's fruit to lose its shadow
-      if (!go || !letGo()) return;
+      if (!go || !letGo()) return void (asked.current = 0);
+      // the label is painted for this wish and sent to the card now, while the page still moves by itself, and not in the middle of the film
+      asked.current ||= performance.now();
+      if (!printed && performance.now() - asked.current < 900) return;
       phase.current = 'run';
       goRef.current = true;
       // less motion asked for: straight to the finished can
@@ -563,7 +570,7 @@ function Painter({ focus, go, tRef, goRef, loadedRef, skip, onPrimed, onStart, o
       return;
     }
     if (phase.current === 'wait') {
-      if (!loadedRef.current) return;
+      if (!loadedRef.current || !boardRef.current) return;
       phase.current = 'shaders';
       const next = () => {
         if (!live.current) return;
@@ -574,6 +581,8 @@ function Painter({ focus, go, tRef, goRef, loadedRef, skip, onPrimed, onStart, o
         phase.current = 'objects';
       };
       focus.split(scene);
+      // the stickers too: whichever are chosen, they are with the card already
+      void loadAllStickerTextures().then((all) => live.current && Object.values(all).forEach((map) => gl.initTexture(map))).catch(() => undefined);
       focus.compile(gl, scene, camera).then(next, next);
       return;
     }
@@ -595,7 +604,7 @@ function Painter({ focus, go, tRef, goRef, loadedRef, skip, onPrimed, onStart, o
     });
     gl.setScissorTest(true);
     gl.setScissor(0, 0, 1, 1);
-    focus.paint(gl, scene, camera, true);
+    focus.paint(gl, scene, camera, { probe: true });
     gl.setScissorTest(false);
     drawn.forEach((o, k) => {
       o.layers.mask = layers[k];
@@ -608,6 +617,7 @@ function Painter({ focus, go, tRef, goRef, loadedRef, skip, onPrimed, onStart, o
 
     list.current = { all: [], drawn: [] };
     phase.current = 'primed';
+    keepShaders(gl);
     onPrimed();
   }, 1);
   return null;
@@ -807,9 +817,13 @@ const jamLid = new MeshStandardMaterial({ color: '#c9a24a', metalness: 0.85, rou
 const jamRope = new MeshStandardMaterial({ color: '#b08a5a', roughness: 0.9 });
 const jamCloths = ['#d9d4c3', '#c94a4a', '#4a6fb5'].map((c) => new MeshStandardMaterial({ color: c, roughness: 0.95 }));
 
+// it stands far back, a finger's breadth high and out of focus: a phone gets one with a twelfth of the triangles
+const PHONE = window.matchMedia('(hover: none) and (max-width: 700px)').matches;
+const JAM_JAR = asset(PHONE ? 'models/juice/jamjar-phone.glb' : 'models/juice/jamjar.glb');
+
 /** A jar of jam: real glass, a cloth cap tied with string, and the jam itself in the colour of the shelf. */
 function JamJar({ x, y, h, fill, variant }: { x: number; y: number; h: number; fill: string; variant: number }) {
-  const gltf = useLoader(GLTFLoader, asset('models/juice/jamjar.glb'));
+  const gltf = useLoader(GLTFLoader, JAM_JAR);
   const parts = useMemo(() => {
     const out: Record<string, BufferGeometry> = {};
     gltf.scene.updateMatrixWorld(true);
@@ -989,7 +1003,7 @@ function Crate({ x, w = 2.2, seed = 0, shadow }: { x: number; w?: number; seed?:
   const parts = useMemo(() => crateParts(crateGltf.scene), [crateGltf]);
   const berryGeo = useMemo(() => {
     const prof = [new Vector2(0.001, -1.05), new Vector2(0.16, -1), new Vector2(0.38, -0.8), new Vector2(0.62, -0.45), new Vector2(0.82, 0), new Vector2(0.88, 0.38), new Vector2(0.78, 0.72), new Vector2(0.5, 0.92), new Vector2(0.001, 0.96)];
-    return new LatheGeometry(new SplineCurve(prof).getPoints(13), 16);
+    return new LatheGeometry(new SplineCurve(prof).getPoints(PHONE ? 8 : 13), PHONE ? 9 : 16);
   }, []);
   const berryMat = useMemo(() => {
     const [map, bump] = strawberryTextures();
@@ -1002,6 +1016,8 @@ function Crate({ x, w = 2.2, seed = 0, shadow }: { x: number; w?: number; seed?:
     if (!m) return;
     berries.forEach((b, i) => m.setMatrixAt(i, b));
     m.instanceMatrix.needsUpdate = true;
+    // so that a crate out of the picture is left out altogether
+    m.computeBoundingSphere();
   };
   return (
     <group position={[x, FLOOR, -7.6]}>
@@ -1016,8 +1032,8 @@ function Crate({ x, w = 2.2, seed = 0, shadow }: { x: number; w?: number; seed?:
         <boxGeometry args={[0.85 * w - 0.4, 0.5, 0.36]} />
         <meshStandardMaterial color="#2a0f0c" roughness={0.9} />
       </mesh>
-      <instancedMesh ref={heap} args={[berryGeo, berryMat, berries.length]} frustumCulled={false} />
-      <instancedMesh ref={heap} args={[leafGeo, leafMat, berries.length]} frustumCulled={false} />
+      <instancedMesh ref={heap} args={[berryGeo, berryMat, berries.length]} />
+      <instancedMesh ref={heap} args={[leafGeo, leafMat, berries.length]} />
     </group>
   );
 }
@@ -2144,19 +2160,29 @@ function Film({ fruit, lang, data, wish, gold, shelf, picked, onPick, tagRef, ac
   const tRef = useRef(0);
   const goRef = useRef(false);
   const loadedRef = useRef(false);
+  const boardRef = useRef(false);
   const focus = useMemo(createFarFocus, []);
   useEffect(() => focus.dispose, [focus]);
   const dragRef = useRef<Drag>({ active: false, x: 0, pending: 0, v: 0, idle: 0 });
   const { gl, size } = useThree();
   const [print, setPrint] = useState<Awaited<ReturnType<typeof printCan>> | null>(null);
+  const [printed, setPrinted] = useState<unknown>(null);
 
   useEffect(() => {
     let live = true;
-    printCan(accent, accentDeep, wish, fruit, gold, gold?.wish[lang] ?? wish).then((t) => live && setPrint(t));
+    printCan(accent, accentDeep, wish, fruit, gold, gold?.wish[lang] ?? wish)
+      .then((t) => {
+        if (!live) return;
+        setPrint(t);
+        [t.plain, t.golden].forEach((side) => Object.values(side ?? {}).forEach((map) => map instanceof Texture && gl.initTexture(map)));
+        setPrinted(data);
+      })
+      .catch(() => undefined);
     return () => {
       live = false;
     };
-  }, [accent, accentDeep, wish, fruit, gold, lang]);
+    // (`data` is new for every wish, though the words may be the same)
+  }, [accent, accentDeep, wish, fruit, gold, lang, data, gl]);
 
   useEffect(() => {
     const el = gl.domElement;
@@ -2198,18 +2224,21 @@ function Film({ fruit, lang, data, wish, gold, shelf, picked, onPick, tagRef, ac
   return (
     <>
       <Driver gold={!!gold} labels={Math.min(MAX_LABELS, data.decals.length)} tRef={tRef} goRef={goRef} apiRef={apiRef} onReady={onReady} />
-      <Painter focus={focus} go={go} tRef={tRef} onPrimed={onPrimed} goRef={goRef} loadedRef={loadedRef} skip={() => (tRef.current = T_END)} onStart={onStart} onSharpness={onSharpness} />
+      {/* another fruit is another piece on the board: only that is built anew, and the film got ready again round it */}
+      <Painter key={fruit} focus={focus} go={go} printed={printed === data} tRef={tRef} onPrimed={onPrimed} goRef={goRef} loadedRef={loadedRef} boardRef={boardRef} skip={() => (tRef.current = T_END)} onStart={onStart} onSharpness={onSharpness} />
       <CameraRig tRef={tRef} narrow={size.width < 700} pageScale={data.scale} />
       <Lights tRef={tRef} />
       <Suspense fallback={null}>
         <Backdrop accent={accent} fruit={fruit} tRef={tRef} />
-        <BoardScene fruit={fruit} data={data} tRef={tRef} />
         <Blender tRef={tRef} accent={JUICE[fruit]} />
         <Glints tRef={tRef} gold={gold} />
         {print && <Can tRef={tRef} data={data} print={print} dragRef={dragRef} accent={JUICE[fruit]} />}
-        {/* a phone's picture ends right beside the can: there the count under it has to do */}
-        {size.width >= 700 && <Rack tRef={tRef} shelf={shelf} gold={gold} picked={picked} onPick={onPick} tagRef={tagRef} />}
+        <Rack tRef={tRef} shelf={shelf} gold={gold} picked={picked} onPick={onPick} tagRef={tagRef} hung={size.width < 700} />
         {print && <Loaded flag={loadedRef} />}
+      </Suspense>
+      <Suspense key={fruit} fallback={null}>
+        <BoardScene fruit={fruit} data={data} tRef={tRef} />
+        <Loaded flag={boardRef} />
       </Suspense>
     </>
   );
@@ -2218,7 +2247,7 @@ function Film({ fruit, lang, data, wish, gold, shelf, picked, onPick, tagRef, ac
 /** Fetch the film's models ahead of time, while the visitor is still putting stickers on, so the fall starts the moment the button is pressed. */
 export function preloadJuice(fruit: FruitId) {
   // (the fruit itself is the page's to fetch: asked for here as well, one broken download would be remembered as broken for good)
-  [asset('models/juice/board.glb'), asset('models/juice/ice.glb'), asset('models/juice/blender.glb'), asset('models/can.glb'), asset('models/juice/jar3d.glb'), asset('models/juice/bottle.glb'), asset('models/juice/jamjar.glb'), asset('models/juice/crate.glb')].forEach((u) => useLoader.preload(GLTFLoader, u));
+  [asset('models/juice/board.glb'), asset('models/juice/ice.glb'), asset('models/juice/blender.glb'), asset('models/can.glb'), asset('models/juice/jar3d.glb'), asset('models/juice/bottle.glb'), JAM_JAR, asset('models/juice/crate.glb')].forEach((u) => useLoader.preload(GLTFLoader, u));
   preloadWedges(fruit);
   prepareFilmSound(fruit);
 }
@@ -2232,11 +2261,11 @@ export default function JuiceScene({ lang, ...props }: Props & { lang: Lang }) {
   // once ready it stops drawing altogether until it is wanted
   const [primed, setPrimed] = useState('');
   // kept here as well, or the canvas would go back to its first sharpness with every change around it
-  const [dpr, setDpr] = useState(() => sharpness(window.innerWidth, window.innerHeight, FILM));
+  const [dpr, setDpr] = useState(() => sharpness(window.innerWidth, window.innerHeight, FILM, true));
   return (
     <Canvas frameloop={props.go || primed !== film ? 'always' : 'never'} camera={{ position: [2, 1.9, 8.2], fov: 35 }} dpr={dpr} gl={{ alpha: true, antialias: true, stencil: true, powerPreference: 'high-performance' }} onCreated={trustShaders} style={{ touchAction: 'none' }}>
       <Studio />
-      <Film key={film} lang={lang} {...props} onSharpness={setDpr} onPrimed={() => {
+      <Film key={lang} lang={lang} {...props} onSharpness={setDpr} onPrimed={() => {
           setPrimed(film);
           signalFilmReady(props.fruit);
         }} />

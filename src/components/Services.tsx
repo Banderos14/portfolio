@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type MouseEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, type MouseEvent } from 'react';
 import { motion } from 'motion/react';
 import type { Service } from '@/data/content';
 import { useContent } from '@/i18n/content';
@@ -7,6 +7,7 @@ import { useFruit } from '@/theme/FruitContext';
 import { rise } from './rise';
 import { FruitIcon } from './FruitIcon';
 import { useNav } from './Juice';
+import { usePhone, useTouch } from './screens';
 import { useFold } from './useFold';
 import { useOnScreen } from './useOnScreen';
 import { WipeButton } from './WipeButton';
@@ -14,11 +15,13 @@ import { Words } from './Words';
 import styles from './Services.module.scss';
 
 const REPEAT = 4;
+const REPEAT_PHONE = 2; // the lines are as wide as a phone's memory is dear
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 /** The endless title with a fruit slice between. It lives in the row all the time and only fades when the row is open. */
 function Marquee({ service, reverse }: { service: Service; reverse: boolean }) {
   const { fruit } = useFruit();
+  const phone = usePhone();
   const trackRef = useRef<HTMLSpanElement>(null);
   // The track slides by one group, at a constant 60px per second like the reference.
   useLayoutEffect(() => {
@@ -31,7 +34,7 @@ function Marquee({ service, reverse }: { service: Service; reverse: boolean }) {
     ro.observe(first);
     return () => ro.disconnect();
   }, []);
-  const group = Array.from({ length: REPEAT }, (_, i) => (
+  const group = Array.from({ length: phone ? REPEAT_PHONE : REPEAT }, (_, i) => (
     <span key={i} className={styles.unit}>
       <span className={styles.text} data-text={service.title}>
         {service.title}
@@ -116,6 +119,18 @@ export function Services() {
   const list = useRef<HTMLUListElement>(null);
   useOnScreen(list);
   const { open, closing, toggle } = useFold(list);
+  // What the pointer does on a computer the scroll does under a finger. It begins when the first three rows have come in whole: then the first of them
+  // turns white, and from there on each one as it comes up to the same line, only one at a time.
+  const touch = useTouch();
+  useEffect(() => {
+    const rows = [...(list.current?.children ?? [])] as HTMLElement[];
+    if (!touch || !rows.length) return;
+    const tall = Math.min(...rows.map((row) => row.offsetHeight));
+    const line = Math.round(Math.min(0.75, Math.max(0.35, 1 - (3 * tall) / window.innerHeight)) * 100);
+    const io = new IntersectionObserver((all) => all.forEach((e) => e.target.toggleAttribute('data-looked', e.isIntersecting)), { rootMargin: `-${line}% 0px -${100 - line}% 0px` });
+    rows.forEach((row) => io.observe(row));
+    return () => io.disconnect();
+  }, [touch]);
   const t = useT();
 
   return (

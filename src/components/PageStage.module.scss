@@ -23,6 +23,85 @@
   }
 }
 
+// A phone cannot repaint the letters of a page ten screens high in every frame of the fade. There the colours are layers of their own, a screen high,
+// which the graphics card fades one over the other, and only the words that can be in the window then turn with them (Cases, ProjectRows).
+.ground {
+  display: none;
+}
+
+@media (hover: none) {
+  .stage {
+    --fade: 0s linear 0.1s;
+
+    isolation: isolate;
+
+    &,
+    &[data-tone] {
+      background: none;
+    }
+  }
+
+  .ground {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+
+    // Safari paints the strips behind its bars in the colour of the box that sticks to the edge, and reads it only once: so the box itself has
+    // the new colour at once, and what fades are layers over it.
+    i {
+      position: sticky;
+      top: 0;
+      display: block;
+      height: 100lvh;
+      background: var(--paper);
+
+      &::before,
+      b {
+        content: '';
+        position: absolute;
+        inset: 0;
+      }
+
+      &::before {
+        background: var(--paper);
+      }
+    }
+
+    b {
+      background: var(--dark);
+      opacity: 0;
+      transition: opacity 0.6s cubic-bezier(0.4, 0, 0.3, 1);
+      will-change: opacity;
+
+      + b {
+        background: var(--accent);
+      }
+    }
+
+    [data-tone='accent'] > & {
+      i {
+        background: var(--accent);
+      }
+
+      b + b {
+        opacity: 1;
+      }
+    }
+
+    [data-tone='dark'] > & {
+      i {
+        background: var(--dark);
+      }
+
+      b:first-child {
+        opacity: 1;
+      }
+    }
+  }
+}
+
 @media (hover: none) {
   .stage {
     --fade-text: var(--fade);

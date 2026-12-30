@@ -158,7 +158,12 @@ export function Contact() {
           <input type="checkbox" name="botcheck" className="sr-only" tabIndex={-1} autoComplete="off" aria-hidden="true" />
           <label id="contact-consent" className={`${styles.check} ${styles.wide}`}>
             <input type="checkbox" required />
-            <span>{t('contact.consent')}</span>
+            <span>
+              {t('contact.consent')}{' '}
+              <a href="/terms" target="_blank" rel="noreferrer">
+                {t('terms.how')}
+              </a>
+            </span>
           </label>
           <div className={`${styles.actions} ${styles.wide}`}>
             <WipeButton type="submit" arrow disabled={state === 'sending'}>

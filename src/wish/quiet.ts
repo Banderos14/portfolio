@@ -22,3 +22,10 @@ export const onRush = (l: () => void) => {
 
 /** Nothing has been touched for this long (or nothing can be). */
 export const quietFor = (ms: number) => rushing || performance.now() - last > ms;
+
+// The code of the page came in at once: whatever else is wanted will too.
+let quick = false;
+export const setQuickLine = (on: boolean) => {
+  quick = on;
+};
+export const quickLine = () => quick;

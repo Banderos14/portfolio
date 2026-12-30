@@ -24,6 +24,14 @@
   pointer-events: none;
 }
 
+.leaf {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  will-change: transform, opacity;
+}
+
 .sheet {
   fill: var(--paper);
 }
@@ -39,6 +47,15 @@
   position: absolute;
   inset: 0;
   will-change: transform;
+}
+
+// a phone: what darkens the film under the word
+.dim {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  opacity: 0.6;
+  will-change: opacity;
 }
 
 .frame {
@@ -68,4 +85,32 @@
   font-size: var(--fs-lg);
   line-height: 1;
   letter-spacing: -0.03em;
+}
+
+// a phone's or a tablet's browser folds its bars away on the way down and the window grows: the film is as tall as the grown window from the start
+@media (hover: none) {
+  .reel {
+    height: 230lvh;
+  }
+
+  .stack {
+    will-change: auto;
+  }
+
+  .pin {
+    height: 100lvh;
+    // and has no colour of its own: Safari would keep it for its bars long after the film has gone (the sheet and the film fill it anyway)
+    background: none;
+  }
+}
+
+// a phone's film: the name stands under the device, over the assistants (AskDock)
+@media (max-width: 700px) {
+  .caption {
+    right: var(--pad);
+    bottom: 71px;
+    font-size: var(--fs-sm);
+    letter-spacing: -0.02em;
+    text-align: center;
+  }
 }

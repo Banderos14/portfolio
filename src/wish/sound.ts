@@ -1,10 +1,18 @@
 import { asset } from '@/data/projects';
 import type { FruitId } from '@/theme/fruits';
 import { T_CLOSE, T_HIT, wallAt } from './film';
+import * as buffers from './soundBuffers';
 
 // The sounds of the Wish page, all of them quiet: a sticker pressed onto the fruit, one lifted off, and the film's own soundtrack, one
 // finished mix for each fruit (made by media-originals/sounds/touch.cjs and film.cjs). Ordinary audio elements play them: Web Audio would
-// be the obvious tool, but starting it stops the whole page for a tenth of a second or more, just as the first sticker lands.
+// be the obvious tool, but starting it stops the whole page for a tenth of a second or more, just as the first sticker lands. On a phone it is the
+// other way round, and there it is Web Audio (soundBuffers.ts).
+
+const PHONE = window.matchMedia('(hover: none)').matches;
+/** To be called in a touch of the page: a phone lets nothing be heard before. */
+export const wakeSound = () => PHONE && buffers.wake();
+/** The page has been left. */
+export const sleepSound = () => PHONE && buffers.sleep();
 
 const STARTS = 0.22; // a player asked to play is heard only about this much later
 const LEAD = 0.5; // the soundtrack begins with this much silence: LEAD in film.cjs
@@ -22,6 +30,7 @@ function takes(...names: string[]) {
   let all: HTMLAudioElement[] | null = null;
   let turn = 0;
   const ready = () => (all ??= names.map(make));
+  if (PHONE) return { ready: () => void names.forEach(buffers.load), next: () => buffers.play(names[turn++ % names.length]) };
   const next = () => {
     const list = ready();
     const a = list[turn++ % list.length];
@@ -37,7 +46,10 @@ const taps = takes('tap-1', 'tap-2', 'tap-3');
 const golds = takes('gold');
 
 /** Fetch them ahead of time. */
-export const prepareSounds = () => [sticks, offs, taps].forEach((s) => s.ready());
+export const prepareSounds = () => {
+  if (PHONE) buffers.setUp();
+  [sticks, offs, taps].forEach((s) => s.ready());
+};
 /** A sticker lands on the fruit. */
 export const playStick = sticks.next;
 /** One is taken off it again. */
@@ -62,11 +74,22 @@ const trackOf = (fruit: FruitId) => {
   }
   return a;
 };
-export const prepareFilmSound = (fruit: FruitId) => void trackOf(fruit);
+export const prepareFilmSound = (fruit: FruitId) => {
+  if (!PHONE) return void trackOf(fruit);
+  void buffers.load(`film-${fruit}`);
+  golds.ready();
+};
+// a phone: whose soundtrack is being played
+let playing: FruitId | null = null;
 
 /** Call it in the press of the button itself: Safari lets a sound play later only if it was started once by a hand. */
 export function armFilmSound(fruit: FruitId) {
   stopFilmSound(0);
+  if (PHONE) {
+    buffers.wake();
+    playing = fruit;
+    return;
+  }
   const a = trackOf(fruit);
   now = a;
   a.currentTime = 0;
@@ -74,7 +97,7 @@ export function armFilmSound(fruit: FruitId) {
   play(a); // silence, for its first half second
   a.pause();
   // the bells of a golden can too
-  golds.ready().forEach((g) => {
+  golds.ready()?.forEach((g) => {
     play(g);
     g.pause();
   });
@@ -88,6 +111,10 @@ const ANSWERS = 200; // ms until a change of speed has surely been heard
 
 /** Every frame of the film: the soundtrack is kept where the picture is, whatever the picture does. */
 export function followFilm(t: number) {
+  if (PHONE) {
+    if (playing && !document.hidden) buffers.follow(`film-${playing}`, LEAD + wallAt(t));
+    return;
+  }
   const a = now;
   if (!a || fading || document.hidden) return;
   const want = LEAD + wallAt(t);
@@ -127,10 +154,14 @@ export function endFilmSound(cut: boolean) {
   if (cut) return stopFilmSound();
   if (now) now.playbackRate = 1;
   now = null;
+  playing = null;
+  buffers.endTrack(null);
 }
 
 /** Fades it out quickly: skipped, or the visitor has gone back. */
 export function stopFilmSound(ms = 220) {
+  playing = null;
+  buffers.endTrack(ms);
   cancelAnimationFrame(fading);
   fading = 0;
   tracks.forEach((a) => {

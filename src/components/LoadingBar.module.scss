@@ -28,7 +28,26 @@
   height: 100%;
   background: var(--accent);
   transform-origin: left;
-  // run by the graphics card: it goes on filling while the page behind it is being built
-  transition: transform 0.4s linear;
+  transform: scaleX(0);
+  will-change: transform; // see LoadingBar.tsx
+}
+
+// one number is seen at a time, of a sheet of them (whole points: no edge of a neighbour shows)
+.window {
+  display: inline-block;
+  width: 48px;
+  height: 20px;
+  margin-left: 0.6em;
+  overflow: hidden;
+  line-height: 20px;
+  vertical-align: bottom;
+  font-variant-numeric: tabular-nums;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(10, 48px);
+  width: 480px;
+  text-align: left;
   will-change: transform;
 }

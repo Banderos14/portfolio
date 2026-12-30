@@ -190,6 +190,11 @@
   gap: 12px;
   font-size: var(--fs-xs);
 
+  a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
   // a transparent box with a thin outline; it fills with the fruit colour and shows a tick once ticked
   input {
     flex: none;
@@ -260,8 +265,23 @@
     grid-template-columns: 1fr;
   }
 
+}
+
+@media (max-width: 700px) {
   .contact {
-    padding: 100px clamp(20px, 6vw, 48px) 80px;
+    padding: 64px var(--pad);
+  }
+
+  .title {
+    line-height: 0.98;
+  }
+
+  .cols {
+    gap: 40px;
+  }
+
+  .copy {
+    gap: 24px;
   }
 }
 
