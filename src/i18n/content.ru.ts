@@ -99,7 +99,7 @@ export const ru: ContentOverlay = {
     },
   ],
   askPrompt: (site: string) =>
-    `Изучи портфолио Anton Shyshenko по адресу ${site}. Что в нём подтверждено, что является лишь заявлением и что мне стоит спросить у него напрямую?`,
+    `Изучи сайт Anton Shyshenko: ${site}. Расскажи, кто он, чем занимается, какие проекты сделал и чем может быть полезен.`,
   projects: {
     tete_a_tete: {
       // the theatre's own Russian version of the page

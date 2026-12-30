@@ -9,6 +9,8 @@
       content="Full-stack engineer, frontend-focused. I build web products end to end — booking systems, payments, CRM systems — and stay for what happens after launch."
     />
     <meta name="author" content="Anton Shyshenko" />
+    <!-- Google Search Console: proof that the site is his. Must stay. -->
+    <meta name="google-site-verification" content="atFmUF2bR_9C9bPvEIL0az5TGzBktNqDw-Nd46NGFBg" />
     <meta name="theme-color" content="#ffffff" />
     <link rel="canonical" href="__SITE_URL__/" />
 
@@ -26,22 +28,10 @@
     <meta name="twitter:description" content="I design and build web products: landing pages, online shops and CRM systems." />
     <meta name="twitter:image" content="__SITE_URL__/img/projects/portfolio.webp" />
 
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "Anton Shyshenko",
-        "jobTitle": "Full-Stack Engineer",
-        "url": "__SITE_URL__/",
-        "image": "__SITE_URL__/img/portrait.webp",
-        "knowsLanguage": ["en", "ru", "fr", "uk"],
-        "sameAs": [
-          "https://github.com/Banderos14",
-          "https://www.linkedin.com/in/anton-shyshenko-82798b310/",
-          "https://www.instagram.com/ssshyshenko/"
-        ]
-      }
-    </script>
+    <!--schema-->
+    <!-- The words in #root are for readers without JavaScript, most AI assistants among them (src/seo/plainPages.ts). Everyone else never sees them. -->
+    <script>document.documentElement.classList.add('js');</script>
+    <style>.js .plain { display: none; }</style>
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -53,7 +43,7 @@
     />
   </head>
   <body>
-    <div id="root" class="app-root"></div>
+    <div id="root" class="app-root"><!--plain--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -99,7 +99,7 @@ export const fr: ContentOverlay = {
     },
   ],
   askPrompt: (site: string) =>
-    `Analyse le portfolio d’Anton Shyshenko à l’adresse ${site}. Qu’est-ce qui est vérifié, qu’est-ce qui n’est qu’une affirmation, et que dois-je lui demander directement ?`,
+    `Étudie le site d’Anton Shyshenko : ${site}. Dis-moi qui il est, ce qu’il fait, quels projets il a réalisés et en quoi il peut être utile.`,
   projects: {
     tete_a_tete: {
       short: 'Réservation, paiement et billets QR pour un théâtre à Nice.',

@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
 import { projects } from './src/data/projects';
+import { llmsTxt, picturesOf, plainPage, schemaFor } from './src/seo/plainPages';
 
 // The site's own address (no trailing slash). The same one is in src/data/content.ts, as SITE.
 // It fills __SITE_URL__ in index.html and is written into robots.txt and sitemap.xml at build time.
@@ -26,7 +27,14 @@ function siteFiles(): Plugin {
     // The server only knows files: each address gets one of its own, the same page under its own name. Any other address gets 404.html,
     // which leads to the front page (src/address.ts).
     closeBundle() {
-      const front = readFileSync(join(out, 'index.html'), 'utf8');
+      const bare = readFileSync(join(out, 'index.html'), 'utf8');
+      // the words and the facts of a page, for those who do not run its script (src/seo/plainPages.ts)
+      const fill = (html: string, path: string, title: string, line: string) => {
+        for (const mark of ['<!--schema-->', '<!--plain-->']) if (!html.includes(mark)) throw new Error(`index.html has changed: ${mark} is not in it`);
+        return html.replace('<!--schema-->', () => schemaFor(path, title, line)).replace('<!--plain-->', () => plainPage(path, title, line));
+      };
+      const ofFront = (tag: RegExp) => bare.match(tag)?.[1] ?? '';
+      const front = fill(bare, '/', ofFront(/<title>([^<]*)<\/title>/), ofFront(/<meta\s+name="description"\s+content="([^"]*)"/));
       const put = (file: string, html: string) => {
         mkdirSync(dirname(join(out, file)), { recursive: true });
         writeFileSync(join(out, file), html);
@@ -37,7 +45,7 @@ function siteFiles(): Plugin {
           if (!tag.test(html)) throw new Error(`index.html has changed: ${tag} is not in it`);
           return html.replace(tag, (_, before: string, after: string) => before + value + after);
         };
-        let html = set(front, /(<title>)[^<]*(<\/title>)/, name);
+        let html = set(bare, /(<title>)[^<]*(<\/title>)/, name);
         html = set(html, /(<link rel="canonical" href=")[^"]*(")/, SITE_URL + path);
         html = set(html, /(<meta\s+name="description"\s+content=")[^"]*(")/, plain(line));
         for (const kind of ['property="og:', 'name="twitter:']) {
@@ -47,8 +55,9 @@ function siteFiles(): Plugin {
         }
         html = set(html, /(<meta property="og:url" content=")[^"]*(")/, SITE_URL + path);
         if (image) html = set(html, /(<meta property="og:image:alt" content=")[^"]*(")/, name);
-        put(`${path.slice(1)}.html`, html);
+        put(`${path.slice(1)}.html`, fill(html, path, title, line));
       }
+      put('index.html', front);
       put('404.html', front);
     },
     transformIndexHtml: (html) => html.replaceAll('__SITE_URL__', SITE_URL),
@@ -57,8 +66,11 @@ function siteFiles(): Plugin {
       this.emitFile({
         type: 'asset',
         fileName: 'sitemap.xml',
-        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', ...PAGES.map((p) => p.path)].map((path) => `  <url><loc>${SITE_URL}${path}</loc></url>\n`).join('')}</urlset>\n`,
+        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${['/', ...PAGES.map((p) => p.path)]
+          .map((path) => `  <url><loc>${SITE_URL}${path}</loc>${picturesOf(path).map((src) => `<image:image><image:loc>${SITE_URL}${src}</image:loc></image:image>`).join('')}</url>\n`)
+          .join('')}</urlset>\n`,
       });
+      this.emitFile({ type: 'asset', fileName: 'llms.txt', source: llmsTxt() });
     },
   };
 }

@@ -200,7 +200,7 @@ export const proofCards = [
   { name: 'BearlyCopy', field: 'Industry · Developer tools', by: 'Anton, its author and first user', back: 'I made this tool for myself: I was tired of finding and copying the AI’s answers by hand. Now the last one is always within reach. I use it myself, and I really like it.' },
 ];
 
-export const askPrompt = `Review the portfolio of Anton Shyshenko at ${SITE}. What is verified, what is only a claim, and what should I ask him directly?`;
+export const askPrompt = `Study the website of Anton Shyshenko: ${SITE}. Tell me who he is, what he does, which projects he has built and how he could be useful.`;
 
 // In this order everywhere on the site. Gemini opens in Google's AI Mode, which runs on it and, unlike its own page, takes a question from a link.
 export const askTargets = [
