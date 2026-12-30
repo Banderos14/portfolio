@@ -229,7 +229,7 @@ export const ui = {
   'footer.reply': { en: 'Reply within a few hours', fr: 'Réponse sous quelques heures', ru: 'Отвечаю в течение нескольких часов' },
   'footer.role': { en: 'Full-stack engineer, frontend-focused · Web designer', fr: 'Développeur full-stack, orienté frontend · Designer web', ru: 'Full-stack инженер, больше фронтенд · Веб-дизайнер' },
   'footer.kinds1': { en: 'SaaS, ecommerce, booking systems,', fr: 'SaaS, e-commerce, systèmes de réservation,', ru: 'SaaS, интернет-магазины, системы бронирования,' },
-  'footer.kinds2': { en: 'admin panels, landing pages', fr: 'interfaces d’administration, pages d’atterrissage', ru: 'админки, лендинги' },
+  'footer.kinds2': { en: 'CRM systems, landing pages', fr: 'systèmes CRM, pages d’atterrissage', ru: 'CRM-системы, лендинги' },
   'footer.credit': {
     en: 'Design & build by Anton Shyshenko',
   },
@@ -237,9 +237,9 @@ export const ui = {
   // page title and description (the tab, search results and link previews)
   'meta.title': { en: 'Anton Shyshenko — Full-Stack Engineer, Frontend-Focused', fr: 'Anton Shyshenko — Développeur full-stack, orienté frontend', ru: 'Anton Shyshenko — full-stack инженер, больше фронтенд' },
   'meta.description': {
-    en: 'Full-stack engineer, frontend-focused. I build web products end to end — booking systems, payments, admin panels — and stay for what happens after launch.',
-    fr: 'Développeur full-stack, orienté frontend. Je construis des produits web de bout en bout — réservation, paiements, interfaces d’administration — et je reste pour l’après-lancement.',
-    ru: 'Full-stack инженер с уклоном во фронтенд. Делаю веб-продукты от начала до конца — бронирование, платежи, админки — и остаюсь, когда сайт уже запущен.',
+    en: 'Full-stack engineer, frontend-focused. I build web products end to end — booking systems, payments, CRM systems — and stay for what happens after launch.',
+    fr: 'Développeur full-stack, orienté frontend. Je construis des produits web de bout en bout — réservation, paiements, systèmes CRM — et je reste pour l’après-lancement.',
+    ru: 'Full-stack инженер с уклоном во фронтенд. Делаю веб-продукты от начала до конца — бронирование, платежи, CRM-системы — и остаюсь, когда сайт уже запущен.',
   },
 
   // when something did not load

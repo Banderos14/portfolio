@@ -70,7 +70,7 @@ export function About() {
           viewport={{ once: true, margin: '0px 0px -10% 0px' }}
           transition={{ type: 'spring', stiffness: 80, damping: 16 }}
         >
-          <img src={asset('/img/portrait.webp')} alt={t('about.portrait')} loading="lazy" />
+          <img src={asset('/img/portrait.webp')} srcSet={`${asset('/img/portrait-md.webp')} 1280w, ${asset('/img/portrait.webp')} 2560w`} sizes="930px" alt={t('about.portrait')} loading="lazy" />
         </motion.figure>
         <motion.dl className={styles.groups} {...rise()}>
         {about.groups.map((g) => (

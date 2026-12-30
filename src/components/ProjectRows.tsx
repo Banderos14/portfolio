@@ -8,7 +8,6 @@ import { useDeviceChange, type Device } from './deviceChange';
 import { rise } from './rise';
 import { SiteBlock } from './SiteBlock';
 import { useKeepInView } from './useKeepInView';
-import { useMedia } from './useMedia';
 import { WipeButton } from './WipeButton';
 import styles from './ProjectRows.module.scss';
 
@@ -20,9 +19,8 @@ function Row({ project: p, index }: { project: Project; index: number }) {
   const t = useT();
   const [device, setDevice] = useState<Device>('desktop');
   const picture = useRef<HTMLDivElement>(null);
-  const narrow = useMedia('(max-width: 900px)');
   const change = useDeviceChange(device);
-  useKeepInView(picture, change.shown, narrow);
+  const centre = useKeepInView(picture, change.shown);
   const open = (path: string) => (e: MouseEvent) => {
     // new tab, new window and the like stay the browser's business
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
@@ -42,7 +40,7 @@ function Row({ project: p, index }: { project: Project; index: number }) {
             <span>{p.context}</span>
             <span>{p.year}</span>
           </p>
-          <DeviceSwitch device={device} onChange={setDevice} />
+          <DeviceSwitch device={device} onChange={(d) => (d === device ? centre() : setDevice(d))} />
         </div>
         <h3 className={styles.name}>
           <a href={`/works/${p.slug}`} onClick={open(`/works/${p.slug}`)} aria-label={t('cases.details', { title: p.title })}>

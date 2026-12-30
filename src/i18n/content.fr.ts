@@ -22,11 +22,11 @@ export const fr: ContentOverlay = {
       tags: ['Réservation en ligne', 'Paiements Stripe', 'Billets QR'],
     },
     admin: {
-      title: 'Interfaces d’administration et comptes',
+      title: 'Systèmes CRM et comptes',
       problem: 'Une équipe qui vit dans des tableurs.',
       detail:
-        'Une seule interface pour le quotidien de l’équipe : réservations, contrôle à l’entrée, filtres et newsletters, sans avoir à appeler un développeur. Chacun se connecte avec son rôle et ne voit que ce qui le concerne. Les règles sont appliquées côté serveur, on ne peut donc pas les contourner depuis le navigateur.',
-      tags: ['Interface d’administration', 'Connexion et rôles', 'Newsletters'],
+        'Un CRM pensé pour la façon dont l’équipe travaille : les clients et leur historique, les réservations, le contrôle à l’entrée, les filtres et les newsletters au même endroit, sans avoir à appeler un développeur. Chacun se connecte avec son rôle et ne voit que ce qui le concerne. Les règles sont appliquées côté serveur, on ne peut donc pas les contourner depuis le navigateur.',
+      tags: ['Système CRM', 'Connexion et rôles', 'Newsletters'],
     },
     shops: {
       title: 'Boutiques en ligne',
@@ -65,7 +65,7 @@ export const fr: ContentOverlay = {
         'Je suis développeur full-stack, orienté frontend, j’ai 22 ans et je suis né en Ukraine. Je termine un master en informatique et, en parallèle, un programme full-stack à Mate Academy. J’ai commencé très tôt à travailler sur de vrais projets, pour apprendre ce que les cours et les livres n’enseignent pas : des exigences qui changent sans cesse, de vrais utilisateurs et la responsabilité d’un produit après son lancement. J’ai deux projets commerciaux. Le premier est la plateforme du Tête-à-Tête, un théâtre à Nice. Le second est le site de Soloway, un atelier et une école d’art, actuellement en développement.',
       ],
       product: [
-        'Je voulais de l’expérience sur de vrais projets, alors j’ai commencé à construire et à maintenir des produits web commerciaux : des pages d’atterrissage aux interfaces d’administration que des équipes utilisent chaque jour. Je prends en général un projet de bout en bout, de la conception et la mise en page jusqu’au paiement et au lancement. Le plus important est la plateforme du Tête-à-Tête, un théâtre à Nice. Les spectateurs réservent et paient en ligne et reçoivent des billets avec un code QR. L’équipe gère réservations, contrôle d’entrée et newsletters depuis une seule interface d’administration. Le système compte déjà plus de 250 utilisateurs inscrits et plus de 200 réservations, les ventes de billets ont été multipliées par 2,5 (de mi-août à décembre 2026) et le site a remboursé le coût des spectacles en six mois.',
+        'Je voulais de l’expérience sur de vrais projets, alors j’ai commencé à construire et à maintenir des produits web commerciaux : des pages d’atterrissage aux systèmes CRM que des équipes utilisent chaque jour. Je prends en général un projet de bout en bout, de la conception et la mise en page jusqu’au paiement et au lancement. Le plus important est la plateforme du Tête-à-Tête, un théâtre à Nice. Les spectateurs réservent et paient en ligne et reçoivent des billets avec un code QR. L’équipe gère réservations, contrôle d’entrée et newsletters depuis un seul CRM. Le système compte déjà plus de 250 utilisateurs inscrits et plus de 200 réservations, les ventes de billets ont été multipliées par 2,5 (de mi-août à décembre 2026) et le site a remboursé le coût des spectacles en six mois.',
       ],
       direction: [
         'Ce qui m’attire dans le frontend, ce n’est pas seulement le design, que j’aime depuis l’enfance et pour lequel j’ai ma propre vision de ce que doit être l’aspect et la sensation d’un produit. Je m’intéresse aussi au lien entre les choix techniques et la façon dont les gens utilisent réellement un site : ce que cherchent les visiteurs, où un parcours devient flou, et ce qu’ils comptent faire ensuite. Les vrais projets m’ont appris à regarder au-delà d’un seul écran, vers tout le chemin d’une personne sur le site, de la première visite jusqu’au résultat (par exemple : réservé, payé, billet reçu), et vers ce qui se passe après le lancement. Ce qui compte pour moi, ce n’est pas seulement que ce soit beau, mais de livrer un produit qui fonctionne et que les gens trouvent simple et agréable à utiliser.',
@@ -104,9 +104,9 @@ export const fr: ContentOverlay = {
     tete_a_tete: {
       short: 'Réservation, paiement et billets QR pour un théâtre à Nice.',
       context: 'Projet client',
-      desc: 'Tête-à-Tête joue des spectacles en russe à Nice. J’ai conçu et développé le site où le spectateur fait tout lui-même : il choisit un spectacle, réserve ses places, paie par carte et reçoit un billet avec QR code. De son côté, l’équipe gère les réservations, accueille le public à l’entrée et envoie les invitations aux nouvelles créations, depuis une seule interface.',
+      desc: 'Tête-à-Tête joue des spectacles en russe à Nice. J’ai conçu et développé le site où le spectateur fait tout lui-même : il choisit un spectacle, réserve ses places, paie par carte et reçoit un billet avec QR code. De son côté, l’équipe gère les réservations, accueille le public à l’entrée et envoie les invitations aux nouvelles créations, depuis son propre CRM.',
       landing: [
-        'Tête-à-Tête joue des spectacles en russe à Nice. J’ai conçu et développé le site où le spectateur fait tout le chemin, de A à Z : il choisit un spectacle, réserve ses places, paie par carte et reçoit un billet avec QR code. L’équipe, elle, gère les réservations, accueille le public à l’entrée et l’invite aux nouvelles créations depuis une seule interface.',
+        'Tête-à-Tête joue des spectacles en russe à Nice. J’ai conçu et développé le site où le spectateur fait tout le chemin, de A à Z : il choisit un spectacle, réserve ses places, paie par carte et reçoit un billet avec QR code. L’équipe, elle, gère les réservations, accueille le public à l’entrée et l’invite aux nouvelles créations depuis son propre CRM.',
         'L’interface a été pensée pour l’atmosphère et le caractère du théâtre. Noir, rouge et blanc : la palette de la scène a été fixée dès le premier jour, et chaque écran repose sur elle.',
       ],
     },
@@ -177,20 +177,20 @@ export const fr: ContentOverlay = {
         ['Billets QR', 'Le même billet dans l’e-mail, dans l’espace personnel et en PDF.'],
         ['Contrôle à l’entrée', 'Le spectateur montre le QR code reçu par e-mail ou affiché dans son espace. Un membre de l’équipe le scanne et voit aussitôt toute la réservation : le spectacle, le nombre de billets, le paiement et qui est déjà entré.'],
         ['Espace personnel', 'Billets et visites passées. Connexion par e-mail ou avec Google.'],
-        ['Administration', 'Le principal outil de travail du théâtre. Réservations, paiements, présences et spectateurs au même endroit, avec un bilan pour chaque spectacle. Les annonces et les newsletters partent aussi d’ici.'],
+        ['Système CRM', 'Le principal outil de travail du théâtre. Réservations, paiements, présences et spectateurs au même endroit, avec un bilan pour chaque spectacle. Les annonces et les newsletters partent aussi d’ici.'],
         ['Programme de fidélité', 'Après quatre spectacles, un billet à moitié prix.'],
         ['Pour chacun', 'Le russe et le français, un thème clair et un thème sombre, et un mode à contraste élevé pour ceux qui voient mal.'],
         ['Sécurité', 'Chaque spectateur ne voit que ses billets et ses données. Tout ce qui compte est vérifié par le serveur, et les numéros de carte n’arrivent jamais jusqu’au site.'],
       ],
       stack: [
-        ['React + TypeScript', 'Le site, l’espace personnel et l’administration. Le typage strict repère les erreurs avant la mise en ligne et relie l’interface au serveur.'],
+        ['React + TypeScript', 'Le site, l’espace personnel et le CRM. Le typage strict repère les erreurs avant la mise en ligne et relie l’interface au serveur.'],
         ['Firebase', 'L’authentification, les comptes des spectateurs et la base des réservations. Des règles d’accès strictes protègent les données : impossible d’ouvrir la réservation d’un autre ou d’en créer une en contournant le serveur.'],
-        ['Vercel Functions', 'Le côté serveur : calcule les prix et les places, vérifie les billets et les droits d’administration.'],
+        ['Vercel Functions', 'Le côté serveur : calcule les prix et les places, vérifie les billets et les droits d’accès de l’équipe.'],
         ['Stripe', 'Encaisse les cartes sur sa propre page sécurisée et prévient le serveur quand le paiement est passé.'],
         ['Resend', 'Achemine les billets QR et les newsletters du théâtre.'],
         ['SCSS Modules', 'Un système de styles sur mesure : thèmes clair et sombre, adaptation au téléphone, à la tablette et à l’ordinateur.'],
       ],
-      captions: ['Billet QR', 'Un spectacle en détail', 'Les prochains spectacles', 'Contrôle des billets à l’entrée', 'Espace personnel et fidélité', 'Admin : spectacles, réservations, public', 'Le thème clair'],
+      captions: ['Billet QR', 'Un spectacle en détail', 'Les prochains spectacles', 'Contrôle des billets à l’entrée', 'Espace personnel et fidélité', 'CRM : spectacles, réservations, public', 'Le thème clair'],
     },
     bearlycopy: {
       role: 'Design et développement',
