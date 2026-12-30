@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 import { wantsCalm } from './calm';
+import { isHeld } from './screens';
 
 // How a project leaves the board and comes back. Everything that carries a data-fly name is measured where it is seen just before the
 // change and again just after it, and then runs from the one place to the other: the picture itself goes up to its new place while the
 // rest makes way, and back along the same road. Only transforms are animated, so the browser can run it apart from the page's own work.
 
-// On a phone the projects stand one under another over ten screens. Sent along, all of them would rush past the one that was chosen. So there only that
-// one moves, the short way from where it was seen to where it is seen next, and whatever else is in the window then simply comes up round it.
-const oneColumn = () => window.matchMedia('(max-width: 700px)').matches;
+// On a phone the projects stand one under another over ten screens, on a tablet over four. Sent along, all of them would rush past the one that was
+// chosen. So there only that one moves, the short way from where it was seen to where it is seen next, and whatever else is in the window then simply comes up round it.
 
 const FLY: KeyframeAnimationOptions = { duration: 760, easing: 'cubic-bezier(0.45, 0, 0.1, 1)' };
 export const FLIGHT_MS = 760;
@@ -29,7 +29,7 @@ const named = (board: Element) => [...(board.closest('main') ?? board).querySele
 
 function lastFrame(video: HTMLVideoElement | null) {
   // (seen only where it says so, or on a phone what holds it)
-  if (!video?.videoWidth || !(oneColumn() ? video.closest('[data-on]') : video.dataset.on !== undefined)) return null;
+  if (!video?.videoWidth || !(isHeld() ? video.closest('[data-on]') : video.dataset.on !== undefined)) return null;
   const c = document.createElement('canvas');
   c.width = video.videoWidth;
   c.height = video.videoHeight;
@@ -68,7 +68,7 @@ export function useFlight(scene: RefObject<HTMLElement>, selected: string | null
         scroll: window.scrollY,
         words,
         // on a phone the picture is a recording on the way out too
-        frame: lastFrame(root.querySelector(next && oneColumn() ? `[data-fly="picture-${next}"] video` : '[data-lifted] video')),
+        frame: lastFrame(root.querySelector(next && isHeld() ? `[data-fly="picture-${next}"] video` : '[data-lifted] video')),
       };
       if (next) {
         const img = root.querySelector<HTMLImageElement>(`[data-fly="picture-${next}"] img`);
@@ -115,7 +115,7 @@ export function useFlight(scene: RefObject<HTMLElement>, selected: string | null
     };
     // one project gives way to another: the old one has already gone out where it stood, and is simply there again in its card
     const swap = !!(old && selected);
-    const quiet = oneColumn();
+    const quiet = isHeld();
     const now = new Map(named(root).map((e) => [e, e.getBoundingClientRect()]));
     now.forEach((to, e) => {
       if (swap && e.dataset.fly === `picture-${old}`) return void fly(e, [{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: 340, easing: 'ease-out', fill: 'backwards' });

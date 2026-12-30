@@ -2233,7 +2233,7 @@ function Film({ fruit, lang, data, wish, gold, shelf, picked, onPick, tagRef, ac
         <Blender tRef={tRef} accent={JUICE[fruit]} />
         <Glints tRef={tRef} gold={gold} />
         {print && <Can tRef={tRef} data={data} print={print} dragRef={dragRef} accent={JUICE[fruit]} />}
-        <Rack tRef={tRef} shelf={shelf} gold={gold} picked={picked} onPick={onPick} tagRef={tagRef} hung={size.width < 700} />
+        <Rack tRef={tRef} shelf={shelf} gold={gold} picked={picked} onPick={onPick} tagRef={tagRef} hung={size.width < 700 ? 'phone' : size.height > size.width ? 'pad' : null} />
         {print && <Loaded flag={loadedRef} />}
       </Suspense>
       <Suspense key={fruit} fallback={null}>

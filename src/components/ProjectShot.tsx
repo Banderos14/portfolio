@@ -3,8 +3,8 @@ import { asset, type Project } from '@/data/projects';
 import { tallOf } from '@/data/tall';
 import { wantsCalm } from './calm';
 import { Film } from './Film';
-import { PhoneShell } from './PhoneShell';
-import { useTouch } from './screens';
+import { DeviceShell } from './DeviceShell';
+import { useTouch, type Held } from './screens';
 import { useInMiddle } from './useInMiddle';
 import styles from './ProjectShot.module.scss';
 
@@ -14,11 +14,11 @@ const reached = new Map<string, number>();
 /**
  * The picture of a project. Under the pointer its recording plays and the card is cut open like the fruit of the site:
  * a thin edge of rind, pith and flesh round it. Where there is no pointer, both happen to the card in the middle of the window.
- * `tall`: the site as it is on a phone, for a visitor on one.
+ * `held`: the site as it is on a phone or on a tablet, for a visitor who holds one.
  */
-export function ProjectShot({ project, tall = false, sizes = '(max-width: 767px) 100vw, 50vw' }: { project: Project; tall?: boolean; sizes?: string }) {
+export function ProjectShot({ project, held = null, sizes = '(max-width: 767px) 100vw, 50vw' }: { project: Project; held?: Held | null; sizes?: string }) {
   const film = useRef<HTMLVideoElement>(null);
-  const upright = tall ? tallOf(project.slug) : null;
+  const upright = held ? tallOf(project.slug, held) : null;
   const video = upright ? upright.film : project.video;
   // every screenshot in img/shots has a half-size copy beside it
   const small = project.image.includes('/shots/') ? project.image.replace('.webp', '-sm.webp') : null;
@@ -68,7 +68,7 @@ export function ProjectShot({ project, tall = false, sizes = '(max-width: 767px)
 
   const framing = upright ? undefined : { objectPosition: project.focus, transform: project.zoom ? `scale(${project.zoom})` : undefined, transformOrigin: project.focus };
   const picture = upright
-    ? { src: upright.image, srcSet: upright.srcSet, sizes: '100vw' }
+    ? { src: upright.image, srcSet: upright.srcSet, sizes: held === 'pad' ? '60vw' : '100vw' }
     : { src: asset(project.image), ...(small && { srcSet: `${asset(small)} 960w, ${asset(project.image)} ${full}w`, sizes }) };
 
   const screen = (
@@ -86,11 +86,11 @@ export function ProjectShot({ project, tall = false, sizes = '(max-width: 767px)
         )}
     </>
   );
-  // a visitor on a phone sees a phone, the site on its screen
-  if (upright) {
+  // a visitor on a phone sees a phone, the site on its screen, and one on a tablet a tablet
+  if (upright && held) {
     return (
       <div ref={shot} className={styles.shot} data-tall>
-        <PhoneShell bar={upright.bar}>{screen}</PhoneShell>
+        <DeviceShell held={held} bar={upright.bar}>{screen}</DeviceShell>
       </div>
     );
   }

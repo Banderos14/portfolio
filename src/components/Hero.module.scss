@@ -294,6 +294,26 @@
   }
 }
 
+// An upright tablet has the desk of the phone, its cards as large as the height allows.
+@media (hover: none) and (min-width: 701px) and (min-height: 600px) and (orientation: portrait) {
+  .hero {
+    --unit: min(1vw, 0.56svh);
+  }
+
+  .title {
+    font-size: var(--fs-hero-pad);
+  }
+
+  .card {
+    border-radius: 10px;
+  }
+
+  .bare {
+    display: block;
+    border-radius: 0;
+  }
+}
+
 // Under a finger, on one line with the assistants in the other corner: as tall as their plate, and its middle is theirs (AskDock).
 @media (hover: none) {
   .scroll {

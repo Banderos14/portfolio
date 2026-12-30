@@ -24,12 +24,41 @@
   pointer-events: none;
 }
 
+.veil {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: var(--paper);
+  transition: opacity 0.14s linear;
+  will-change: opacity;
+  pointer-events: none;
+
+  &[data-lifted] {
+    opacity: 0;
+  }
+}
+
 .leaf {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   will-change: transform, opacity;
+
+  canvas,
+  i {
+    position: absolute;
+  }
+
+  // each a layer of its own; those of one colour nobody has to paint
+  canvas,
+  i {
+    will-change: transform;
+  }
+
+  i {
+    background: var(--paper);
+  }
 }
 
 .sheet {

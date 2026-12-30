@@ -7,7 +7,7 @@ import { useContent } from '@/i18n/content';
 import { wantsCalm } from './calm';
 import { Film } from './Film';
 import { useReady } from './Ready';
-import { usePhone, useTouch } from './screens';
+import { useHeld, usePhone, useTouch } from './screens';
 import { useMedia } from './useMedia';
 import { WORK_ADVANCE, WORK_CAP, WORK_PATH, WORK_STEM } from './workOutline';
 import styles from './Reel.module.scss';
@@ -42,6 +42,11 @@ const HURRY = 0.0016; // and so much more when it is all of it behind
 const PUSH = 0.000012; // the most its speed may gain in a ms: thrown, it still sets out gently
 // of each sheet's time, the last part in which the next one comes up over it: their edges are not equally sharp, and a cut from one to the other is seen
 const BLEND = 0.35;
+// frames without a hitch after which the film is taken to run evenly, and the ms after which nobody waits for it any more
+const EVEN = 3;
+const PATIENCE = 320;
+const AT_LEAST = 200; // ms: the screen itself may be behind the page. The word is seldom in the window any earlier
+const SHEET_DOTS = 2.4e6; // the most dots in a drawing after the first
 // The film has white pictures too, and a word cut out of white paper is not to be read on them: so it is darkened while the word is still a word.
 const DIMMED = 0.6;
 const CLEARS = 0.62; // of the zoom
@@ -54,6 +59,8 @@ export function Reel() {
   const t = useT();
   const phone = usePhone();
   const touch = useTouch();
+  const pad = useHeld() === 'pad';
+  const veil = useRef<HTMLDivElement>(null);
   const upright = useMedia('(max-width: 800px), (hover: none) and (max-width: 1100px) and (orientation: portrait)');
   const chapters = phone ? REEL_CHAPTERS_TALL : REEL_CHAPTERS;
   const [film, poster] = phone ? [SHOWREEL_TALL, 'showreel-poster-tall'] : upright ? [SHOWREEL_SMALL, 'showreel-poster-sm'] : [SHOWREEL, 'showreel-poster'];
@@ -104,12 +111,41 @@ export function Reel() {
     };
   }, [touch]);
 
+  // Getting the film going holds Safari up for a moment, longest on a tablet's large screen, and the shape of the word is the last thing to come: the film would lie
+  // bare in its place. So the sheet is plain paper there until the film runs evenly, and then the word comes up in it.
+  useEffect(() => {
+    const cloth = veil.current;
+    const box = ref.current;
+    if (!touch || !cloth || !box) return;
+    let raf = 0;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      const since = performance.now();
+      let last = since;
+      let even = 0;
+      const look = (now: number) => {
+        even = now - last < 25 && (videoRef.current?.currentTime ?? 0) > 0 ? even + 1 : 0;
+        last = now;
+        if ((even >= EVEN && now - since > AT_LEAST) || now - since > PATIENCE) return void (cloth.dataset.lifted = '');
+        raf = requestAnimationFrame(look);
+      };
+      raf = requestAnimationFrame(look);
+      // (the block touches the lower edge of the window from the start: that is not yet coming in)
+    }, { rootMargin: '0px 0px -2% 0px' });
+    io.observe(box);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, [touch]);
+
   useEffect(() => {
     // Geometry of the word in screen pixels: where the outline sits and where the R's stem is (the point to dive into).
     const paper = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim() || 'white';
     let g = { r: 0.17, x0: 0, base: 0, cx: 0, cy: 0, mid: 0, max: 40 };
     const word = new Path2D(WORK_PATH);
-    let sheets: HTMLCanvasElement[] = [];
+    let sheets: HTMLElement[] = [];
     let shown = -1;
     let size = '';
     // the header stands on the film: its name turns light (Header)
@@ -153,32 +189,63 @@ export function Reel() {
       shown = on;
       tell();
     };
-    /** The sheet with the word cut out of it, for each size of the word once: scrolling then draws nothing, it only moves what is there. */
+    /**
+     * The sheet with the word cut out of it, for each size of the word once: scrolling then draws nothing, it only moves what is there.
+     * On a phone the whole sheet is one drawing. As large as a tablet's screen, Safari would put it up in tiles, one after another, with the film bare
+     * between them: there only the box round the word is a drawing, and the rest of the sheet is four plain plates, which cost nothing.
+     */
     const draw = (vw: number, vh: number) => {
       const box = stack.current;
       if (!box) return;
       const dpr = window.devicePixelRatio || 1;
       sheets = Array.from({ length: Math.ceil(Math.log(g.max) / Math.log(STEP)) }, (_, i) => {
+        const size = STEP ** i;
         const c = document.createElement('canvas');
-        // the first one is looked at while it stands still
-        const d = i ? Math.min(dpr, 2) : dpr;
-        c.width = Math.round(vw * d);
-        c.height = Math.round(vh * d);
-        c.className = styles.leaf;
-        c.style.transformOrigin = `${g.cx}px ${g.cy}px`;
-        c.style.opacity = '0';
+        const leaf = pad ? document.createElement('div') : c;
+        leaf.className = styles.leaf;
+        leaf.dataset.leaf = '';
+        leaf.style.transformOrigin = `${g.cx}px ${g.cy}px`;
+        leaf.style.opacity = '0';
+        // the word on this sheet, with a little paper round it, as far as it is on the screen
+        const cx = g.cx + aside(size);
+        const air = 0.06 * WORK_CAP * g.r * size + 4;
+        const x0 = !pad ? 0 : Math.max(0, Math.floor(cx + (g.x0 - g.cx) * size - air));
+        const x1 = !pad ? vw : Math.min(vw, Math.ceil(cx + (g.x0 + WORK_ADVANCE * g.r - g.cx) * size + air));
+        const y0 = !pad ? 0 : Math.max(0, Math.floor(g.cy + (g.base - WORK_CAP * g.r - g.cy) * size - air));
+        const y1 = !pad ? vh : Math.min(vh, Math.ceil(g.cy + (g.base - g.cy) * size + air));
+        const [w, h] = [x1 - x0, y1 - y0];
+        // the first one is looked at while it stands still (a tablet's screen is four phones large: there the others are drawn a little coarser)
+        const d = i ? Math.min(dpr, 2, Math.sqrt(SHEET_DOTS / (w * h))) : dpr;
+        c.width = Math.round(w * d);
+        c.height = Math.round(h * d);
+        if (pad) {
+          c.style.cssText = `left:${x0}px;top:${y0}px;width:${w}px;height:${h}px`;
+          leaf.append(c);
+          // the plates lie a hair over the drawing's edge, which is plain paper too: no seam opens between them
+          for (const [left, top, width, height] of [
+            [0, 0, vw, y0 + 1],
+            [0, y1 - 1, vw, vh - y1 + 1],
+            [0, y0, x0 + 1, h],
+            [x1 - 1, y0, vw - x1 + 1, h],
+          ]) {
+            if (width <= 1 || height <= 1) continue;
+            const plate = document.createElement('i');
+            plate.style.cssText = `left:${left}px;top:${top}px;width:${width}px;height:${height}px`;
+            leaf.append(plate);
+          }
+        }
         const pen = c.getContext('2d');
-        if (!pen) return c;
+        if (!pen) return leaf;
         pen.fillStyle = paper;
         pen.fillRect(0, 0, c.width, c.height);
         pen.globalCompositeOperation = 'destination-out';
-        pen.scale(c.width / vw, c.height / vh);
-        pen.translate(g.cx + aside(STEP ** i), g.cy);
-        pen.scale(STEP ** i, STEP ** i);
+        pen.scale(c.width / w, c.height / h);
+        pen.translate(cx - x0, g.cy - y0);
+        pen.scale(size, size);
         pen.translate(g.x0 - g.cx, g.base - g.cy);
         pen.scale(g.r, g.r);
         pen.fill(word, 'evenodd');
-        return c;
+        return leaf;
       });
       shown = -1;
       box.replaceChildren(...sheets);
@@ -257,7 +324,7 @@ export function Reel() {
       cancelAnimationFrame(raf);
       document.documentElement.removeAttribute('data-film');
     };
-  }, [p, touch]);
+  }, [p, touch, pad]);
 
   const scale = useTransform(p, [0, ZOOM_END], [1.05, 1]);
   const capOpacity = useTransform(p, [0.78, 0.94], [0, 1]);
@@ -275,6 +342,7 @@ export function Reel() {
           </motion.p>
         </div>
 
+        {touch && <div ref={veil} className={styles.veil} aria-hidden="true" />}
         {/* White sheet with the word cut out of it: the video shows through the letters. A phone's browser draws a mask anew for the whole screen in
             every frame, on the processor; there the same sheet lies ready in a few sizes (draw). */}
         {touch ? <div ref={stack} className={styles.cover} aria-hidden="true" /> : <svg className={styles.cover} aria-hidden="true">

@@ -1,15 +1,16 @@
 import type { CSSProperties, ReactNode } from 'react';
-import styles from './PhoneShell.module.scss';
+import type { Held } from './screens';
+import styles from './DeviceShell.module.scss';
 
 /**
- * The site's own iPhone (the drawing of the live block and of the films) with something on its screen. It takes the width it is given; everything
+ * The site's own iPhone or iPad (the drawings of the live block and of the films) with something on its screen. It takes the width it is given; everything
  * in it is drawn in shares of that width. `bar`: the colour of the site along its top edge, which the strip with the clock continues.
  */
-export function PhoneShell({ bar, children }: { bar: string; children: ReactNode }) {
+export function DeviceShell({ held, bar, children }: { held: Held; bar: string; children: ReactNode }) {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(bar.slice(i, i + 2), 16));
   const light = r * 0.3 + g * 0.59 + b * 0.11 > 140;
   return (
-    <span className={styles.phone} style={{ '--bar': bar, '--on-bar': light ? '#000' : '#fff' } as CSSProperties}>
+    <span className={styles.device} data-pad={held === 'pad' || undefined} style={{ '--bar': bar, '--on-bar': light ? '#000' : '#fff' } as CSSProperties}>
       <span className={styles.glass} data-round>
         <span className={styles.status} aria-hidden="true">
           <span>9:41</span>

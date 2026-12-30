@@ -11,7 +11,7 @@ import { FruitPicker } from './FruitPicker';
 import { scrollToId } from './Juice';
 import { useCovered } from './arrival';
 import { useReady } from './Ready';
-import { usePhone, useTouch } from './screens';
+import { usePhone, useTouch, useUprightPad } from './screens';
 import { TouchDesk, type Afloat } from './TouchDesk';
 import { useMedia } from './useMedia';
 import { WipeButton } from './WipeButton';
@@ -76,7 +76,7 @@ const stickerCards: DeskCard[] = STICKER_SPOTS.map(({ id, ...spot }) => {
 });
 // stickers first, so the projects sit in front of them
 const allCards = [...stickerCards, ...desk];
-// a phone has a desk of its own (data/phoneDesk.ts)
+// a phone has a desk of its own (data/phoneDesk.ts), and an upright tablet the same one
 const phoneCards: Array<{ card: DeskCard; spot: Spot }> = PHONE_DESK.map(({ x, y, w, ...card }) => ({ card: { ...card, wide: { x, y, w } }, spot: { x, y, w } }));
 
 // the eye is this far from the desk (.desk in the styles), and the nearest cards this much nearer to it
@@ -182,13 +182,14 @@ export function Hero() {
   const reduce = !!useReducedMotion();
   const tall = useMedia('(max-width: 900px)');
   const phone = usePhone();
+  const pad = useUprightPad();
   const lying = useMemo(() => {
-    if (phone) return phoneCards;
+    if (phone || pad) return phoneCards;
     return allCards.flatMap((card) => {
       const spot = tall ? card.tall : card.wide;
       return spot ? [{ card, spot }] : [];
     });
-  }, [phone, tall]);
+  }, [phone, pad, tall]);
   const touch = useTouch();
   const reach = useReach();
   const { scrollY } = useScroll();

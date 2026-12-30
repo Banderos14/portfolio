@@ -13,7 +13,7 @@ import { Gallery } from './Gallery';
 import { LiveFrame } from './LiveFrame';
 import { ProjectShot } from './ProjectShot';
 import { ProjectStory } from './ProjectStory';
-import { usePhone, useTouch } from './screens';
+import { useHeld, useTouch } from './screens';
 import { TapChip } from './TapChip';
 import { TouchSite } from './TouchSite';
 import { useKeepInView } from './useKeepInView';
@@ -97,12 +97,12 @@ function Summary({ project, devices, roomy }: { project: Project; devices?: Reac
 function Stage({ project, still, leaving, onClose }: { project: Project; still: string | null; leaving: boolean; onClose: () => void }) {
   const t = useT();
   const touch = useTouch();
-  const phone = usePhone();
+  const held = useHeld();
   // one column: the devices go right under the site they change
   const narrow = useMedia('(max-width: 900px)');
   const site = LIVE[project.slug];
-  // on a phone the site is not drawn small in the page: its recording is there, and a tap opens the site itself over the whole screen
-  const whole = touch && phone && !!site && !site.mac;
+  // on a phone or a tablet the site is not drawn small in the page: its recording is there, and a tap opens the site itself over the whole screen
+  const whole = !!held && !!site && !site.mac;
   // on a phone a game in a laptop's window would be too small to play
   const [device, setDevice] = useState<Device>(site?.game && !whole && window.innerWidth <= 560 ? 'phone' : 'desktop');
   const change = useDeviceChange(device);
@@ -125,7 +125,7 @@ function Stage({ project, still, leaving, onClose }: { project: Project; still: 
     <>
       <div className={styles.screen}>
         <div ref={lifted} className={styles.lifted} data-lifted data-device={shape} data-leaving={leaving || undefined} data-whole={whole || undefined} data-fly={`picture-${project.slug}`}>
-          {whole ? <TouchSite project={project} tall /> : <Lifted project={project} still={still} change={change} leaving={leaving} onClose={onClose} />}
+          {whole ? <TouchSite project={project} held={held} /> : <Lifted project={project} still={still} change={change} leaving={leaving} onClose={onClose} />}
         </div>
         {site && (!whole || site.test) && (
           <motion.div data-words className={styles.hint} {...ARRIVE} transition={{ ...SOFT, delay: 0.8 }}>
@@ -157,7 +157,7 @@ export function WorkBoard({ projects, selected, onSelect, alone }: { projects: P
   const t = useT();
   const board = useRef<HTMLDivElement>(null);
   const touch = useTouch();
-  const phone = usePhone();
+  const held = useHeld();
   const { ready, still } = useFlight(board, selected);
   const choose = (slug: string | null) => {
     window.clearTimeout(waiting.current);
@@ -223,10 +223,10 @@ export function WorkBoard({ projects, selected, onSelect, alone }: { projects: P
             {/* grows from 92% as it arrives, like the pictures on the landing page */}
             <motion.div className={styles.slot} initial={{ scale: 0.92 }} whileInView={{ scale: 1 }} viewport={{ once: true, margin: '0px 0px -8% 0px' }} transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}>
               {/* the card is only hidden while its project is open, so its picture is there, ready, when it comes back */}
-              <div className={styles.card} data-shot data-phone={(touch && phone && !!tallOf(p.slug)) || undefined} data-away={p.slug === selected || undefined} {...(p.slug === selected ? {} : { 'data-fly': `picture-${p.slug}` })}>
-                <ProjectShot project={p} tall={touch && phone} sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 33vw" />
+              <div className={styles.card} data-shot data-held={(held && tallOf(p.slug, held) && held) || undefined} data-away={p.slug === selected || undefined} {...(p.slug === selected ? {} : { 'data-fly': `picture-${p.slug}` })}>
+                <ProjectShot project={p} held={held} sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 33vw" />
                 <button id={`open-${p.slug}`} type="button" className={styles.hit} onClick={() => pick(p.slug)} aria-label={t('cases.details', { title: p.title })} data-cursor="view" />
-                {touch && <TapChip>{phone ? t('touch.look') : undefined}</TapChip>}
+                {touch && <TapChip>{held ? t('touch.look') : undefined}</TapChip>}
               </div>
               {p.slug === selected && <button type="button" className={styles.empty} onClick={leave} aria-label={t('works.close')} />}
             </motion.div>

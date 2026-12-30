@@ -5,6 +5,7 @@ import { tallOf } from '@/data/tall';
 import { useT } from '@/i18n';
 import { wantsCalm } from './calm';
 import { setTheme } from './cleanTheme';
+import { useHeld } from './screens';
 import { WipeButton } from './WipeButton';
 import styles from './SiteSheet.module.scss';
 
@@ -21,6 +22,7 @@ export function SiteSheet({ project, onClose }: { project: Project; onClose: () 
   const box = useRef<HTMLDialogElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const site = LIVE[project.slug];
+  const held = useHeld();
   const [risen, setRisen] = useState(false);
   const [there, setThere] = useState(false);
   // written before the frame asks for the page, which reads it before its first paint
@@ -63,7 +65,7 @@ export function SiteSheet({ project, onClose }: { project: Project; onClose: () 
     e.animate([{ transform: 'none' }, { transform: DOWN }], SINK).onfinish = () => e.close();
   }, []);
 
-  const picture = tallOf(project.slug)?.srcSet;
+  const picture = tallOf(project.slug, held ?? 'phone')?.srcSet;
   return (
     <dialog
       ref={box}
