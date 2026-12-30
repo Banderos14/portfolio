@@ -39,9 +39,9 @@ export const projects: Project[] = [
     status: 'In production',
     context: 'Client project',
     short: 'Booking, payment and QR tickets for a theatre in Nice.',
-    desc: 'Tête-à-Tête stages plays in Russian in Nice. I designed and built the site where a visitor does everything in one go: chooses a play, books seats, pays by card and receives a ticket with a QR code. The team, for its part, runs bookings, welcomes guests at the door and sends invitations to new productions, all from a single panel.',
+    desc: 'Tête-à-Tête stages plays in Russian in Nice. I designed and built the site where a visitor does everything in one go: chooses a play, books seats, pays by card and receives a ticket with a QR code. The team, for its part, runs bookings, welcomes guests at the door and sends invitations to new productions, all from a CRM system of its own.',
     landing: [
-      'Tête-à-Tête stages plays in Russian in Nice. I designed and built the site that takes a visitor all the way, from A to Z: choose a play, book the seats, pay by card and receive a ticket with a QR code. The team runs bookings, welcomes guests at the door and invites them to new productions from a single panel.',
+      'Tête-à-Tête stages plays in Russian in Nice. I designed and built the site that takes a visitor all the way, from A to Z: choose a play, book the seats, pay by card and receive a ticket with a QR code. The team runs bookings, welcomes guests at the door and invites them to new productions from a CRM system of its own.',
       'The interface was made for the atmosphere and the character of the theatre. Black, red and white: the palette of the stage was set on the first day, and every screen is built on it.',
     ],
     tags: ['React', 'TypeScript', 'Firebase', 'Stripe', 'Resend'],

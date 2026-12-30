@@ -49,11 +49,11 @@ export const services: Service[] = [
   },
   {
     id: 'admin',
-    title: 'Admin panels & accounts',
+    title: 'CRM systems & accounts',
     problem: 'A team that lives in spreadsheets.',
     detail:
-      'One panel for what the team does every day: bookings, check-in, filters and newsletters, so that nobody has to call a developer. People sign in with their own role and see only what they should. The rules are kept on the server, so they cannot be got round from the browser.',
-    tags: ['Admin panel', 'Sign-in & roles', 'Newsletters'],
+      'A CRM built around the way the team works: clients and their history, bookings, check-in, filters and newsletters in one place, so that nobody has to call a developer. People sign in with their own role and see only what they should. The rules are kept on the server, so they cannot be got round from the browser.',
+    tags: ['CRM system', 'Sign-in & roles', 'Newsletters'],
     projects: ['tete_a_tete'],
   },
   {
@@ -110,7 +110,7 @@ export const about = {
       id: 'product',
       title: 'Product work',
       paragraphs: [
-        'I wanted experience on real projects, so I began building and maintaining commercial web products: from landing pages to admin panels that teams use every day. I usually take a project end to end, from design and layout to payments and launch. The largest is the platform for Tête-à-Tête, a theatre in Nice. Visitors book and pay online and get tickets with a QR code. The team runs bookings, check-in and newsletters from a single admin panel. The system already has more than 250 registered users and more than 200 bookings, ticket sales are up 2.5× (mid-August to December 2026) and the site has earned back the cost of the productions within six months.',
+        'I wanted experience on real projects, so I began building and maintaining commercial web products: from landing pages to CRM systems that teams use every day. I usually take a project end to end, from design and layout to payments and launch. The largest is the platform for Tête-à-Tête, a theatre in Nice. Visitors book and pay online and get tickets with a QR code. The team runs bookings, check-in and newsletters from a single CRM system. The system already has more than 250 registered users and more than 200 bookings, ticket sales are up 2.5× (mid-August to December 2026) and the site has earned back the cost of the productions within six months.',
       ],
     },
     {

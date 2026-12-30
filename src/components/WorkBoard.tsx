@@ -96,16 +96,15 @@ function Stage({ project, still, leaving, onClose }: { project: Project; still: 
   // one column: the devices go right under the site they change
   const narrow = useMedia('(max-width: 900px)');
   const [device, setDevice] = useState<Device>('desktop');
-  const block = useRef<HTMLDivElement>(null);
   const site = LIVE[project.slug];
   const change = useDeviceChange(device);
   const shape = leaving ? 'desktop' : change.shown;
-  useKeepInView(block, shape, narrow);
   const lifted = useRef<HTMLDivElement>(null);
+  const centre = useKeepInView(lifted, change.shown);
   useGrow(lifted, shape, leaving ? SHAPE_MS : undefined);
   const devices = site && !site.mac && (
     <>
-      <DeviceSwitch device={device} onChange={setDevice} />
+      <DeviceSwitch device={device} onChange={(d) => (d === device ? centre() : setDevice(d))} />
       {site.game && (
         <div className={styles.keys}>
           <ArrowKeys />
@@ -116,7 +115,7 @@ function Stage({ project, still, leaving, onClose }: { project: Project; still: 
   );
   return (
     <>
-      <div ref={block} className={styles.screen}>
+      <div className={styles.screen}>
         <div ref={lifted} className={styles.lifted} data-lifted data-device={shape} data-leaving={leaving || undefined} data-fly={`picture-${project.slug}`}>
           <Lifted project={project} still={still} change={change} leaving={leaving} onClose={onClose} />
         </div>

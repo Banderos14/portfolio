@@ -75,10 +75,6 @@ export function useDeviceChange(chosen: Device): Change {
   return change;
 }
 
-/** How far the block that is changing its height has got, 0 to 1; whatever follows it (useKeepInView) goes at its pace. */
-let growing: Animation | null = null;
-export const growth = () => growing?.effect?.getComputedTiming().progress ?? 1;
-
 /** Carries a block from one height to the next, whatever its styles make of them. */
 export function useGrow(box: RefObject<HTMLElement>, device: Device, ms = GROWS) {
   const height = useRef(0);
@@ -97,7 +93,6 @@ export function useGrow(box: RefObject<HTMLElement>, device: Device, ms = GROWS)
     const to = e.offsetHeight;
     if (!from || Math.abs(from - to) < 2 || wantsCalm()) return;
     const grow = e.animate([{ height: `${from}px`, maxHeight: 'none' }, { height: `${to}px`, maxHeight: 'none' }], { ...MOVES, duration: ms });
-    growing = grow;
     return () => grow.cancel();
     // the time belongs to the change it was given with
     // eslint-disable-next-line react-hooks/exhaustive-deps
