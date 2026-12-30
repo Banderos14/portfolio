@@ -51,13 +51,13 @@ import { wantsCalm } from '@/components/calm';
 import { asset } from '@/data/projects';
 import type { FruitId } from '@/theme/fruits';
 import type { FruitExport } from './FruitScene';
-import { modelUrl } from './fruits/build';
 import { quietFor, rushed } from './quiet';
 import { createPace, FILM, sharpness, STILL } from './sharpness';
 import { signalFilmReady } from './filmReady';
 import { letGo, releasePose } from './release';
 import { trustShaders } from './renderer';
 import { makeShadowTexture } from './shadow';
+import { metalOf } from './metals';
 import type { Recipe } from './recipes';
 import { chalk, shelfNames } from './sceneText';
 import { canvas, tex } from './canvas';
@@ -457,7 +457,7 @@ function Driver({ gold, labels, tRef, goRef, apiRef, onReady }: { gold: boolean;
     };
   }, [apiRef, gl, tRef]);
   useFrame((_, dt) => {
-    if (!goRef.current) return;
+    if (!goRef.current) return void (fired.current = false); // wound back: it may end again, even if it is skipped at once
     // while developing, `window.__juice = { t: 4.2 }` freezes the film at that second
     const dev = import.meta.env.DEV ? (window as unknown as { __juice?: { t?: number } }).__juice : undefined;
     if (dev?.t !== undefined) {
@@ -1453,7 +1453,7 @@ function BoardScene({ fruit, data, tRef }: { fruit: FruitId; data: FruitExport; 
         <planeGeometry args={[1, 1]} />
       </mesh>
       <FallingFruit fruit={fruit} data={data} cut={cut} tRef={tRef} decalMat={decalMaterial} originRef={START} />
-      <Pieces fruit={fruit} cut={cut} tRef={tRef} iceMaterial={iceMaterial} />
+      <Pieces fruit={fruit} data={data} cut={cut} tRef={tRef} iceMaterial={iceMaterial} />
       <Labels fruit={fruit} data={data} cut={cut} tRef={tRef} />
     </group>
   );
@@ -2039,15 +2039,16 @@ function Blender({ tRef, accent }: { tRef: MutableRefObject<number>; accent: str
 
 // ───────────────────────────── scene C: the can ─────────────────────────────
 const GLINTS = 34;
-/** Golden glints round a golden can: small stars that light up, drift upwards and go out. Always built, shown only for gold. */
-function Glints({ tRef, gold }: { tRef: MutableRefObject<number>; gold: boolean }) {
+/** Glints round a can of metal, in its light: small stars that light up, drift upwards and go out. Always built, shown only for a secret recipe. */
+function Glints({ tRef, gold }: { tRef: MutableRefObject<number>; gold: Recipe | null }) {
+  const light = gold ? metalOf(gold).light : '#ffffff';
   const mesh = useRef<InstancedMesh>(null);
   const star = useMemo(() => {
     const [c, ctx] = canvas(64, 64);
     const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-    g.addColorStop(0, 'rgba(255,246,214,1)');
-    g.addColorStop(0.3, 'rgba(255,214,120,0.55)');
-    g.addColorStop(1, 'rgba(255,190,80,0)');
+    g.addColorStop(0, '#ffffff');
+    g.addColorStop(0.3, `${light}8c`);
+    g.addColorStop(1, `${light}00`);
     ctx.fillStyle = g;
     ctx.beginPath();
     for (let i = 0; i < 8; i++) {
@@ -2057,13 +2058,13 @@ function Glints({ tRef, gold }: { tRef: MutableRefObject<number>; gold: boolean 
     }
     ctx.fill();
     return tex(c);
-  }, []);
+  }, [light]);
   const m4 = useMemo(() => new Matrix4(), []);
   useFrame(({ clock }) => {
     const m = mesh.current;
     if (!m) return;
     const shown = seg(tRef.current, T_GOLD + 0.5, T_GOLD + 1.2);
-    m.visible = gold && shown > 0;
+    m.visible = !!gold && shown > 0;
     if (!m.visible) return;
     for (let i = 0; i < GLINTS; i++) {
       const at = clock.elapsedTime / (2.2 + rnd(i, 61) * 2) + rnd(i, 62);
@@ -2204,7 +2205,7 @@ function Film({ fruit, lang, data, wish, gold, shelf, picked, onPick, tagRef, ac
         <Backdrop accent={accent} fruit={fruit} tRef={tRef} />
         <BoardScene fruit={fruit} data={data} tRef={tRef} />
         <Blender tRef={tRef} accent={JUICE[fruit]} />
-        <Glints tRef={tRef} gold={!!gold} />
+        <Glints tRef={tRef} gold={gold} />
         {print && <Can tRef={tRef} data={data} print={print} dragRef={dragRef} accent={JUICE[fruit]} />}
         {/* a phone's picture ends right beside the can: there the count under it has to do */}
         {size.width >= 700 && <Rack tRef={tRef} shelf={shelf} gold={gold} picked={picked} onPick={onPick} tagRef={tagRef} />}
@@ -2216,7 +2217,8 @@ function Film({ fruit, lang, data, wish, gold, shelf, picked, onPick, tagRef, ac
 
 /** Fetch the film's models ahead of time, while the visitor is still putting stickers on, so the fall starts the moment the button is pressed. */
 export function preloadJuice(fruit: FruitId) {
-  [modelUrl(fruit), asset('models/juice/board.glb'), asset('models/juice/ice.glb'), asset('models/juice/blender.glb'), asset('models/can.glb'), asset('models/juice/jar3d.glb'), asset('models/juice/bottle.glb'), asset('models/juice/jamjar.glb'), asset('models/juice/crate.glb')].forEach((u) => useLoader.preload(GLTFLoader, u));
+  // (the fruit itself is the page's to fetch: asked for here as well, one broken download would be remembered as broken for good)
+  [asset('models/juice/board.glb'), asset('models/juice/ice.glb'), asset('models/juice/blender.glb'), asset('models/can.glb'), asset('models/juice/jar3d.glb'), asset('models/juice/bottle.glb'), asset('models/juice/jamjar.glb'), asset('models/juice/crate.glb')].forEach((u) => useLoader.preload(GLTFLoader, u));
   preloadWedges(fruit);
   prepareFilmSound(fruit);
 }

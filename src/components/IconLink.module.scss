@@ -32,11 +32,20 @@
   transition: opacity 0.3s var(--ease-smooth);
 }
 
-.link:hover,
 .link:focus-visible {
   background: var(--accent);
 
   .name {
     opacity: 1;
+  }
+}
+
+@media (hover: hover) {
+  .link:hover {
+    background: var(--accent);
+
+    .name {
+      opacity: 1;
+    }
   }
 }

@@ -237,3 +237,19 @@
     }
   }
 }
+
+// a narrow column beside the text: a row of tools that does not fit goes on in a second line, and does not push the photograph over the words
+@media (max-width: 1240px) {
+  .side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .group {
+    flex-wrap: wrap;
+    padding-block: 4px;
+
+    dd {
+      flex-wrap: wrap;
+    }
+  }
+}

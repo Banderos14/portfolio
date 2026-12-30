@@ -19,6 +19,8 @@ interface Spot {
   x: number;
   y: number;
   w: number;
+  /** Where the window is narrower than `under` px it moves aside by `by` px for each one missing: the words do not shrink as fast as the window. */
+  aside?: { under: number; by: number };
 }
 
 interface DeskCard {
@@ -32,6 +34,8 @@ interface DeskCard {
   depth: number;
   /** Stickers from the Wish page: no frame. */
   bare?: boolean;
+  /** The same picture in other widths, for the browser to choose from. */
+  srcSet?: string;
 }
 
 // Cards lie around the headline like objects on a desk. Dragging the background pans the whole desk: near cards
@@ -54,8 +58,8 @@ const desk: DeskCard[] = [
 
 // A few of the stickers, tucked behind the projects.
 const STICKER_SPOTS: Array<Pick<DeskCard, 'wide' | 'tall' | 'rotate' | 'depth'> & { id: StickerId }> = [
-  { id: 'speed', wide: { x: 25.5, y: 48, w: 122 }, tall: { x: 84, y: 13, w: 22 }, rotate: -8, depth: 0.5 },
-  { id: 'payment', wide: { x: 76, y: 51, w: 94 }, tall: { x: 90.5, y: 74.5, w: 15 }, rotate: 7, depth: 0.55 },
+  { id: 'speed', wide: { x: 25.5, y: 48, w: 122, aside: { under: 1680, by: -0.2 } }, tall: { x: 84, y: 13, w: 22 }, rotate: -8, depth: 0.5 },
+  { id: 'payment', wide: { x: 76, y: 51, w: 94, aside: { under: 1440, by: 0.25 } }, tall: { x: 90.5, y: 74.5, w: 15 }, rotate: 7, depth: 0.55 },
   { id: 'care', wide: { x: 4, y: 11.5, w: 100 }, rotate: -9, depth: 0.5 },
   { id: 'languages', wide: { x: 51.5, y: 3, w: 112 }, rotate: 6, depth: 0.7 },
   { id: 'security', wide: { x: 87.5, y: 100, w: 108 }, rotate: -5, depth: 0.75 },
@@ -63,7 +67,7 @@ const STICKER_SPOTS: Array<Pick<DeskCard, 'wide' | 'tall' | 'rotate' | 'depth'> 
 ];
 const stickerCards: DeskCard[] = STICKER_SPOTS.map(({ id, ...spot }) => {
   const s = stickerOf(id);
-  return { src: s.src, alt: s.label, bare: true, ...spot };
+  return { src: s.src, srcSet: s.srcSet, alt: s.label, bare: true, ...spot };
 });
 // stickers first, so the projects sit in front of them
 const allCards = [...stickerCards, ...desk];
@@ -119,7 +123,7 @@ function DeskItem({ card, spot, index, px, py, scrolled, ready }: ItemProps) {
   const fromY = ((50 - spot.y) / 100) * window.innerHeight;
 
   return (
-    <motion.div className={styles.parallax} style={{ left: `${spot.x}%`, top: `${spot.y}%`, x, y, rotateX, rotateY, z }}>
+    <motion.div className={styles.parallax} style={{ left: spot.aside ? `calc(${spot.x}% + max(0px, ${spot.aside.under}px - 100vw) * ${spot.aside.by})` : `${spot.x}%`, top: `${spot.y}%`, x, y, rotateX, rotateY, z }}>
       <motion.div
         className={card.bare ? styles.bare : styles.card}
         style={{ width: `calc(${spot.w} * var(--unit))`, rotate: card.rotate }}
@@ -129,7 +133,7 @@ function DeskItem({ card, spot, index, px, py, scrolled, ready }: ItemProps) {
         animate={ready ? { opacity: 1, scale: 1, x: 0, y: 0 } : { opacity: 0, scale: 0.55, x: fromX, y: fromY }}
         transition={ready ? { duration: 1.15, ease: [0.16, 1, 0.3, 1], delay: 0.08 + index * 0.015, opacity: { duration: 0.3, delay: 0.08 + index * 0.015 } } : AT_ONCE}
       >
-        <img src={card.bare ? card.src : asset(card.src)} alt={card.bare ? '' : card.alt} draggable={false} />
+        <img src={card.bare ? card.src : asset(card.src)} srcSet={card.srcSet} sizes={card.srcSet && `calc(${spot.w} * ${window.innerWidth > 900 ? '1.1px' : '1vw'})`} alt={card.bare ? '' : card.alt} draggable={false} />
       </motion.div>
     </motion.div>
   );
@@ -164,10 +168,11 @@ export function Hero() {
   const canDrag = useMedia('(hover: hover) and (pointer: fine)') && !reduce;
   const reach = useReach();
   const { scrollY } = useScroll();
-  // The hero stays behind the whole page. Once the next section has covered it, its cards stop moving and are not painted.
+  // The hero stays behind the whole page. Once the next section has covered it, its cards stop moving and are not
+  // painted; half a screen early they are there again, for a fast way back up.
   const scrolled = useTransform(scrollY, (v) => (reduce ? 0 : Math.min(v, window.innerHeight)));
   const [covered, setCovered] = useState(false);
-  useMotionValueEvent(scrollY, 'change', (v) => setCovered(v > window.innerHeight * 1.02));
+  useMotionValueEvent(scrollY, 'change', (v) => setCovered(v > window.innerHeight * 1.5));
   // the desk answers a new fruit, not the one it opened with
   const ring = useRef<HTMLDivElement>(null);
   const { fruit } = useFruit();

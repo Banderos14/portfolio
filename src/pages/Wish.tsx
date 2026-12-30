@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AnimatePresence, motion, type MotionStyle } from 'motion/react';
 import type { Texture } from 'three';
 import { useNav } from '@/components/Juice';
+import { Failed } from '@/components/Failed';
+import { Guard } from '@/components/Guard';
 import { WipeButton } from '@/components/WipeButton';
 import { fruits, type FruitId } from '@/theme/fruits';
 import { useLang } from '@/i18n';
@@ -14,7 +16,7 @@ import { onRush, quietFor, rushed } from '@/wish/quiet';
 import { startRelease } from '@/wish/release';
 import { armFilmSound, playOff, playStick, prepareSounds, stopFilmSound } from '@/wish/sound';
 import { findRecipe, type Recipe } from '@/wish/recipes';
-import { abilities, describeSite } from '@/wish/wishText';
+import { features, listFeatures, wishOf } from '@/wish/wishText';
 import { setOrder } from '@/wish/order';
 import { stickerOf, stickers, type StickerId } from '@/wish/stickerData';
 import { loadAllStickerTextures } from '@/wish/stickers';
@@ -151,7 +153,8 @@ export default function Wish({ active = true }: { active?: boolean }) {
 
   const stick = (id: StickerId, x: number, y: number) => {
     const tex = textures[id];
-    if (!tex || !apiRef.current?.attach(x, y, tex)) return;
+    // (not onto a fruit that is just leaving)
+    if (!tex || apiRef.current?.fruit !== fruit || !apiRef.current.attach(x, y, tex)) return;
     playStick();
     setStuck((list) => [...list, id]);
   };
@@ -168,7 +171,7 @@ export default function Wish({ active = true }: { active?: boolean }) {
     const box = stage.current?.getBoundingClientRect();
     if (!box) return;
     const turn = count * 2.4;
-    const away = count === 0 ? 0 : Math.min(box.width, box.height) * 0.16;
+    const away = count === 0 ? 0 : Math.min(box.width, box.height) * (box.height < 500 ? 0.1 : 0.16);
     stick(id, box.left + box.width / 2 + Math.cos(turn) * away, box.top + box.height / 2 + Math.sin(turn) * away);
   };
 
@@ -184,7 +187,7 @@ export default function Wish({ active = true }: { active?: boolean }) {
     if (!data) return false;
     filmLang.current = lang;
     const gold = findRecipe(stuck);
-    setFilm({ fruit, data, gold, wish: describeSite(stuck, fruit, lang) });
+    setFilm({ fruit, data, gold, wish: wishOf(stuck, fruit, lang) });
     return true;
   };
 
@@ -218,12 +221,28 @@ export default function Wish({ active = true }: { active?: boolean }) {
 
   // the can goes to Anton in plain words, a golden one too: the contact form opens with them written in
   const send = () => {
-    if (count > 0) setOrder({ text: describeSite(stuck, fruit, lang), stickers: [...new Set(stuck)] });
+    if (count > 0) setOrder({ stickers: [...new Set(stuck)] });
     nav.section('contact');
   };
 
+  // What was pressed is often gone after the press: the keyboard goes on from the page's title, or in the film from its first button, and not from nowhere.
+  const page = useRef<HTMLElement>(null);
+  const none = count === 0;
+  const settled = useRef(false);
+  useEffect(() => {
+    if (!settled.current) return void (settled.current = true);
+    if (!active) return;
+    const id = window.setTimeout(() => {
+      if (document.activeElement && document.activeElement !== document.body && !document.activeElement.closest('[inert]')) return;
+      const next = released ? [...(page.current?.querySelectorAll<HTMLElement>('button') ?? [])].find((b) => !b.closest('[inert]')) : page.current?.querySelector<HTMLElement>('h1');
+      if (next?.localName === 'h1') next.tabIndex = -1;
+      next?.focus({ preventScroll: true });
+    }, 400);
+    return () => window.clearTimeout(id);
+  }, [released, none, active]);
+
   return (
-    <main className={styles.wish}>
+    <main ref={page} className={styles.wish}>
       <WornSheet />
       {/* never set to 'visible': that would show the fruit through the hidden, prebuilt page, on top of another one */}
       <div ref={stage} className={styles.stage} style={fruitGone ? { visibility: 'hidden' } : undefined}>
@@ -252,7 +271,7 @@ export default function Wish({ active = true }: { active?: boolean }) {
             dragSnapToOrigin
             dragElastic={0.12}
             dragMomentum={false}
-            aria-label={t('wish.stickLabel', { label: abilities[lang][s.id], fruit: the })}
+            aria-label={t('wish.stickLabel', { label: features[lang][s.id], fruit: the })}
             onDragEnd={(_, info) => {
               stick(s.id, info.point.x - window.scrollX, info.point.y - window.scrollY);
               // the click that ends a drag comes right after it
@@ -289,7 +308,7 @@ export default function Wish({ active = true }: { active?: boolean }) {
             {/* what is on the fruit, in order. A tap takes one off. */}
             <ul className={styles.used}>
               {stuck.map((id, i) => {
-                const label = abilities[lang][id];
+                const label = features[lang][id];
                 return (
                   <li key={`${id}-${stuck.slice(0, i).filter((x) => x === id).length}`}>
                     <button type="button" onClick={() => peel(i)} aria-label={t('wish.peel', { label })}>
@@ -301,7 +320,7 @@ export default function Wish({ active = true }: { active?: boolean }) {
             </ul>
             {/* seen people read it on the can; this says it to those who listen */}
             <p className="sr-only" aria-live="polite">
-              {describeSite(stuck, fruit, lang)}
+              {listFeatures(stuck, lang)}
             </p>
             <span onPointerEnter={() => poise(true)} onPointerLeave={() => poise(false)} onFocus={() => poise(true)} onBlur={() => poise(false)}>
               <WipeButton arrow onClick={getWish}>
@@ -317,6 +336,8 @@ export default function Wish({ active = true }: { active?: boolean }) {
       </div>
 
       {film && (
+        // a part of the film that did not come in takes nothing away from the page itself
+        <Guard resetKey={film.fruit} fallback={released ? <Failed text="failed.wish" /> : null}>
           <Juicer
             go={released}
             fruit={film.fruit}
@@ -329,6 +350,7 @@ export default function Wish({ active = true }: { active?: boolean }) {
             onAgain={again}
             onContact={send}
           />
+        </Guard>
       )}
     </main>
   );

@@ -4,12 +4,49 @@ import type { FruitId } from '@/theme/fruits';
 // It is warmed while the visitor is still on another page, or while the juice covers the screen, so Wish opens ready.
 
 let code: Promise<typeof import('@/wish/FruitScene')> | null = null;
+let quick = false; // the code came in at once: this is a good line
+function loadCode() {
+  if (code) return code;
+  const from = performance.now();
+  code = Promise.all([import('@/pages/Wish'), import('@/wish/FruitScene')]).then(([, scene]) => {
+    quick = performance.now() - from < 900;
+    return scene;
+  });
+  // a failed download may be tried again
+  code.catch(() => (code = null));
+  return code;
+}
 const models = new Map<FruitId, Promise<void>>();
+
+let expected = false;
+/** The pointer has come to the button that leads to Wish: its code and the fruit set out already, quietly, so that less is left for the bar. */
+export function expectWish(fruit: FruitId) {
+  const line = (navigator as { connection?: { saveData?: boolean } }).connection;
+  if (expected || line?.saveData) return;
+  expected = true;
+  const start = () => {
+    void loadCode().catch(() => undefined);
+    // (into the browser's own store: the loader finds it there)
+    void import('@/wish/fruits/build').then(({ modelUrl }) => fetch(modelUrl(fruit))).then((r) => r.arrayBuffer()).catch(() => undefined);
+  };
+  // the button's own movement comes first
+  if ('requestIdleCallback' in window) window.requestIdleCallback(start, { timeout: 400 });
+  else setTimeout(start, 200);
+}
 
 /** `onProgress` gets 0..1: the code, then the model by its bytes, then the stickers. */
 export function warmWish(fruit: FruitId, onProgress: (done: number) => void = () => undefined): Promise<unknown> {
   onProgress(0.04);
-  code ??= Promise.all([import('@/pages/Wish'), import('@/wish/FruitScene')]).then(([, scene]) => scene);
+  const code = loadCode();
+  // On a good line the film behind the button is fetched beside the fruit; on a slow one the fruit goes first, and the film comes after it (Wish.tsx).
+  void code
+    .then(async () => {
+      if (!quick) return;
+      const [film, { Cache }] = await Promise.all([import('@/wish/JuiceScene'), import('three')]);
+      Cache.enabled = true;
+      film.preloadJuice(fruit);
+    })
+    .catch(() => undefined);
   let model = models.get(fruit);
   if (!model) {
     model = code.then(async (scene) => {

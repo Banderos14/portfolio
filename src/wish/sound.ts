@@ -1,11 +1,12 @@
 import { asset } from '@/data/projects';
 import type { FruitId } from '@/theme/fruits';
-import { T_CLOSE, wallAt } from './film';
+import { T_CLOSE, T_HIT, wallAt } from './film';
 
 // The sounds of the Wish page, all of them quiet: a sticker pressed onto the fruit, one lifted off, and the film's own soundtrack, one
 // finished mix for each fruit (made by media-originals/sounds/touch.cjs and film.cjs). Ordinary audio elements play them: Web Audio would
 // be the obvious tool, but starting it stops the whole page for a tenth of a second or more, just as the first sticker lands.
 
+const STARTS = 0.22; // a player asked to play is heard only about this much later
 const LEAD = 0.5; // the soundtrack begins with this much silence: LEAD in film.cjs
 
 const make = (name: string) => {
@@ -79,6 +80,12 @@ export function armFilmSound(fruit: FruitId) {
   });
 }
 
+// How the soundtrack is brought into step. A player answers late: it is silent for about a quarter of a second after it is asked to play, and a
+// change of its speed is heard only some 150 ms later. Steering it all the time therefore overshoots. So it is started ahead by what it loses,
+// listened to for a moment, moved by exactly what is missing, and left alone until that has been heard.
+const step = { from: 0, wait: 0, until: 0, sum: 0, n: 0 };
+const ANSWERS = 200; // ms until a change of speed has surely been heard
+
 /** Every frame of the film: the soundtrack is kept where the picture is, whatever the picture does. */
 export function followFilm(t: number) {
   const a = now;
@@ -86,14 +93,33 @@ export function followFilm(t: number) {
   const want = LEAD + wallAt(t);
   if (a.ended || want >= (a.duration || Infinity)) return;
   const off = a.currentTime - want;
-  if (a.paused || Math.abs(off) > 0.25) {
-    a.currentTime = want;
+  const time = performance.now();
+  // before the fruit hits the board there is next to nothing to be heard, so there it may be moved quickly; later on too little for the ear
+  const still = t < T_HIT - 0.1;
+  if (a.paused || Math.abs(off) > (still ? 0.5 : 0.25)) {
+    step.from = want + STARTS;
+    step.wait = Infinity;
+    a.currentTime = step.from;
     a.playbackRate = 1;
     // refused by the browser: this film goes on without it
     if (a.paused) a.play().catch((e: Error) => e.name === 'NotAllowedError' && now === a && (now = null));
-  } else {
-    a.playbackRate = Math.abs(off) > 0.025 ? 1 - Math.max(-0.05, Math.min(0.05, off)) : 1;
+    return;
   }
+  // it is under way: the first hundredth or two are only announced, and then it stands still again
+  if (step.wait === Infinity && a.currentTime > step.from + 0.05) Object.assign(step, { wait: time, until: 0, sum: 0, n: 0 });
+  if (step.until && time >= step.until) {
+    a.playbackRate = 1;
+    Object.assign(step, { wait: time + ANSWERS, until: 0, sum: 0, n: 0 });
+  }
+  if (step.until || time < step.wait) return;
+  step.sum += off;
+  step.n++;
+  if (time < step.wait + (still ? 60 : 200)) return;
+  const by = step.sum / step.n;
+  if (Math.abs(by) < (still ? 0.006 : 0.015)) return void Object.assign(step, { wait: time, sum: 0, n: 0 });
+  const rate = Math.max(-0.7, Math.min(0.7, still ? -by / 0.16 : -Math.sign(by) * 0.06));
+  a.playbackRate = 1 + rate;
+  step.until = time + (Math.abs(by) / Math.abs(rate)) * 1000;
 }
 
 /** The film has come to its end: what still rings is left to ring out, unless it was cut short. */

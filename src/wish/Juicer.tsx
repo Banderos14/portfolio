@@ -1,10 +1,11 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { motion } from 'motion/react';
 import { WipeButton } from '@/components/WipeButton';
 import { useLang } from '@/i18n';
 import type { FruitId } from '@/theme/fruits';
 import type { FruitExport } from './FruitScene';
 import type { JuiceApi } from './JuiceScene';
+import { metalOf } from './metals';
 import { countFound, found as foundBefore, recipes, type Recipe } from './recipes';
 import { setSceneLang } from './sceneText';
 import styles from './Juicer.module.scss';
@@ -132,13 +133,14 @@ export function Juicer({ fruit, fruitName, data, wish, gold, onBack, onAgain, on
       {done && (
         <>
           <motion.div className={styles.secret} data-gold={!!gold || undefined} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: gold ? 0.2 : 1.2 }}>
-            <p aria-live="polite">{told ? `№ ${told.no}. ${riddle(told)}` : secret}</p>
+            <p aria-live="polite">{told ? `${{ en: 'No.', fr: 'N°', ru: '№' }[lang]} ${told.no}. ${riddle(told)}` : secret}</p>
             <ul>
               {recipes.map((r) => (
                 <li key={r.id}>
                   <button
                     type="button"
                     data-found={known.includes(r.id) || undefined}
+                    style={{ '--metal': metalOf(r).body } as CSSProperties}
                     aria-pressed={picked === r.id}
                     aria-label={t('juicer.recipe', { n: String(r.no) })}
                     onClick={() => setPicked((id) => (id === r.id ? null : r.id))}

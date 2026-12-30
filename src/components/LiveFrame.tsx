@@ -151,6 +151,9 @@ export function LiveFrame({ site, title, change, onReady }: { site: LiveSite; ti
     (whole: boolean) => {
       const page = pageOf(frame.current);
       if (page ? !isThere(page) : !whole) return;
+      // the site did not answer, and this is the browser's or the server's own page about it: its picture stays
+      const answer = page?.defaultView?.performance.getEntriesByType('navigation')[0] as (PerformanceNavigationTiming & { responseStatus?: number }) | undefined;
+      if (site.src.startsWith('/') && (!page || (answer?.responseStatus ?? 200) >= 400)) return;
       if (!page || met.current !== page) {
         met.current = page;
         setLoads((n) => n + 1);
@@ -160,7 +163,7 @@ export function LiveFrame({ site, title, change, onReady }: { site: LiveSite; ti
       setShows((n) => n + 1);
       window.setTimeout(() => ready.current(), site.curtain ? 0 : 350);
     },
-    [site.curtain],
+    [site.curtain, site.src],
   );
   useEffect(() => {
     const id = window.setInterval(() => meet(false), 120);

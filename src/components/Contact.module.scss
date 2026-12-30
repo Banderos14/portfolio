@@ -94,6 +94,13 @@
     font-size: var(--fs-xs);
     resize: none;
     transition: background-size 0.6s var(--ease-out);
+    // the first empty field is brought into view clear of the logo, with its name
+    scroll-margin-top: 120px;
+
+    // an iPhone zooms the page in on a field with smaller letters
+    @media (pointer: coarse) {
+      font-size: var(--fs-sm);
+    }
 
     &::placeholder {
       color: inherit;
@@ -266,6 +273,6 @@
   --on-tip: var(--paper);
 
   .field ::placeholder {
-    opacity: 0.8;
+    opacity: 0.9;
   }
 }

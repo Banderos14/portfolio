@@ -55,7 +55,6 @@
 :root {
   --paper: #ffffff;
 
-  --rind-gold: #f0b93a; // a found secret recipe
   --off: #f5f5f3;
   --ink: #141414;
   --ink-2: #6b6b6b;
@@ -138,8 +137,12 @@
   --talk-length: 6.5;
 }
 
-// Russian words are long: a little smaller on upright screens, so the headline keeps to three lines
+// Long words: a little smaller on upright screens, so the headline does not run over the pictures
 :root[lang='ru'] {
   --talk-length: 6.35;
+}
+
+:root[lang='fr'],
+:root[lang='ru'] {
   --fs-hero-tall: calc((clamp(24px, min(8.4vw, 4svh), 60px)) * 0.86);
 }

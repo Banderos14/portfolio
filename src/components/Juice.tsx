@@ -95,6 +95,7 @@ export function JuiceProvider({ children }: { children: ReactNode }) {
           if (to === '/wish' && !wishLoaded.current.has(fruit)) {
             setLoading(0);
             rush(true);
+            const from = performance.now();
             const ready = warmWish(fruit, (done) => setLoading((v) => Math.max(v ?? 0, done * 0.7)))
               .then(() => {
                 requestWishBuild();
@@ -106,7 +107,8 @@ export function JuiceProvider({ children }: { children: ReactNode }) {
                 if (!drawn) return;
                 // the film behind the button is built here too, so the page has nothing left to do once it is seen
                 const creep = window.setInterval(() => setLoading((v) => (v === null ? v : v + (0.97 - v) * 0.14)), 200);
-                await Promise.race([filmReady(fruit), sleep(7000)]);
+                // (on a slow line the page opens without it: it is got ready while the stickers are chosen)
+                await Promise.race([filmReady(fruit), sleep(Math.max(600, 7000 - (performance.now() - from)))]);
                 window.clearInterval(creep);
               })
               .catch((error: unknown) => console.error(error));
@@ -115,6 +117,8 @@ export function JuiceProvider({ children }: { children: ReactNode }) {
             rush(false);
             setLoading(1);
             await sleep(420);
+            // the visitor has gone somewhere else meanwhile (the browser's Back): that is where they stay
+            if (window.location.pathname !== pathname) return setLoading(null);
           }
           const warm = to.startsWith('/works') ? import('@/pages/Works').catch(() => undefined) : Promise.resolve();
           setPassing(true);

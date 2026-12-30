@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useContent } from '@/i18n/content';
@@ -33,6 +33,11 @@ export default function Works() {
   const slug = pathname.startsWith('/works/') ? pathname.slice('/works/'.length) : null;
   const asked = slug ?? (state as { open?: string } | null)?.open ?? null;
   const selected = projects.some((p) => p.slug === asked) ? asked : null;
+  // no such project: the board, under its own address
+  const lost = !!slug && !selected;
+  useEffect(() => {
+    if (lost) navigate('/works', { replace: true });
+  }, [lost, navigate]);
   // asked for on the landing page: the project by itself, down to its tools, and Close leads back there
   const alone = (selected && (state as Passed | null)?.alone) || null;
   const select = useCallback(

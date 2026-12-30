@@ -5,6 +5,7 @@ import { fruits } from '@/theme/fruits';
 import { useFruit } from '@/theme/FruitContext';
 import { LANGS, useLang, type Lang } from '@/i18n';
 import { CurrentFruit, FruitIcon } from './FruitIcon';
+import { expectWish } from '@/wish/warm';
 import { useNav } from './Juice';
 import { useMedia } from './useMedia';
 import { WipeButton } from './WipeButton';
@@ -93,7 +94,7 @@ function SlideMenu({ id, label, trigger, plain, children }: { id: string; label:
   return (
     <div
       ref={box}
-      className={styles.switch}
+      className={`${styles.switch} ${plain ? '' : styles.bare}`}
       // a finger has no hover: there the first tap would open the menu and its click would close it again
       onPointerEnter={(e) => e.pointerType === 'mouse' && setOpen(true)}
       onPointerLeave={(e) => e.pointerType === 'mouse' && setOpen(false)}
@@ -239,7 +240,7 @@ export function Header() {
               </WipeButton>
             )}
             {/* on a phone only its fruit is left, so that Work, the thing people come for, has room */}
-            <span className={styles.tipped}>
+            <span className={styles.tipped} onPointerEnter={() => expectWish(fruit)} onFocus={() => expectWish(fruit)}>
               <WipeButton onClick={() => nav.to('/wish')} label={`${t('nav.wish')}: ${t('wish.title')}`} icon={<CurrentFruit fruit={fruit} size={22} />}>
                 {!phone && t('nav.wish')}
               </WipeButton>

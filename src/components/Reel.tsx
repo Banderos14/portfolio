@@ -6,6 +6,7 @@ import { useT } from '@/i18n';
 import { useContent } from '@/i18n/content';
 import { wantsCalm } from './calm';
 import { Film } from './Film';
+import { useReady } from './Ready';
 import { useMedia } from './useMedia';
 import { WORK_ADVANCE, WORK_CAP, WORK_PATH, WORK_STEM } from './workOutline';
 import styles from './Reel.module.scss';
@@ -24,6 +25,8 @@ const ZOOM_END = 1;
 export function Reel() {
   const t = useT();
   const small = useMedia('(max-width: 800px)');
+  // its first picture is fetched once the opening is over, behind what is seen first
+  const opened = useReady().ready;
   const ref = useRef<HTMLDivElement>(null);
   const zoomRef = useRef<SVGGElement>(null);
   const wordRef = useRef<SVGPathElement>(null);
@@ -120,7 +123,7 @@ export function Reel() {
       <div className={styles.pin}>
         <div className={styles.media}>
           <motion.div className={styles.stack} style={{ scale }}>
-            <Film ref={videoRef} name={small ? SHOWREEL_SMALL : SHOWREEL} big className={styles.media2} preload="none" poster={asset(small ? '/img/shots/showreel-poster-sm.jpg' : '/img/shots/showreel-poster.jpg')} />
+            <Film ref={videoRef} name={small ? SHOWREEL_SMALL : SHOWREEL} big className={styles.media2} preload="none" poster={opened ? asset(small ? '/img/shots/showreel-poster-sm.jpg' : '/img/shots/showreel-poster.jpg') : undefined} />
           </motion.div>
           <motion.p className={styles.caption} style={{ opacity: capOpacity }}>
             {projects.find((p) => p.slug === slug)?.title}

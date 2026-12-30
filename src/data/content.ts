@@ -97,7 +97,7 @@ export const services: Service[] = [
 ];
 
 export const about = {
-  title: ['One engineer, from', 'brief to launch.'],
+  title: ['One engineer,', 'from brief to launch.'],
   intro: 'I’m Anton Shyshenko, a full-stack engineer.',
   blocks: [
     {
@@ -118,7 +118,7 @@ export const about = {
       id: 'direction',
       title: 'Direction',
       paragraphs: [
-        'What draws me to frontend is not only design, which I’ve loved since childhood, and I have my own vision of how a product should look and feel. I also care about the link between engineering decisions and how people actually use a site: what visitors look for, where a flow becomes unclear, and what they expect to do next on the page (where to click, what to open). Real projects taught me to look past a single screen, at a person’s whole path through the site, from the first visit to the result (for example: booked, paid, got the ticket), and at what happens after launch. It matters to me not only to make it look good, but to ship a working product that people find easy and comfortable to use.',
+        'What draws me to frontend is not only design, which I’ve loved since childhood and where I have my own vision of how a product should look and feel. I also care about the link between engineering decisions and how people actually use a site: what visitors look for, where a flow becomes unclear, and what they expect to do next on the page (where to click, what to open). Real projects taught me to look past a single screen, at a person’s whole path through the site, from the first visit to the result (for example: booked, paid, got the ticket), and at what happens after launch. It matters to me not only to make it look good, but to ship a working product that people find easy and comfortable to use.',
         'Going forward, I want to know the backend as well as I know the frontend. I already work actively with AI agents and their different setups in development, and I want to get even better at it: I believe that is the future and that these tools noticeably speed up the work. At the same time, I don’t write blindly with AI: I watch security, architecture and accessibility, including for screen readers, and rely on the fundamentals. After that, I want to learn React Native, to build not only websites but mobile products too.',
       ],
     },
@@ -168,7 +168,8 @@ export const about = {
     {
       label: 'Communication',
       items: [
-        { name: 'Telegram', href: 'https://telegram.org' },
+        { name: 'WhatsApp', href: 'https://wa.me/33749661940' },
+        { name: 'Telegram', href: 'https://t.me/ShiSha1401' },
         { name: 'Gmail', href: 'mailto:anton.shyshenko@gmail.com' },
         { name: 'Zoom', href: 'https://zoom.us' },
         { name: 'Google Meet', href: 'https://meet.google.com' },

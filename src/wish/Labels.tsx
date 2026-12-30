@@ -4,7 +4,7 @@ import { BufferAttribute, DoubleSide, Euler, Group, MathUtils, Matrix4, Mesh, Me
 import type { FruitId } from '@/theme/fruits';
 import type { FruitExport } from './FruitScene';
 import { CAN_Y1, canRadius, canTurn, easeInOut, easeOut, FLOOR, LAND, MAX_LABELS, PEEL, peelAt, rnd, seg, sstep, STICK, stickAt, T_HIT, T_STUCK, X_C } from './film';
-import { onBoard, useBoards, wedgeUnder, type CutFruit } from './Wedges';
+import { landAslant, onBoard, useBoards, wedgeUnder, type CutFruit } from './Wedges';
 
 // The stickers the visitor put on the fruit. They break off with the wedges, peel away before those are blended, flutter over to
 // the counter, wait there, and are stuck on the can one after another: the very same stickers, in the order they were put on.
@@ -80,33 +80,49 @@ function placeOf(g: BufferGeometry) {
 }
 
 /**
- * The first three go over the paper label, side by side, seen at once. All the others share the back of the can, where there is no
- * label, from its shoulder to its foot. For so many stickers, the rows they lie in, from the top: how many in each.
+ * Where the stickers go on the can: anyhow, as a hand would slap them on, and differently on every can. The first three go over the paper label,
+ * where they are seen at once, all the others on the back, from the shoulder to the foot. Only two things are looked after: that each lies as
+ * far from the others as chance allows, so that none is buried, and that none hides the words on the label.
  */
 const FRONT = 3;
-const BACK_ROWS = [[], [1], [1, 1], [1, 1, 1], [2, 2], [2, 1, 2], [2, 2, 2], [2, 3, 2], [3, 2, 3], [3, 3, 3]];
-const BACK = { top: CAN_Y1 - 0.44, bottom: 0.5, half: 1.2 }; // heights of the first and last row; how far to each side of the middle, in radians
+const FRONT_BAND = { low: 1.5, high: CAN_Y1 - 0.4 }; // heights of their middles
+const BACK_BAND = { low: 0.46, high: CAN_Y1 - 0.4 };
+const FRONT_REACH = [0, 0.4, 0.72, 1.0]; // how far to each side of the middle, in radians, for so many of them
+const BACK_REACH = 1.3;
+const TRIES = 26;
 
-/** Where the k-th of n stickers goes on the can. */
-function onCan(k: number, n: number) {
-  const size = 0.62;
+interface Place {
+  angle: number;
+  y: number;
+  lean: number;
+  size: number;
+}
+const places = new WeakMap<FruitExport, Place[]>();
+function placesOf(data: FruitExport): Place[] {
+  const known = places.get(data);
+  if (known) return known;
+  const n = Math.min(MAX_LABELS, data.decals.length);
   const front = Math.min(n, FRONT);
-  if (k < front) {
-    const angle = (k - (front - 1) / 2) * 0.8 + (front > 1 ? (rnd(k, 41) - 0.5) * 0.16 : 0);
-    const y = CAN_Y1 - 0.44 - (front > 1 ? rnd(k, 42) * 0.24 : 0.12);
-    return { angle, y, lean: (rnd(k, 43) - 0.5) * (front > 1 ? 0.62 : 0.24), size };
+  const all: Place[] = [];
+  const between = (a: number, b: number) => a + Math.random() * (b - a);
+  for (let k = 0; k < n; k++) {
+    const onFront = k < front;
+    const [band, reach] = onFront ? [FRONT_BAND, FRONT_REACH[front]] : [BACK_BAND, BACK_REACH];
+    const others = all.slice(onFront ? 0 : front);
+    let best: Place | null = null;
+    let room = -1;
+    for (let i = 0; i < TRIES; i++) {
+      const spot = { angle: (onFront ? 0 : Math.PI) + between(-reach, reach), y: between(band.low, band.high), lean: 0, size: 0 };
+      // on the can's skin, so an angle counts by its radius
+      const near = Math.min(9, ...others.map((o) => Math.hypot((o.angle - spot.angle) * canRadius(spot.y), o.y - spot.y)));
+      if (near > room) [best, room] = [spot, near];
+    }
+    // no two in a row lean the same way
+    const way = all.length ? -Math.sign(all[all.length - 1].lean) : Math.random() < 0.5 ? -1 : 1;
+    all.push({ ...(best as Place), lean: way * between(0.08, onFront ? 0.5 : 0.85), size: between(0.57, 0.66) });
   }
-  const rows = BACK_ROWS[n - front];
-  let i = k - front;
-  let row = 0;
-  while (i >= rows[row]) i -= rows[row++];
-  const many = rows[row];
-  // one alone in its row stands to the left or to the right by turns, unless there are pairs above and below it
-  const alone = rows.length === 1 || rows.some((c) => c > 1) ? 0 : row % 2 ? 0.45 : -0.45;
-  const across = many === 1 ? alone : (i / (many - 1)) * 2 - 1;
-  const reach = many === 2 ? BACK.half * 0.62 : BACK.half;
-  const y = rows.length === 1 ? (BACK.top + BACK.bottom) / 2 : MathUtils.lerp(BACK.top, BACK.bottom, row / (rows.length - 1));
-  return { angle: Math.PI + across * reach + (rnd(k, 41) - 0.5) * 0.14, y: y + (rnd(k, 42) - 0.5) * 0.1, lean: (rnd(k, 43) - 0.5) * 0.7, size };
+  places.set(data, all);
+  return all;
 }
 /** Where it waits on the counter, beside the blender. */
 const rest = (k: number) => new Vector3(10.7 + (k % 4) * 0.62 + (rnd(k, 71) - 0.5) * 0.16, FLOOR + 0.012 + k * 0.002, 1.05 + Math.floor(k / 4) * 0.55 + (rnd(k, 72) - 0.5) * 0.2);
@@ -146,7 +162,10 @@ export function Labels({ data, cut, tRef, fruit }: { fruit: FruitId; data: Fruit
       const t1 = stickAt(k, n);
       // riding on its wedge
       rider.visible = t >= T_HIT && t < t0;
-      if (rider.visible) onBoard(boards[l.wedge], t, rider.position, rider.quaternion);
+      if (rider.visible) {
+        onBoard(boards[l.wedge], t, rider.position, rider.quaternion);
+        landAslant(data, cut, t, rider.position, rider.quaternion);
+      }
       sheet.visible = t >= t0 && t < T_STUCK;
       if (!sheet.visible) return;
       const down = rest(k);
@@ -173,7 +192,7 @@ export function Labels({ data, cut, tRef, fruit }: { fruit: FruitId; data: Fruit
         return;
       }
       // up from the counter and flat against the can, bending round it as it lands
-      const to = onCan(k, n);
+      const to = placesOf(data)[k];
       const u = seg(t, t1, t1 + STICK);
       const go = u * u * (2.2 - 1.2 * u);
       const a = to.angle + canTurn(t);
@@ -225,7 +244,7 @@ export function CanLabels({ data, tRef }: { data: FruitExport; tRef: MutableRefO
   const labels = useMemo(() => {
     const list = data.decals.slice(0, MAX_LABELS);
     return list.map((d, k) => {
-      const at = onCan(k, list.length);
+      const at = placesOf(data)[k];
       const geometry = new PlaneGeometry(1, 1, N, N);
       const r = canRadius(at.y);
       bendSheet(geometry, at.size, at.size, 1 / r, at.lean);

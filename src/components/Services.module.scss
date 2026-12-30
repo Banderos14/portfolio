@@ -32,12 +32,31 @@
 }
 
 .item {
-  border-bottom: 1px solid var(--line);
+  position: relative;
+  // room for the line
+  padding-bottom: 1px;
 }
 
-// the box whose height opens and closes
+// the lower edge of a row: it goes with the row under it
+.line {
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: var(--line);
+}
+
+// cuts the details off where the next row begins (useFold.ts moves both)
 .fold {
   overflow: hidden;
+
+  // a row that closes is laid out closed at once: its words lie over the place until they have folded away
+  &[data-closing] {
+    position: absolute;
+    top: calc(100% - 1px);
+    left: 0;
+    width: 100%;
+    pointer-events: none;
+  }
 }
 
 // The header of a row, always on screen. It holds the marquee (closed) and the solid title (open), one over the other.
@@ -47,9 +66,9 @@
   align-items: center;
   width: 100%;
   min-height: clamp(124px, 16.6vw, 240px);
-  overflow: hidden;
+  // sideways only: the endless title is still whole while its row is already the lower one
+  overflow-x: clip;
   text-align: left;
-  transition: min-height 0.45s cubic-bezier(0.32, 0.72, 0, 1);
 
   // opened, the header shrinks to the title and the details follow right under it
   &[data-open='true'] {
@@ -113,13 +132,28 @@
   white-space: nowrap;
   color: inherit;
   -webkit-text-stroke: 1.5px var(--ink);
-  transition: color 0.3s var(--ease-out);
+  position: relative;
+
+  // Hover changes colour only: the fill goes to white, the outline stays. Speed does not change. The white letters lie over the dark ones and
+  // come in as a whole: letters this large, painted anew in every frame, are too much work for a graphics card.
+  &::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    color: var(--paper);
+    opacity: 0;
+    transition: opacity 0.3s var(--ease-out);
+  }
 }
 
-// Hover changes colour only: the fill goes to white, the outline stays. Speed does not change.
-.row:hover .text,
-.row:focus-visible .text {
-  color: var(--paper);
+.row:focus-visible .text::after {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .row:hover .text::after {
+    opacity: 1;
+  }
 }
 
 .slice {
@@ -203,8 +237,10 @@
     transition: color 0.3s var(--ease-out);
   }
 
-  a:hover {
-    color: var(--accent-deep);
+  @media (hover: hover) {
+    a:hover {
+      color: var(--accent-deep);
+    }
   }
 }
 

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type MutableRefObject, type RefObject } from 'react';
-import { useFrame, useLoader } from '@react-three/fiber';
+import { useFrame, useLoader, useThree } from '@react-three/fiber';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { Color, DoubleSide, Euler, Group, LatheGeometry, Matrix4, Mesh, MeshStandardMaterial, Quaternion, RingGeometry, TorusGeometry, Vector2, Vector3, type Material, type Texture } from 'three';
 import { asset } from '@/data/projects';
@@ -7,12 +7,13 @@ import { canvas, loadImage, tex } from './canvas';
 import { lidShape, tabShape } from './canParts';
 import { CAN_Y0, CAN_Y1, canRadius, easeInOut, FLOOR, rnd, seg, T_END, T_RACK, X_C } from './film';
 import { crateParts } from './kit';
+import { metalOf } from './metals';
 import { recipes, type Recipe } from './recipes';
 import { rack } from './sceneText';
 import { stickerOf } from './stickerData';
 
 // The rack beside the can: three secret recipes, of two, three and four stickers. A can still to be found shows, like a tool board, the
-// outlines of the stickers it takes. Found, it turns round and is gold, wearing the stickers themselves and its name, and only then
+// outlines of the stickers it takes. Found, it turns round and is copper, gold or diamond, wearing the stickers themselves and its name, and only then
 // does the plate count it.
 
 const SMALL = 0.42; // against the real can
@@ -25,7 +26,6 @@ const LOOKS = [
   { top: '#8a2f2c', bottom: '#451513', trim: '#e2b98a' },
   { top: '#2f6449', bottom: '#122e20', trim: '#d8bf72' },
 ];
-const GOLDEN = { top: '#ffb92e', bottom: '#f28f0c', trim: '#7a4405' };
 const PAPER = '#eadbb8';
 
 const spot = new Vector3();
@@ -41,7 +41,8 @@ const PLACES: Record<number, Array<[number, number, number]>> = {
 async function skinOf(recipe: Recipe, found: boolean): Promise<Texture> {
   const W = 1536;
   const H = 831;
-  const look = found ? GOLDEN : LOOKS[(recipe.no - 1) % LOOKS.length];
+  const metal = metalOf(recipe);
+  const look = found ? { top: metal.top, bottom: metal.bottom, trim: metal.band } : LOOKS[(recipe.no - 1) % LOOKS.length];
   const [c, ctx] = canvas(W, H);
   const mid = W / 2;
   const text = (words: string, x: number, y: number, size: number, room: number, colour: string) => {
@@ -56,9 +57,9 @@ async function skinOf(recipe: Recipe, found: boolean): Promise<Texture> {
   g.addColorStop(1, look.bottom);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = found ? 'rgba(255,250,215,0.38)' : 'rgba(255,255,255,0.1)';
   for (let i = 0; i < 36; i++) {
     const a = (i / 36) * Math.PI * 2;
+    ctx.fillStyle = found ? metal.rays[i % metal.rays.length] : 'rgba(255,255,255,0.1)';
     ctx.beginPath();
     ctx.moveTo(mid, H / 2);
     ctx.lineTo(mid + Math.cos(a) * W, H / 2 + Math.sin(a) * W);
@@ -74,7 +75,7 @@ async function skinOf(recipe: Recipe, found: boolean): Promise<Texture> {
     ctx.fillRect(0, y - 12, W, 5);
     ctx.fillRect(0, y + h + 7, W, 5);
   }
-  const onTrim = found ? '#ffe9ad' : look.bottom;
+  const onTrim = found ? metal.rim : look.bottom;
   for (let k = 0; k < 4; k++) text(rack.band(), mid + (k - 2) * (W / 4) + (k === 2 ? 0 : 0), 73, 40, 330, onTrim);
   text(found ? rack.name(recipe).toUpperCase() : rack.takes(recipe.mix.length), mid, H - 75, 56, 500, onTrim);
   // the paper in the middle
@@ -253,17 +254,22 @@ export function SecretShelf({ tRef, shelf, gold, shadow, picked, onPick, tagRef 
       curl: new TorusGeometry(1, 0.045, 3, 18, 4.4),
       tin: new MeshStandardMaterial({ color: '#c9ced4', metalness: 0.85, roughness: 0.34, envMapIntensity: 1.5, side: DoubleSide }),
       tinTab: new MeshStandardMaterial({ color: '#f2f4f6', metalness: 0.9, roughness: 0.25, envMapIntensity: 1.8 }),
-      gold: new MeshStandardMaterial({ color: '#f2c045', metalness: 0.85, roughness: 0.3, envMapIntensity: 1.4, side: DoubleSide }),
-      goldTab: new MeshStandardMaterial({ color: '#ffe09a', metalness: 0.9, roughness: 0.22, envMapIntensity: 1.7 }),
+      metals: recipes.map((r) => ({
+        lid: new MeshStandardMaterial({ color: metalOf(r).body, metalness: 0.85, roughness: 0.3, envMapIntensity: 1.4, side: DoubleSide }),
+        tab: new MeshStandardMaterial({ color: metalOf(r).tab, metalness: 0.9, roughness: 0.22, envMapIntensity: 1.7 }),
+      })),
     };
   }, []);
+  // back on the counter and to the right, as far as the window goes: it is found by who looks round, and leaves the can to itself
+  const aspect = useThree((s) => s.size.width / s.size.height);
+  const x = X_C + Math.min(3.55, 2.9 * aspect - 1.2);
   useFrame(({ camera, size }, dt) => {
     const t = tRef.current;
     const u = seg(t, T_RACK, T_RACK + 0.75);
     recipes.forEach((r, i) => {
       const g = cans.current[i];
       if (!g) return;
-      // it hops, turns twice, and comes down gold
+      // it hops, turns twice, and comes down in its metal
       const mine = r.id === fresh ? u : 0;
       // pointed at, it comes up out of the crate and leans its face towards us
       const want = t >= T_END && picked === r.id ? 1 : 0;
@@ -273,7 +279,7 @@ export function SecretShelf({ tRef, shelf, gold, shadow, picked, onPick, tagRef 
       g.position.z = 0.1 * up;
       if (want && tagRef.current) {
         g.getWorldPosition(spot).setY(FLOOR + STAND + 0.34 + 2.4 * SMALL).project(camera);
-        tagRef.current.style.translate = `${Math.round((spot.x * 0.5 + 0.5) * size.width)}px ${Math.round((0.5 - spot.y * 0.5) * size.height)}px`;
+        tagRef.current.style.translate = `${Math.round(Math.min(size.width - 131, (spot.x * 0.5 + 0.5) * size.width))}px ${Math.round((0.5 - spot.y * 0.5) * size.height)}px`;
       }
       g.position.y = STAND + 0.34 * up + 0.42 * Math.sin(Math.PI * Math.min(1, mine / 0.8)) + 0.05 * Math.abs(Math.sin((Math.max(0, mine - 0.8) / 0.2) * Math.PI));
       g.rotation.y = Math.PI * 4 * easeInOut(Math.min(1, mine / 0.85)) + 0.2 * up;
@@ -304,7 +310,7 @@ export function SecretShelf({ tRef, shelf, gold, shadow, picked, onPick, tagRef 
     </>
   );
   return (
-    <group position={[X_C + 2.4, FLOOR, -1.45]} rotation={[0, -0.2, 0]}>
+    <group position={[x, FLOOR, -2.9]} rotation={[0, -0.28, 0]}>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.05, 0.004, 0.02]} scale={[3.3, 1.4, 1]} material={shadow} renderOrder={1}>
         <planeGeometry args={[1, 1]} />
       </mesh>
@@ -370,7 +376,7 @@ export function SecretShelf({ tRef, shelf, gold, shadow, picked, onPick, tagRef 
                   <meshStandardMaterial map={skins[i].gold} emissiveMap={skins[i].gold} emissive="#ffffff" emissiveIntensity={0.12} metalness={0.7} roughness={0.32} envMapIntensity={1.3} />
                 </mesh>
               )}
-              {lidOn(parts.gold, parts.goldTab)}
+              {lidOn(parts.metals[i].lid, parts.metals[i].tab)}
             </group>
           </group>
         </group>

@@ -35,9 +35,9 @@ export function Preloader() {
     let live = true;
     void (async () => {
       const sleep = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
+      const began = performance.now();
       const fonts = document.fonts?.ready ?? Promise.resolve();
       const warm = start.current === '/wish' ? warmWish(fruit).catch(() => undefined) : Promise.resolve();
-      // the glass fills while the page gets ready underneath; never hold the visitor for long: 2.2 s at most
       // the glass fills to about a third, and the surface plays there with the name on it while the page gets ready
       // underneath (never longer than 2.2 s); then it fills to the top and the site simply opens.
       const ready = Promise.race([Promise.all([fonts, warm]), sleep(2200)]);
@@ -45,7 +45,8 @@ export function Preloader() {
       await Promise.race([document.fonts?.load('700 64px Archivo', 'ANTON') ?? Promise.resolve(), sleep(500)]).catch(() => undefined);
       void document.fonts?.load("500 20px 'Schibsted Grotesk', 'Golos Text'", slogan).catch(() => undefined);
       await wipe.current?.rise(0.62, 1300);
-      await wipe.current?.hold(ready, 800);
+      // whoever has waited for the page itself on a slow line does not wait for the show as well
+      await wipe.current?.hold(ready, Math.max(120, 800 - Math.max(0, began - 900)));
       await wipe.current?.rise(1, 550, true);
       if (!live) return;
       setLeaving(true);

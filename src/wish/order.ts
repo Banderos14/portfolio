@@ -4,7 +4,6 @@ import { useSyncExternalStore } from 'react';
 import type { StickerId } from './stickerData';
 
 export interface Order {
-  text: string;
   stickers: StickerId[];
 }
 

@@ -322,3 +322,12 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+// a finger is wider than the word
+@media (pointer: coarse) {
+  .close::after {
+    content: '';
+    position: absolute;
+    inset: -13px;
+  }
+}
