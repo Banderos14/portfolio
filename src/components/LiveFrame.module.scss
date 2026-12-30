@@ -87,15 +87,9 @@
   [data-shape='tablet'] & {
     top: 50%;
     left: 50%;
-    padding: 7px;
-    border: 4px solid transparent;
+    padding: 11px;
     border-radius: 71px;
-    // a thin black edge of the glass in a band of brushed metal: bright along its two rims, darker between, lit from the upper left
-    background:
-      linear-gradient(#040404, #040404) padding-box,
-      linear-gradient(128deg, #f1efeb, #a7a49e 9%, #6f6d69 24%, #b9b6b0 41%, #5a5855 58%, #8f8c87 74%, #d6d3cd 90%, #83807b) border-box;
     box-shadow:
-      inset 0 0 0 1px #1f1e1d,
       0 0 0 0.75px rgba(0, 0, 0, 0.6),
       0 44px 80px -12px rgba(0, 0, 0, 0.5),
       0 14px 28px rgba(0, 0, 0, 0.28);
@@ -103,55 +97,34 @@
     transform-origin: 50% 50%;
   }
 
-  [data-shape='tablet'] & {
-    padding: 18px;
-    border-width: 3px;
-    border-radius: 42px;
-  }
-
-  // the keys: they stand out of the band by a hair
-  [data-shape='phone'] &::before,
-  [data-shape='phone'] &::after,
-  [data-shape='tablet'] &::before {
-    --key: linear-gradient(#cfccc6, #7b7974 6%, #8d8a85 94%, #4c4a47);
-
+  // the band of metal, its keys and seams, the edge of the glass: one drawing with the films' phone (fruit-reel/reel/phone.mjs --site writes it)
+  [data-shape='phone'] &::before {
     content: '';
     position: absolute;
-    background-repeat: no-repeat;
+    inset: 0 -3px;
+    background: url('./device/phone.svg') center / 100% 100% no-repeat;
   }
 
-  // the action key and the two for the sound
-  [data-shape='phone'] &::before {
-    top: 164px;
-    left: -6.5px;
-    width: 2.5px;
-    height: 202px;
-    border-radius: 2px 0 0 2px;
-    background-image: var(--key), var(--key), var(--key);
-    background-position: 0 0, 0 62px, 0 140px;
-    background-size: 100% 33px, 100% 62px, 100% 62px;
-  }
-
-  // the side key and the one of the camera
-  [data-shape='phone'] &::after {
-    top: 236px;
-    right: -6.5px;
-    width: 2.5px;
-    height: 370px;
-    border-radius: 0 2px 2px 0;
-    background-image: var(--key), var(--key);
-    background-position: 0 0, 0 304px;
-    background-size: 100% 100px, 100% 66px;
+  // a tablet: a thin black edge of the glass in a band of brushed metal, bright along its two rims, darker between, lit from the upper left
+  [data-shape='tablet'] & {
+    padding: 18px;
+    border: 3px solid transparent;
+    border-radius: 42px;
+    background:
+      linear-gradient(#040404, #040404) padding-box,
+      linear-gradient(128deg, #fbfaf8, #c9c6c1 7%, #8e8b87 20%, #d9d6d1 36%, #a5a29d 50%, #77746f 66%, #b9b6b1 82%, #efedea 94%, #a09d98) border-box;
   }
 
   // on a tablet the top key, and the camera in the edge of the glass
   [data-shape='tablet'] &::before {
+    content: '';
+    position: absolute;
     top: -5px;
     right: 56px;
     width: 58px;
     height: 2px;
     border-radius: 2px 2px 0 0;
-    background-image: linear-gradient(90deg, #cfccc6, #7b7974 6%, #8d8a85 94%, #4c4a47);
+    background: linear-gradient(90deg, #e9e7e3, #8b8883 6%, #aaa7a2 50%, #8b8883 94%, #4b4946);
   }
 
   [data-shape='tablet'] &::after {
@@ -202,7 +175,7 @@
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: 1fr 108px 1fr;
+  grid-template-columns: 1fr 96px 1fr;
   align-items: center;
   justify-items: center;
   height: 58px;
@@ -216,17 +189,13 @@
 
   // the island of the camera, the only black thing there, with the glint of its lens; seen on a black site too
   i {
-    width: 108px;
-    height: 32px;
-    border-radius: 16px;
-    background:
-      radial-gradient(circle at 91px 14.500px, #7f93c4 0 0.7px, transparent 1.6px),
-      radial-gradient(circle at 92px 16px, #1d2742 0 3px, #0b101d 4px 6px, #14161b 6.5px 7px, transparent 7.5px) #000;
-    box-shadow: 0 0 0 0.75px rgba(255, 255, 255, 0.08);
+    width: 96px;
+    height: 33px;
+    background: url('./device/island.svg') center / contain no-repeat;
   }
 
   svg {
-    width: 66px;
+    width: 78px;
     height: 14px;
   }
 
