@@ -2,8 +2,8 @@ import type { ContentOverlay } from './content';
 
 export const fr: ContentOverlay = {
   hero: {
-    title: ['Je crée des sites où l’on', 'réserve, achète et paie en ligne.'],
-    sub: 'Développeur full-stack, orienté frontend. Je crée des landing pages, des boutiques en ligne et des systèmes CRM simples et agréables à utiliser, pas seulement beaux à regarder.',
+    title: ['Je conçois et développe', 'des produits web.'],
+    sub: 'Développeur full-stack, orienté frontend. Je crée des landing pages, des boutiques en ligne et des systèmes CRM. Ouvert à un poste en équipe comme à des projets ponctuels.',
   },
   manifesto: [['LE', 'CODE', 'EST'], ['UNE', 'DÉCISION'], ['SUR', 'UN', 'PROBLÈME'], ['DE', 'PRODUIT']],
   services: {
