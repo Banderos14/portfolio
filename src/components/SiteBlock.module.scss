@@ -53,6 +53,41 @@
   }
 }
 
+// The theatre's curtain: two halves of one picture of it, closed.
+.curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: clip;
+  border-radius: inherit;
+  pointer-events: none;
+
+  i {
+    position: absolute;
+    inset: 0 50% 0 0;
+    background-size: 200% 100%;
+    transition: transform 2.2s cubic-bezier(0.65, 0, 0.25, 1);
+
+    + i {
+      inset: 0 0 0 50%;
+      background-position: 100% 0;
+    }
+  }
+
+  &[data-parted] {
+    visibility: hidden;
+    transition: visibility 0s 2.3s;
+
+    i {
+      transform: translateX(-101%);
+
+      + i {
+        transform: translateX(101%);
+      }
+    }
+  }
+}
+
 // once the site is there, its picture is gone: nothing is left under it to shine through
 .block:has([data-on]) > img {
   visibility: hidden;
