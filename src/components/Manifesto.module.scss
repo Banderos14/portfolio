@@ -63,3 +63,15 @@
     display: block;
   }
 }
+
+// A computer: measured on the reference, the same on every window from 1200px up.
+@media (min-width: 1200px) {
+  .text {
+    gap: 35px;
+  }
+
+  .pic {
+    height: 120px;
+    border-radius: 8px;
+  }
+}

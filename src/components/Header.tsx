@@ -226,10 +226,10 @@ export function Header() {
   return (
     <>
       {/* Kept outside <header>: the menu leaves while the page is read, the logo always stays. */}
-      <button type="button" className={styles.logo} data-chrome data-short={scrolled || narrow || onWish} onClick={() => nav.to('/')} aria-label={t('nav.logo')}>
+      <button type="button" className={styles.logo} data-chrome data-wish={onWish || undefined} data-short={scrolled || narrow || onWish} onClick={() => nav.to('/')} aria-label={t('nav.logo')}>
         <Logo short={scrolled || narrow || onWish} />
       </button>
-      <header className={styles.header} data-chrome>
+      <header className={styles.header} data-chrome data-wish={onWish || undefined}>
         {onWish ? (
           <FruitSwitch />
         ) : (

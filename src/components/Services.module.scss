@@ -279,3 +279,32 @@
     animation: none;
   }
 }
+
+// A computer: measured on the reference, the same on every window from 1200px up.
+@media (min-width: 1200px) {
+  .services {
+    padding: 120px 0;
+  }
+
+  .head {
+    margin-bottom: 48px;
+  }
+
+  .heading {
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .row {
+    min-height: 240px;
+  }
+
+  .slice {
+    width: 120px;
+    height: 120px;
+  }
+
+  .openTitle {
+    line-height: 1;
+  }
+}

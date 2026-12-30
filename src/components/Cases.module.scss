@@ -24,3 +24,23 @@
   display: inline-block;
   margin-right: 0.24em;
 }
+
+// A computer: measured on the reference, the same on every window from 1200px up.
+@media (min-width: 1200px) {
+  .cases {
+    padding: 100px max(32px, calc((100vw - 1600px) / 2)) 56px;
+  }
+
+  .head {
+    margin-bottom: 60px;
+  }
+
+  .title {
+    line-height: 0.88;
+    text-wrap: balance;
+  }
+
+  .word {
+    margin-right: 0.166em;
+  }
+}

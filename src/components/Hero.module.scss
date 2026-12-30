@@ -117,6 +117,7 @@
 
 .lineInner {
   display: inline-block;
+  text-wrap: balance; // where a line has to break in two, on a phone
 }
 
 .sticker {
@@ -135,7 +136,7 @@
 .sub {
   max-width: 720px;
   font-size: var(--fs-sm);
-  color: var(--ink-2);
+  color: var(--dark-2);
   text-wrap: balance;
 }
 
@@ -164,6 +165,32 @@
   text-transform: uppercase;
 }
 
+@media (min-width: 901px) {
+  .sub {
+    text-wrap: wrap;
+  }
+
+  .scroll {
+    right: 32px;
+  }
+}
+
+// The headline and the line under it lie exactly in the middle of the window; the button and the fruits hang below them.
+@media (min-width: 901px) and (min-height: 600px) {
+  .copy {
+    gap: 16px;
+
+    &::before {
+      bottom: -190px;
+    }
+  }
+
+  .actions {
+    position: absolute;
+    top: calc(100% + 16px);
+  }
+}
+
 @media (max-width: 900px) {
   .hero {
     // held back by the height too, so on a short screen the cards stay clear of the text
@@ -186,7 +213,7 @@
   }
 }
 
-@media (max-height: 720px) {
+@media (max-width: 900px) and (max-height: 720px), (max-height: 599px) {
   .copy {
     gap: 12px;
   }

@@ -331,3 +331,10 @@
     inset: -13px;
   }
 }
+
+// A computer: measured on the reference, the same on every window from 1200px up.
+@media (min-width: 1200px) {
+  .board {
+    max-width: none;
+  }
+}

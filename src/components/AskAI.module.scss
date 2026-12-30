@@ -199,3 +199,37 @@
 .ask[data-off] :is(.trail, .caret) {
   animation-play-state: paused;
 }
+
+// A computer: measured on the reference, the same on every window from 1200px up.
+@media (min-width: 1200px) {
+  // the question has a whole screen of its own and stands in the middle of it
+  .ask {
+    align-content: center;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 0 var(--pad);
+  }
+
+  .title {
+    line-height: 0.88;
+  }
+
+  .word:not(:last-child) {
+    margin-right: 0.166em;
+  }
+
+  .lede {
+    margin-bottom: 16px;
+  }
+
+  .box {
+    width: min(66.15%, 1016px);
+  }
+
+  .note {
+    margin-top: -16px;
+    font-weight: 500;
+    line-height: 1.3;
+    opacity: 0.78;
+  }
+}

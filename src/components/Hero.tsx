@@ -58,8 +58,8 @@ const desk: DeskCard[] = [
 
 // A few of the stickers, tucked behind the projects.
 const STICKER_SPOTS: Array<Pick<DeskCard, 'wide' | 'tall' | 'rotate' | 'depth'> & { id: StickerId }> = [
-  { id: 'speed', wide: { x: 25.5, y: 48, w: 122, aside: { under: 1680, by: -0.2 } }, tall: { x: 84, y: 13, w: 22 }, rotate: -8, depth: 0.5 },
-  { id: 'payment', wide: { x: 76, y: 51, w: 94, aside: { under: 1440, by: 0.25 } }, tall: { x: 90.5, y: 74.5, w: 15 }, rotate: 7, depth: 0.55 },
+  { id: 'speed', wide: { x: 22, y: 47, w: 122, aside: { under: 1680, by: -0.2 } }, tall: { x: 84, y: 13, w: 22 }, rotate: -8, depth: 0.5 },
+  { id: 'payment', wide: { x: 79.5, y: 51, w: 94, aside: { under: 1440, by: 0.25 } }, tall: { x: 90.5, y: 74.5, w: 15 }, rotate: 7, depth: 0.55 },
   { id: 'care', wide: { x: 4, y: 11.5, w: 100 }, rotate: -9, depth: 0.5 },
   { id: 'languages', wide: { x: 51.5, y: 3, w: 112 }, rotate: 6, depth: 0.7 },
   { id: 'security', wide: { x: 87.5, y: 100, w: 108 }, rotate: -5, depth: 0.75 },

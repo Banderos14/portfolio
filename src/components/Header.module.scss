@@ -1,10 +1,22 @@
 .header,
 .logo {
-  // The reference sits its logo and menu well in from the edges (about 8.4% of the width at each side).
-  --edge: clamp(20px, 8.4vw, 170px);
+  // 32px from the edges; on a wide screen the logo and the menu keep to a column of 1600px (measured on the reference)
+  --edge: max(32px, calc((100vw - 1600px) / 2));
+
+  @media (max-width: 1199px) {
+    --edge: 24px;
+  }
 
   @media (max-width: 600px) {
     --edge: 16px;
+  }
+}
+
+// clear of the worn frame round the Wish page
+@media (min-width: 701px) {
+  .header[data-wish],
+  .logo[data-wish] {
+    --edge: max(48px, calc((100vw - 1600px) / 2));
   }
 }
 
@@ -30,7 +42,7 @@
 // the ink on white. The mark is a stencil through which the page is seen blurred, without colour, inverted and pushed to the two ends.
 .logo {
   position: fixed;
-  top: 22px;
+  top: 21px;
   left: var(--edge);
   z-index: 101;
   color: var(--ink);
