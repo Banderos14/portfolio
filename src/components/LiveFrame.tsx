@@ -20,6 +20,8 @@ const SIZE = {
   tablet: { w: 834, h: 1162, top: 30, edge: 21, round: 42 },
   phone: { w: 402, h: 814, top: 58, edge: 11, round: 71 },
 };
+// a site comes in with a movement of its own: it is shown when that is over, and looks like the picture it takes the place of
+const ENTRANCE = 900;
 // the strip with the clock lies over the first two pixels of the site: drawn small, a gap would show between them
 const SEAM = 2;
 const GAME = { w: 1120, h: 630 };
@@ -161,7 +163,7 @@ export function LiveFrame({ site, title, change, onReady }: { site: LiveSite; ti
       if (page && (seen.current === page || !(whole || isDrawn(page)))) return;
       seen.current = page;
       setShows((n) => n + 1);
-      window.setTimeout(() => ready.current(), site.curtain ? 0 : 350);
+      window.setTimeout(() => ready.current(), site.curtain ? 0 : ENTRANCE);
     },
     [site.curtain, site.src],
   );

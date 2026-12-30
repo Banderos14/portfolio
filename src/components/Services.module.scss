@@ -307,4 +307,10 @@
   .openTitle {
     line-height: 1;
   }
+
+  // as much room over the title as there is under the tags
+  .row[data-open='true'] {
+    height: calc(var(--fs-xl) + 53px);
+    min-height: 0;
+  }
 }
