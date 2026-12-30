@@ -99,6 +99,25 @@
   }
 }
 
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 5px 10px;
+    border: 1px solid var(--work-edge);
+    border-radius: 4px;
+    color: var(--work-dim);
+    font-size: var(--fs-2xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+}
+
 .more {
   margin-top: 4px;
 }
@@ -112,6 +131,94 @@
       order: 0;
       justify-self: start;
     }
+  }
+}
+
+// under a finger the picture lies across the whole column, however low the window is
+@media (hover: none) and (max-width: 900px) {
+  .row:nth-child(n) .picture {
+    width: 100%;
+
+    &:has([data-phone]) {
+      justify-self: center;
+      width: var(--phone-w);
+    }
+  }
+}
+
+// the ground fades by itself there (PageStage), and these words with it
+@media (hover: none) {
+  .words,
+  .rest {
+    transition: color 0.2s linear; // while the ground goes through its middle grey: any longer, and they would sink into it
+  }
+}
+
+// A phone: under the device a fine line with the number, what it was and when; then the name, large, and the story under it.
+@media (max-width: 700px) {
+  .rows {
+    gap: 96px;
+  }
+
+  .words {
+    gap: 0;
+  }
+
+  .top {
+    display: block;
+
+    p {
+      flex-wrap: nowrap;
+      align-items: baseline;
+      gap: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--work-edge);
+      font-size: var(--fs-xs);
+      line-height: 1.45;
+    }
+
+    p span:first-child {
+      min-width: 22px;
+      font-family: var(--font-display);
+      font-weight: 700;
+    }
+
+    p span:last-child {
+      margin-left: auto;
+    }
+  }
+
+  .name {
+    margin-top: 22px;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .story {
+    margin-top: 12px;
+  }
+
+  .tags {
+    gap: 2px 0;
+    margin-top: 14px;
+
+    li {
+      padding: 0;
+      border: 0;
+      font-size: var(--fs-xs);
+      letter-spacing: normal;
+      line-height: 1.45;
+      text-transform: none;
+
+      + li::before {
+        content: '·';
+        margin: 0 7px;
+      }
+    }
+  }
+
+  .more {
+    margin-top: 22px;
   }
 }
 

@@ -149,6 +149,17 @@ export function Footer() {
 
       <div className={styles.bottom}>
         <span>© 2026</span>
+        <a
+          href="/terms"
+          onClick={(e) => {
+            // new tab, new window and the like stay the browser's business
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+            e.preventDefault();
+            nav.to('/terms');
+          }}
+        >
+          {t('terms.short')}
+        </a>
         <span>{t('footer.credit')}</span>
       </div>
       </div>

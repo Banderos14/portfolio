@@ -251,8 +251,8 @@
   }
 }
 
-// no room beside the button on a phone: the line stands above it, centred
-@media (max-width: 800px) {
+// no room beside the button on a phone or an upright tablet: the line stands above it, centred
+@media (max-width: 800px), (max-width: 1100px) and (orientation: portrait) {
   .secret {
     right: var(--pad);
     bottom: 144px;
@@ -299,7 +299,7 @@
 }
 
 // a phone with the browser's bars on it: there is room for one line under the can, and the can turns under a finger unasked
-@media (max-width: 600px) and (max-height: 740px) {
+@media (max-width: 600px) and (max-height: 820px) {
   .hint {
     display: none;
   }

@@ -17,6 +17,8 @@ export const ui = {
   'nav.primary': { en: 'Primary', fr: 'Principale', ru: 'Основная' },
   'nav.sections': { en: 'Sections', fr: 'Sections', ru: 'Разделы' },
   'nav.logo': { en: 'Anton Shyshenko, back to the landing page', fr: 'Anton Shyshenko, retour à l’accueil', ru: 'Anton Shyshenko, на главную' },
+  'nav.menu': { en: 'Menu', fr: 'Menu', ru: 'Меню' },
+  'nav.back': { en: 'Back', fr: 'Retour', ru: 'Назад' },
   'nav.home': { en: 'Home', fr: 'Accueil', ru: 'Главная' },
   'nav.fruit': { en: 'Choose your fruit', fr: 'Choisissez votre fruit', ru: 'Выберите фрукт' },
   'fruit.orange': { en: 'Orange', fr: 'Orange', ru: 'Апельсин' },
@@ -30,8 +32,8 @@ export const ui = {
   'fruit.kiwi.the': { en: 'the kiwi', fr: 'le kiwi', ru: 'киви' },
 
   // wish page
-  'wish.title': { en: 'Make a wish for your site', fr: 'Fais un vœu pour ton site', ru: 'Загадай свой сайт' },
-  'wish.dragHint': { en: 'Choose what matters for your site and stick it on {fruit}. In return you get a can with a wish for your day.', fr: 'Choisis ce qui compte pour ton site et colle-le sur {fruit}. En retour, une canette avec un vœu pour ta journée.', ru: 'Выбери, что важно для твоего сайта, и наклей на {fruit}. В ответ получишь банку с пожеланием на день.' },
+  'wish.title': { en: 'Make a wish for your day', fr: 'Fais un vœu pour ta journée', ru: 'Загадай свой день' },
+  'wish.dragHint': { en: 'Pick the stickers you like and put them on {fruit}. In return you get a can with a wish for your day.', fr: 'Choisis les autocollants qui te plaisent et colle-les sur {fruit}. En retour, une canette avec un vœu pour ta journée.', ru: 'Выбери стикеры, которые нравятся, и наклей на {fruit}. В ответ получишь банку с пожеланием на день.' },
   'wish.peel': { en: 'Take off: {label}', fr: 'Décoller : {label}', ru: 'Снять: {label}' },
   'wish.stickLabel': { en: 'Stick on {fruit}: {label}', fr: 'Coller sur {fruit} : {label}', ru: 'Наклеить на {fruit}: {label}' },
   'wish.get': { en: 'Get my wish', fr: 'Voir mon vœu', ru: 'Моё пожелание' },
@@ -90,6 +92,9 @@ export const ui = {
   'project.result': { en: 'The result', fr: 'Le résultat', ru: 'Результат' },
   'project.status': { en: 'Status', fr: 'Statut', ru: 'Статус' },
   'wish.loading': { en: 'Loading…', fr: 'Chargement…', ru: 'Загрузка…' },
+  // on a phone or a tablet, where nothing can be hovered
+  'touch.try': { en: 'Try the site', fr: 'Essayer le site', ru: 'Открыть вживую' },
+  'touch.look': { en: 'Open', fr: 'Ouvrir', ru: 'Смотреть' },
   'live.desktop': { en: 'On a computer', fr: 'Sur ordinateur', ru: 'На компьютере' },
   'live.tablet': { en: 'On a tablet', fr: 'Sur tablette', ru: 'На планшете' },
   'live.phone': { en: 'On a phone', fr: 'Sur téléphone', ru: 'На телефоне' },
@@ -178,6 +183,7 @@ export const ui = {
     fr: 'S’ouvre dans un nouvel onglet. Rien n’est stocké sur ce site.',
     ru: 'Откроется в новой вкладке. На этом сайте ничего не сохраняется.',
   },
+  'ask.dockShort': { en: 'Ask AI', fr: 'IA', ru: 'Спросить ИИ' },
   'ask.dock': { en: 'Ask AI about Anton', fr: 'Interrogez l’IA sur Anton', ru: 'Спросите ИИ об Антоне' },
   'ask.context': { en: 'Context', fr: 'Contexte', ru: 'Контекст' },
 
@@ -225,6 +231,11 @@ export const ui = {
     fr: 'Votre messagerie devrait s’ouvrir avec le message prêt. Sinon, écrivez à {email}.',
     ru: 'Должна открыться ваша почта с готовым письмом. Если нет, напишите на {email}.',
   },
+
+  // privacy and terms
+  'terms.title': { en: 'Privacy and Terms', fr: 'Confidentialité et conditions', ru: 'Конфиденциальность и условия' },
+  'terms.short': { en: 'Terms', fr: 'Conditions', ru: 'Условия' },
+  'terms.how': { en: 'How your data is used', fr: 'Comment vos données sont utilisées', ru: 'Как используются ваши данные' },
 
   // footer
   'footer.talk': { en: 'LET’S TALK', fr: 'PARLONS-EN', ru: 'ПОГОВОРИМ' },

@@ -90,6 +90,7 @@
   --fs-md: 20px;
   // Headings.
   --fs-logo: 32px;
+  --fs-logo-phone: clamp(18px, 5vw, 20px); // the whole name beside the menu
   --fs-lg: clamp(22px, 2.23vw, 32px);
   --fs-card: clamp(20px, 1.67vw, 24px);
   --fs-case: clamp(28px, 2.78vw, 40px);
@@ -126,6 +127,12 @@
   // side inset of a content block: the page padding, or what is left of the width beyond a 1536px column (measured on the reference)
   --inset: max(var(--pad), calc((100vw - 1536px) / 2));
   --fs-lead: clamp(16px, 1.25vw, 18px);
+  --fs-problem: var(--fs-lead);
+  // the page of terms
+  --fs-terms: 64px;
+  --fs-terms-part: 40px;
+  --fs-terms-text: 18px;
+  --fs-phone-clock: calc(16 / 424 * 100cqw); // on the drawn phone, in shares of its width
   --ease: cubic-bezier(0.76, 0, 0.24, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-smooth: cubic-bezier(0.25, 0.7, 0.25, 1); // fills of buttons: under way at once, and long in coming to rest
@@ -152,6 +159,43 @@
 :root[lang='fr'],
 :root[lang='ru'] {
   --fs-hero-tall: calc((clamp(24px, min(8.4vw, 4svh), 60px)) * 0.86);
+}
+
+// A phone, measured on the reference at 402px.
+@media (max-width: 700px) {
+  // the longer headlines, in two lines too
+  :root:is([lang='fr'], [lang='ru']) {
+    --fs-hero-tall: clamp(18px, min(5.85vw, 3.6svh), 25px);
+    --fs-terms: min(26px, 6.2vw);
+  }
+
+  :root {
+    --pad: 16px;
+    --radius-shot: 8px;
+    --fs-hero-tall: clamp(20px, min(6.2vw, 3.6svh), 26px);
+    // the phone in which a project is shown: never so tall that its name is out of the window
+    --phone-w: min(82vw, 42svh);
+    --fs-display: min(56px, 14.4vw);
+    --fs-display-half: var(--fs-display);
+    --fs-project: 32px;
+    --fs-wish: min(32px, 8vw);
+    --fs-intro: 32px;
+    --fs-logo-wish: 28px;
+    --fs-stat: 56px;
+    --fs-reel-word: 21.7vw;
+    --fs-problem: 18px;
+    --fs-terms: min(32px, 8vw);
+    --fs-terms-part: 20px;
+    --fs-terms-text: 16px;
+    --fs-manifesto-sm: clamp(24px, 7.2vw, 29px);
+    --fs-nav-big: 32px;
+    --fs-talk: calc((100vw - 32px) / var(--talk-length));
+  }
+
+  // the longest of the three titles
+  :root[lang='fr'] {
+    --fs-wish: min(28px, 7vw);
+  }
 }
 
 // A computer: measured on the reference, the same on every window from 1200px up.

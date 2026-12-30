@@ -9,7 +9,7 @@ export function loadStickerTexture(s: Sticker): Promise<Texture> {
       const canvas = document.createElement('canvas');
       canvas.width = 512;
       canvas.height = 512;
-      const ctx = canvas.getContext('2d');
+      const ctx = canvas.getContext('2d', { willReadFrequently: window.matchMedia('(hover: none)').matches });
       if (!ctx) return reject(new Error('2d context unavailable'));
       // Keep the sticker's own proportions, centred on the square the decal is cut from.
       const k = Math.min(512 / img.width, 512 / img.height);

@@ -12,7 +12,8 @@ const SITE_URL = 'https://antonshyshenko.com';
 /** The pages beside the front one: address, name of the tab, a line for search engines and for whoever is sent the link, and its picture. */
 const PAGES = [
   { path: '/works', title: 'Work', line: 'All projects of Anton Shyshenko: each one is the working site, to be scrolled and pressed right there.' },
-  { path: '/wish', title: 'Make a wish for your site', line: 'Stick on a fruit what your site should be good at, and get it pressed into a can.' },
+  { path: '/wish', title: 'Make a wish for your day', line: 'Pick a fruit and a few stickers, and get a can of juice with a wish for your day.' },
+  { path: '/terms', title: 'Privacy and Terms', line: 'What this site does with your data, and the terms of using it.' },
   ...projects.map((p) => ({ path: `/works/${p.slug}`, title: p.title, line: p.short, image: p.image })),
 ];
 const plain = (words: string) => words.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');

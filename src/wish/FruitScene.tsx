@@ -19,9 +19,10 @@ import {
 import { DecalGeometry } from 'three/examples/jsm/geometries/DecalGeometry.js';
 import { fruits, type FruitId } from '@/theme/fruits';
 import { modelUrl, prepareFruit, restRotation } from './fruits/build';
-import { trustShaders } from './renderer';
+import { keepShaders, trustShaders } from './renderer';
+import { signalOthersReady } from './filmReady';
 import { wantsCalm } from '@/components/calm';
-import { quietFor } from './quiet';
+import { quickLine, quietFor, rushed } from './quiet';
 import { PAGE, sharpness } from './sharpness';
 import { fadeShadow, isReleased } from './release';
 import { FloorShadow } from './floorShadow';
@@ -87,14 +88,19 @@ const stickerMaterial = (map: Texture, n: number) =>
     roughness: 0.5,
   });
 
+// A phone draws the page's fruit only while something on it moves: a fruit at rest costs it nothing, and everything else is lighter for it.
+const PHONE = window.matchMedia('(hover: none)').matches;
+
 const rest = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
 
 /** Sends pictures to the graphics card one at a time, with a breath between them, so that no frame has to carry several. */
 async function upload(gl: WebGLRenderer, list: Texture[], live: () => boolean) {
   for (const texture of list) {
+    // (nor while somebody carries a sticker)
+    while (live() && !quietFor(500)) await rest(150);
     if (!live()) return;
     gl.initTexture(texture);
-    await rest(60);
+    await rest(rushed() ? 16 : 60);
   }
 }
 
@@ -126,8 +132,8 @@ function standing(scene: Group, fruit: FruitId) {
 }
 
 /** A fruit that is not on screen, its skin already on the graphics card for when it is chosen. */
-function FruitReady({ id }: { id: FruitId }) {
-  const { gl, camera, scene: stage } = useThree();
+function FruitReady({ id, onDrawn }: { id: FruitId; onDrawn: (id: FruitId) => void }) {
+  const { gl, camera, scene: stage, invalidate } = useThree();
   const due = useRef(false);
   const { scene } = useLoader(GLTFLoader, modelUrl(id));
   useEffect(() => {
@@ -142,21 +148,24 @@ function FruitReady({ id }: { id: FruitId }) {
       const { model, shadow } = standing(scene, id);
       while (live && !quietFor(400)) await rest(200);
       // not the one on screen: that one is ready, and is not to be touched
-      if (!live || model.parent) return;
+      if (!live) return;
+      if (model.parent) return onDrawn(id);
       await gl.compileAsync(model, camera, stage);
       await gl.compileAsync(shadow.floor, camera, stage);
       due.current = live;
+      invalidate();
     })().catch(() => undefined);
     return () => {
       live = false;
     };
-  }, [gl, scene, camera, stage, id]);
+  }, [gl, scene, camera, stage, invalidate, id, onDrawn]);
   // Then it is drawn once, into a single pixel, just before a frame that covers it up: only a real drawing has everything built.
   useFrame(() => {
-    if (!due.current || !quietFor(400)) return;
+    if (!due.current) return;
+    if (!quietFor(400)) return void window.setTimeout(invalidate, 200);
     due.current = false;
     const { model, shadow } = standing(scene, id);
-    if (model.parent) return;
+    if (model.parent) return onDrawn(id);
     const body = new Group();
     body.add(model);
     shadow.update(gl, body, 1, 0);
@@ -167,6 +176,8 @@ function FruitReady({ id }: { id: FruitId }) {
     gl.setScissorTest(false);
     stage.remove(body, shadow.floor);
     body.remove(model);
+    keepShaders(gl);
+    onDrawn(id);
   });
   return null;
 }
@@ -188,7 +199,7 @@ function isPaper(texture: Texture, u: number, v: number) {
 }
 
 function Fruit({ fruit, apiRef, onSticker }: Props) {
-  const { gl, camera, scene, size, raycaster } = useThree();
+  const { gl, camera, scene, size, raycaster, invalidate } = useThree();
   const floatRef = useRef<Group>(null);
   const spinRef = useRef<Group>(null);
   const gltf = useLoader(GLTFLoader, modelUrl(fruit));
@@ -246,6 +257,7 @@ function Fruit({ fruit, apiRef, onSticker }: Props) {
       d.vx = 0;
       d.vy = 0;
       d.idle = 0;
+      invalidate();
       el.setPointerCapture(e.pointerId);
     };
     const move = (e: PointerEvent) => {
@@ -262,6 +274,7 @@ function Fruit({ fruit, apiRef, onSticker }: Props) {
       d.vx = dx * 0.01;
       d.vy = dy * 0.01;
       rotate(d.vx, d.vy);
+      invalidate();
     };
     const up = (e: PointerEvent) => {
       // a tap that turned nothing is meant for what lies under it
@@ -286,7 +299,7 @@ function Fruit({ fruit, apiRef, onSticker }: Props) {
       el.removeEventListener('pointerup', up);
       el.removeEventListener('pointercancel', up);
     };
-  }, [gl, camera, raycaster]);
+  }, [gl, camera, raycaster, invalidate]);
 
   useFrame((_, dt) => {
     const im = impact.current;
@@ -326,6 +339,9 @@ function Fruit({ fruit, apiRef, onSticker }: Props) {
     if (spinRef.current) shadow.update(gl, spinRef.current, scale, fadeShadow() * (1 - 0.3 * Math.max(0, poise.current.x)));
 
     const d = drag.current;
+    const { x, v, to } = poise.current;
+    // something still moves, or the shadow is not finished: another picture (this counts only where pictures are not drawn all the time)
+    if (im.t < 1.4 || Math.abs(to - x) + Math.abs(v) > 0.002 || isReleased() || leaving.current.length || !shadow.settled || Math.abs(d.vx) + Math.abs(d.vy) > 0.0006) invalidate();
     if (d.active) return;
     if (Math.abs(d.vx) + Math.abs(d.vy) > 0.0006) {
       rotate(d.vx, d.vy);
@@ -381,6 +397,7 @@ function Fruit({ fruit, apiRef, onSticker }: Props) {
         spin.add(decal);
         decals.current.push(decal);
         impact.current = { t: 0, dx: ndc.x, dy: ndc.y };
+        invalidate();
         return true;
       },
       detach: (n) => {
@@ -388,13 +405,16 @@ function Fruit({ fruit, apiRef, onSticker }: Props) {
         if (!mesh) return;
         leaving.current.push({ mesh, t: 0 });
         impact.current = { t: 0, dx: 0, dy: -0.4 };
+        invalidate();
       },
       poise: (on) => {
         poise.current.to = on ? 1 : 0;
+        invalidate();
       },
       exportFruit: () => {
         const spin = spinRef.current;
         if (!spin) return null;
+        invalidate();
         return {
           quaternion: spin.quaternion.clone(),
           scale: scaleRef.current,
@@ -407,6 +427,7 @@ function Fruit({ fruit, apiRef, onSticker }: Props) {
         drag.current.vx = 0;
         drag.current.vy = 0;
         impact.current = { t: 0, dx: 0, dy: 0 };
+        invalidate();
       },
       snapshot: () => {
         gl.render(scene, camera);
@@ -417,7 +438,7 @@ function Fruit({ fruit, apiRef, onSticker }: Props) {
       clearDecals();
       apiRef.current = null;
     };
-  }, [apiRef, camera, fruit, gl, model, raycaster, scene]);
+  }, [apiRef, camera, fruit, gl, model, raycaster, scene, invalidate]);
 
   return (
     <>
@@ -445,7 +466,16 @@ export default function FruitScene({ fruit, apiRef, onSticker, active = true }: 
     return () => window.removeEventListener('resize', fit);
   }, []);
   // the other two fruits come once the page has been opened and has settled: behind the loading bar they would only stand in the way
-  const [settled, setSettled] = useState(false);
+  // (on a phone they stand there too, on a good line: see othersReady)
+  const [settled, setSettled] = useState(PHONE && quickLine());
+  const left = useRef(new Set<FruitId>(fruits.map((f) => f.id)));
+  const drawn = useRef((id: FruitId) => {
+    left.current.delete(id);
+    if (!left.current.size) signalOthersReady();
+  });
+  useEffect(() => {
+    if (!settled) signalOthersReady();
+  }, [settled]);
   useEffect(() => {
     if (!active) return;
     const id = window.setTimeout(() => setSettled(true), 2500);
@@ -464,13 +494,13 @@ export default function FruitScene({ fruit, apiRef, onSticker, active = true }: 
     // chosen again halfway, it goes on from what is on the screen
     const { opacity, scale } = getComputedStyle(el);
     const running = el.getAnimations();
-    const comeBack = (from: Keyframe) => el.animate([from, { opacity: 1, scale: 1 }], { duration: 620, easing: 'cubic-bezier(0.2, 0.6, 0.2, 1)' });
+    const comeBack = (from: Keyframe) => el.animate([from, { opacity: 1, scale: 1 }], { duration: PHONE ? 420 : 620, easing: 'cubic-bezier(0.2, 0.6, 0.2, 1)' });
     if (shown === fruit) {
       if (running.length) comeBack({ opacity, scale });
       running.forEach((a) => a.cancel());
       return;
     }
-    const away = el.animate([{ opacity, scale }, { opacity: 0, scale: 0.94 }], { duration: 280, easing: 'cubic-bezier(0.45, 0, 0.7, 0.6)', fill: 'forwards' });
+    const away = el.animate([{ opacity, scale }, { opacity: 0, scale: 0.94 }], { duration: PHONE ? 180 : 280, easing: 'cubic-bezier(0.45, 0, 0.7, 0.6)', fill: 'forwards' });
     running.forEach((a) => a.cancel());
     away.onfinish = () => {
       setShown(fruit);
@@ -491,7 +521,7 @@ export default function FruitScene({ fruit, apiRef, onSticker, active = true }: 
   }, [fruit, active]);
   return (
     <div ref={box} style={{ width: '100%', height: '100%' }}>
-    <Canvas frameloop={active ? 'always' : 'demand'} camera={{ position: [0, 1.3, 5.2], fov: 35 }} dpr={dpr} gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }} onCreated={trustShaders} style={{ touchAction: 'none' }}>
+    <Canvas frameloop={active && !PHONE ? 'always' : 'demand'} camera={{ position: [0, 1.3, 5.2], fov: 35 }} dpr={dpr} gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }} onCreated={trustShaders} style={{ touchAction: 'none' }}>
       {/* Light falls from above: a strong key overhead, a cool sky fill and a faint warm bounce from the floor. */}
       <hemisphereLight args={['#ffffff', '#d9c9a8', 0.9]} />
       <directionalLight position={[0.5, 7, 2.5]} intensity={3.2} />
@@ -504,7 +534,7 @@ export default function FruitScene({ fruit, apiRef, onSticker, active = true }: 
       {settled &&
         fruits.map(({ id }) => (
           <Suspense key={id} fallback={null}>
-            <FruitReady id={id} />
+            <FruitReady id={id} onDrawn={drawn.current} />
           </Suspense>
         ))}
     </Canvas>

@@ -1,0 +1,15 @@
+.card {
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hit {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: var(--radius-shot);
+}
+
+.card[data-phone] .hit {
+  border-radius: calc(var(--phone-w) * 0.167);
+}

@@ -185,6 +185,11 @@ export class FloorShadow {
     this.floor.renderOrder = -1;
   }
 
+  /** Every round of rays has been counted: the shadow is finished until the fruit moves. */
+  get settled() {
+    return this.round >= ROUNDS;
+  }
+
   /** Call every frame. `body` is the group that turns, `scale` how big the fruit stands, `strength` how much of the shadow is left. */
   update(gl: WebGLRenderer, body: Object3D, scale: number, strength: number) {
     this.floor.material.uniforms.uStrength.value = strength;

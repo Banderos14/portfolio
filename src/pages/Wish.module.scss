@@ -205,10 +205,33 @@
   }
 }
 
+@media (hover: none) {
+  // the button is filled first, and then it goes
+  .layer[data-released] .bar {
+    transition: scale 0.2s ease-in 0.24s, visibility 0s 0.44s;
+    animation: leave 0.2s ease-in 0.24s forwards;
+  }
+
+  // a filter is worked out anew in every frame in which the sticker is carried
+  .sticker {
+    filter: none;
+    will-change: transform;
+  }
+}
+
 @media (max-width: 700px) {
+  // set as the line under the headline of the first screen
+  .hint {
+    padding-inline: 32px;
+    color: var(--ink);
+    font-size: var(--fs-xs);
+    line-height: 1.45;
+  }
+
   // under the logo and the fruit button, which take the first line here
   .title {
     top: 84px;
+    font-size: var(--fs-wish);
   }
 
   // clear of the row of used ones, which appears over the buttons

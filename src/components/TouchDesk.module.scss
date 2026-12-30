@@ -1,0 +1,41 @@
+.desk {
+  position: absolute;
+  inset: 0;
+  // taken hold of, the whole desk gives way a little, and springs back
+  transition: scale 0.6s var(--ease-out);
+
+  &[data-held] {
+    scale: 0.98;
+    transition-duration: 0.35s;
+  }
+
+  // out of sight under WORK, and still there: nothing is built or taken down while the word grows
+  &[data-under] {
+    opacity: 0;
+  }
+}
+
+// a layer of its own, flat: moving it draws nothing anew
+.thing {
+  position: absolute;
+  translate: -50% -50%; // the place of a card is its middle
+  will-change: transform;
+  pointer-events: none;
+}
+
+// a fingertip that shows once how the desk is moved
+.finger {
+  position: absolute;
+  top: 34%;
+  left: 50%;
+  width: 46px;
+  height: 46px;
+  margin: -23px;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 82%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 24%, transparent), 0 8px 18px -6px var(--shadow);
+  opacity: 0;
+  will-change: transform, opacity;
+  pointer-events: none;
+}

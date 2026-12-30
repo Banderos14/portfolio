@@ -1,5 +1,5 @@
 /** Every address of the site. The build writes a file for each (vite.config.ts), so that the server knows them too. */
-const KNOWN = /^\/(wish|works(\/\w+)?)?$/;
+const KNOWN = /^\/(wish|terms|works(\/\w+)?)?$/;
 
 /**
  * Before the page starts: an address of the old kind (/#/works) becomes the new one (/works), a slash at the end goes, and whatever

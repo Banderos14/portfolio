@@ -5,6 +5,7 @@ import { asset } from '@/data/projects';
 //   <name>-4k.av1.mp4, <name>-4k.hevc.mp4    3840x2160, 60 frames (only the films played `big`)
 //   <name>.av1.mp4, <name>.hevc.mp4          2560x1440, 60 frames
 //   <name>.mp4                               1920x1080, 60 frames, H.264: plays everywhere
+//   tall/<name>.hevc.mp4, tall/<name>.mp4    1110x1732 and 780x1218, 60 frames, for a phone (data/tall.ts); so is showreel-tall, 1080x1920
 // The shorter films about the sites are `lite`: only <name>.av1.mp4 and <name>.mp4.
 const CODECS = [
   ['av1', 'video/mp4; codecs="av01.0.13M.08"'],
@@ -26,6 +27,8 @@ const choose = async (name: string, big: boolean, lite: boolean): Promise<string
   const saves = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
   const points = Math.max(window.innerWidth, window.innerHeight) * window.devicePixelRatio;
   const files: string[] = [];
+  // the films of a phone: every iPhone plays the first file with its video chip, the second one plays everywhere
+  if (/tall/.test(name)) return (await easy(CODECS[1][1], 1080, 1920)) ? [`${name}.hevc.mp4`, `${name}.mp4`] : [`${name}.mp4`];
   if (!saves && window.innerWidth > 800) {
     const first = async (size: string, codecs: readonly (typeof CODECS)[number][], w: number, h: number) => {
       for (const [end, type] of codecs) if (await easy(type, w, h)) return void files.push(`${name}${size}.${end}.mp4`);

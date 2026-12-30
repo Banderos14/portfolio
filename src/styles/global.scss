@@ -32,10 +32,17 @@ html {
   &[data-ground='accent'] {
     background: var(--accent);
   }
+
+  // the fade is played by a layer of the page there (PageStage)
+  @media (hover: none) {
+    transition: none;
+  }
 }
 
 body {
   margin: 0;
+  // Safari paints the strips over and under the page, behind its own bars, in the colour of the body
+  background: inherit;
   color: var(--ink);
   font-family: var(--font-body);
   font-size: var(--fs-sm);
@@ -49,6 +56,11 @@ body {
 .app-root {
   background: var(--paper);
   isolation: isolate;
+
+  // Safari colours the strips behind its bars by what lies there; the ground (html) has the colour of the moment, this one would always be white
+  @media (hover: none) {
+    background: none;
+  }
 }
 
 h1,
@@ -70,6 +82,13 @@ h3 {
 a {
   color: inherit;
   text-decoration: none;
+}
+
+// every button answers a finger in its own way: Safari's grey flash over the whole of it is not wanted
+a,
+button,
+label {
+  -webkit-tap-highlight-color: transparent;
 }
 
 button {

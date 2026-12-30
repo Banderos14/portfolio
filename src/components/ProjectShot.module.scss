@@ -6,6 +6,19 @@
   position: relative;
   aspect-ratio: 16 / 9;
 
+  // the site as a phone shows it, in the phone (PhoneShell)
+  &[data-tall] {
+    aspect-ratio: 424 / 894;
+
+    &::before {
+      display: none;
+    }
+
+    .films[data-on] {
+      opacity: 1;
+    }
+  }
+
   // what is under the picture: flesh, a line of pith, and the rind outside
   &::before {
     content: '';
@@ -81,6 +94,11 @@
 
 :global([data-shot]:not([data-flying])):has(:focus-visible) .shot,
 :global([data-shot]):focus-visible .shot {
+  @include opened;
+}
+
+// no pointer: the card in the middle of the window (see useInMiddle)
+:global([data-shot]:not([data-flying])) .shot[data-looked] {
   @include opened;
 }
 

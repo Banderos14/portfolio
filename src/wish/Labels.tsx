@@ -1,6 +1,6 @@
 import { useMemo, useRef, type MutableRefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { BufferAttribute, DoubleSide, Euler, Group, MathUtils, Matrix4, Mesh, MeshStandardMaterial, PlaneGeometry, Quaternion, Vector3, type BufferGeometry, type Texture } from 'three';
+import { BufferAttribute, CanvasTexture, DoubleSide, Euler, Group, MathUtils, Matrix4, Mesh, MeshStandardMaterial, PlaneGeometry, Quaternion, Vector3, type BufferGeometry, type Texture } from 'three';
 import type { FruitId } from '@/theme/fruits';
 import type { FruitExport } from './FruitScene';
 import { CAN_Y1, canRadius, canTurn, easeInOut, easeOut, FLOOR, LAND, MAX_LABELS, PEEL, peelAt, rnd, seg, sstep, STICK, stickAt, T_HIT, T_STUCK, X_C } from './film';
@@ -151,6 +151,8 @@ export function Labels({ data, cut, tRef, fruit }: { fruit: FruitId; data: Fruit
     [cut, data],
   );
   const n = labels.length;
+  // A sheet of no size, there from the start: the film is got ready before a single sticker has been chosen, and the shader for their paper with it.
+  const spare = useMemo(() => ({ geometry: new PlaneGeometry(0, 0), mat: paper(new CanvasTexture(document.createElement('canvas')), 0) }), []);
 
   useFrame(() => {
     const t = tRef.current;
@@ -210,6 +212,7 @@ export function Labels({ data, cut, tRef, fruit }: { fruit: FruitId; data: Fruit
 
   return (
     <>
+      <mesh geometry={spare.geometry} material={spare.mat} visible={false} />
       {labels.map((l, k) => (
         <group key={k}>
           <group

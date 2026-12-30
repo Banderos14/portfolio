@@ -1,0 +1,47 @@
+// In the lower corner of the picture, and it stays there.
+.place {
+  position: absolute;
+  z-index: 1;
+  inset: 14px;
+  display: flex;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+.chip {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.label {
+  display: grid;
+  align-items: center;
+  height: 32px;
+  padding: 0 11px;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  font-size: var(--fs-btn);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.sign {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  background: var(--accent);
+}
+
+// on the drawn phone: in the middle, clear of its round corners and of the line at its foot
+:global([data-phone]) .place {
+  bottom: calc(var(--phone-w) * 0.085);
+  justify-content: center;
+}

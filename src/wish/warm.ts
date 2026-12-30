@@ -1,15 +1,15 @@
 import type { FruitId } from '@/theme/fruits';
+import { quickLine, setQuickLine } from './quiet';
 
 // Everything the Wish page needs before it can show a fruit: its code (three.js and the scene) and the fruit's model.
 // It is warmed while the visitor is still on another page, or while the juice covers the screen, so Wish opens ready.
 
 let code: Promise<typeof import('@/wish/FruitScene')> | null = null;
-let quick = false; // the code came in at once: this is a good line
 function loadCode() {
   if (code) return code;
   const from = performance.now();
   code = Promise.all([import('@/pages/Wish'), import('@/wish/FruitScene')]).then(([, scene]) => {
-    quick = performance.now() - from < 900;
+    setQuickLine(performance.now() - from < 900);
     return scene;
   });
   // a failed download may be tried again
@@ -34,14 +34,13 @@ export function expectWish(fruit: FruitId) {
   else setTimeout(start, 200);
 }
 
-/** `onProgress` gets 0..1: the code, then the model by its bytes, then the stickers. */
-export function warmWish(fruit: FruitId, onProgress: (done: number) => void = () => undefined): Promise<unknown> {
-  onProgress(0.04);
+/** The code, the model and the stickers. */
+export function warmWish(fruit: FruitId): Promise<unknown> {
   const code = loadCode();
   // On a good line the film behind the button is fetched beside the fruit; on a slow one the fruit goes first, and the film comes after it (Wish.tsx).
   void code
     .then(async () => {
-      if (!quick) return;
+      if (!quickLine()) return;
       const [film, { Cache }] = await Promise.all([import('@/wish/JuiceScene'), import('three')]);
       Cache.enabled = true;
       film.preloadJuice(fruit);
@@ -50,13 +49,10 @@ export function warmWish(fruit: FruitId, onProgress: (done: number) => void = ()
   let model = models.get(fruit);
   if (!model) {
     model = code.then(async (scene) => {
-      onProgress(0.35);
       const [{ modelUrl }, { Cache, FileLoader }] = await Promise.all([import('@/wish/fruits/build'), import('three')]);
       // three's own cache keeps the downloaded bytes, so the scene's loader reuses them: one request, not two
       Cache.enabled = true;
-      await new FileLoader().setResponseType('arraybuffer').loadAsync(modelUrl(fruit), (e) => {
-        if (e.total) onProgress(0.35 + 0.45 * Math.min(1, e.loaded / e.total));
-      });
+      await new FileLoader().setResponseType('arraybuffer').loadAsync(modelUrl(fruit));
       scene.preloadFruitModels([fruit]);
     });
     models.set(fruit, model);
@@ -64,7 +60,7 @@ export function warmWish(fruit: FruitId, onProgress: (done: number) => void = ()
     model.catch(() => models.delete(fruit));
   }
   const stickers = import('@/wish/stickers').then((m) => m.loadAllStickerTextures());
-  return Promise.all([code, model.then(() => onProgress(0.8)), stickers]).then(() => onProgress(0.9));
+  return Promise.all([code, model, stickers]);
 }
 
 // Asking App to build the Wish page, hidden, while the loading bar is still on screen.

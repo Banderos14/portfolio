@@ -25,6 +25,19 @@
   margin-right: 0.24em;
 }
 
+// under a finger the ground fades by itself (PageStage), and these words with it
+@media (hover: none) {
+  .mask {
+    transition: color 0.2s linear; // while the ground goes through its middle grey: any longer, and they would sink into it
+  }
+}
+
+@media (max-width: 700px) {
+  .cases {
+    padding-bottom: 40px;
+  }
+}
+
 // A computer: measured on the reference, the same on every window from 1200px up.
 @media (min-width: 1200px) {
   .cases {

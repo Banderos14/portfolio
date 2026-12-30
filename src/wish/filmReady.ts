@@ -16,3 +16,11 @@ const filmOf = (fruit: FruitId) => {
 };
 export const filmReady = (fruit: FruitId) => filmOf(fruit).done;
 export const signalFilmReady = (fruit: FruitId) => filmOf(fruit).signal();
+
+// On a phone the other two fruits are made ready there as well (FruitScene): a phone is touched the moment the page is seen, and sending their skins to
+// the graphics card then would hold up the first sticker.
+let signalOthers: () => void = () => undefined;
+export const othersReady = new Promise<void>((r) => {
+  signalOthers = r;
+});
+export const signalOthersReady = () => signalOthers();

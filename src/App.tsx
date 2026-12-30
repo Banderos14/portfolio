@@ -6,6 +6,7 @@ import { Failed } from '@/components/Failed';
 import { Guard } from '@/components/Guard';
 import { Header } from '@/components/Header';
 import { centre, JuiceProvider, type Passed } from '@/components/Juice';
+import { answerPresses } from '@/components/press';
 import { Preloader } from '@/components/Preloader';
 import { ReadyProvider, useReady } from '@/components/Ready';
 import { LangProvider, useT } from '@/i18n';
@@ -17,6 +18,7 @@ import Home from '@/pages/Home';
 // Three.js is only needed on the Wish page, so it loads on demand.
 const Works = lazy(() => import('@/pages/Works'));
 const Wish = lazy(() => import('@/pages/Wish'));
+const Terms = lazy(() => import('@/pages/Terms'));
 
 /**
  * The pages share one window scroll, so each visit's place is remembered here: a new page opens at its top, Back and Forward
@@ -67,7 +69,7 @@ function useArrival() {
   const { projects } = useContent();
   useEffect(() => {
     const project = projects.find((p) => pathname === `/works/${p.slug}`);
-    const name = project?.title ?? (pathname.startsWith('/works') ? t('sec.work') : pathname === '/wish' ? t('wish.title') : null);
+    const name = project?.title ?? (pathname.startsWith('/works') ? t('sec.work') : pathname === '/wish' ? t('wish.title') : pathname === '/terms' ? t('terms.title') : null);
     document.title = name ? `${name} · Anton Shyshenko` : t('meta.title');
   }, [pathname, projects, t]);
 }
@@ -77,10 +79,12 @@ function useArrival() {
  * display and not a rebuild of the whole page under the juice. Wish is built hidden once its model is in.
  */
 function Pages() {
+  useEffect(answerPresses, []);
   const { pathname } = useLocation();
   useArrival();
   const onWorks = pathname.startsWith('/works');
   const onWish = pathname === '/wish';
+  const onTerms = pathname === '/terms';
   // Work is built once, a moment after the page opens (or when first visited), and then only shown and hidden. On a slow line it does not
   // take anything from the first screen.
   const opened = useReady().ready;
@@ -104,7 +108,7 @@ function Pages() {
   const hide = (hidden: boolean) => (hidden ? { style: { display: 'none' }, 'aria-hidden': true } : {});
   return (
     <>
-      <div {...hide(onWorks || onWish)}>
+      <div {...hide(onWorks || onWish || onTerms)}>
         <Home />
       </div>
       {worksBuilt && (
@@ -115,6 +119,13 @@ function Pages() {
             </Suspense>
           </Guard>
         </div>
+      )}
+      {onTerms && (
+        <Guard fallback={<Failed text="failed.page" />} resetKey={pathname}>
+          <Suspense fallback={null}>
+            <Terms />
+          </Suspense>
+        </Guard>
       )}
       {wishBuilt && (
         <div {...(onWish ? {} : { style: { position: 'fixed', inset: 0, visibility: 'hidden', pointerEvents: 'none' } as const, 'aria-hidden': true })}>

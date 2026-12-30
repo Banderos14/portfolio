@@ -200,6 +200,25 @@
   animation-play-state: paused;
 }
 
+@media (max-width: 700px) {
+  .ask {
+    padding: 69px var(--pad) 68px;
+  }
+
+  .inner {
+    gap: 24px;
+  }
+
+  .title {
+    line-height: 0.98;
+  }
+
+  .lede {
+    margin-bottom: 8px;
+    font-size: var(--fs-sm);
+  }
+}
+
 // A computer: measured on the reference, the same on every window from 1200px up.
 @media (min-width: 1200px) {
   // the question has a whole screen of its own and stands in the middle of it

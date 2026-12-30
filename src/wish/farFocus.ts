@@ -1,5 +1,6 @@
 import {
   HalfFloatType,
+  Matrix4,
   Mesh,
   OrthographicCamera,
   PlaneGeometry,
@@ -18,8 +19,10 @@ import {
 
 const NEAR_LAYER = 0;
 const FAR_LAYER = 1;
-const LINES = 900; // always as many, whatever the screen, so the softness is the same on all of them
-const SOFT = 0.8; // step of the blur, in its own pixels
+// a phone's screen shows no more of it than this, and its graphics card has less to do
+const PHONE = window.matchMedia('(hover: none) and (max-width: 700px)').matches;
+const LINES = PHONE ? 600 : 900; // always as many, whatever the screen, so the softness is the same on all of them
+const SOFT = (0.8 * LINES) / 900; // step of the blur, in its own pixels
 
 const FLAT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 
@@ -52,9 +55,12 @@ export function createFarFocus() {
   const screen = new Scene();
   screen.add(quad);
   const eye = new OrthographicCamera();
-  const a = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 });
+  const a = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: PHONE ? 2 : 4 });
   const b = new WebGLRenderTarget(1, 1, { type: HalfFloatType, depthBuffer: false });
   const size = new Vector2();
+  // where the wall was last painted from
+  const last = { place: new Matrix4(), lens: new Matrix4(), good: false };
+  const same = (a: Matrix4, b: Matrix4) => a.elements.every((v, i) => Math.abs(v - b.elements[i]) < 2e-5);
 
   const pass = (gl: WebGLRenderer, from: WebGLRenderTarget, to: WebGLRenderTarget, x: number, y: number) => {
     blur.uniforms.map.value = from.texture;
@@ -88,13 +94,17 @@ export function createFarFocus() {
       await Promise.all(jobs);
     },
 
-    /** One picture of the film. `probe` draws a single pixel of it, only to have everything sent to the graphics card. */
-    paint(gl: WebGLRenderer, scene: Scene, camera: Camera, probe = false) {
+    /**
+     * One picture of the film. `probe` draws a single pixel of it, only to have everything sent to the graphics card. `settled`: the wall itself does
+     * not change, so while the camera stands still too, the soft picture of it is kept and only what stands in front is painted anew.
+     */
+    paint(gl: WebGLRenderer, scene: Scene, camera: Camera, { probe = false, settled = false } = {}) {
       gl.getDrawingBufferSize(size);
       const w = Math.max(1, Math.round((size.x * LINES) / Math.max(1, size.y)));
       if (a.width !== w || a.height !== LINES) {
         a.setSize(w, LINES);
         b.setSize(w, LINES);
+        last.good = false;
       }
       a.scissorTest = b.scissorTest = probe;
       if (probe) {
@@ -102,12 +112,18 @@ export function createFarFocus() {
         b.scissor.set(0, 0, 1, 1);
       }
 
-      camera.layers.set(FAR_LAYER);
-      gl.setRenderTarget(a);
-      gl.render(scene, camera);
-      quad.material = blur;
-      pass(gl, a, b, SOFT / w, 0);
-      pass(gl, b, a, 0, SOFT / LINES);
+      camera.updateMatrixWorld();
+      if (!settled || !last.good || !same(last.place, camera.matrixWorld) || !same(last.lens, camera.projectionMatrix)) {
+        camera.layers.set(FAR_LAYER);
+        gl.setRenderTarget(a);
+        gl.render(scene, camera);
+        quad.material = blur;
+        pass(gl, a, b, SOFT / w, 0);
+        pass(gl, b, a, 0, SOFT / LINES);
+        last.place.copy(camera.matrixWorld);
+        last.lens.copy(camera.projectionMatrix);
+        last.good = settled;
+      }
 
       gl.setRenderTarget(null);
       quad.material = show;

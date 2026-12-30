@@ -1,22 +1,46 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
 import { asset } from '@/data/projects';
-import { REEL_CHAPTERS } from '@/data/reel';
+import { REEL_CHAPTERS, REEL_CHAPTERS_TALL } from '@/data/reel';
 import { useT } from '@/i18n';
 import { useContent } from '@/i18n/content';
 import { wantsCalm } from './calm';
 import { Film } from './Film';
 import { useReady } from './Ready';
+import { usePhone, useTouch } from './screens';
 import { useMedia } from './useMedia';
 import { WORK_ADVANCE, WORK_CAP, WORK_PATH, WORK_STEM } from './workOutline';
 import styles from './Reel.module.scss';
 
 const SHOWREEL = '/video/showreel';
-// cut for a phone held upright: the same shots, each site across the width
+// for a tablet held upright: the same shots, each site across the width
 const SHOWREEL_SMALL = '/video/showreel-sm';
+// for a phone: the sites as a phone shows them, each over the whole screen
+const SHOWREEL_TALL = '/video/showreel-tall';
 // Zoom into the stem of the R: the word keeps growing until its letter body fills the screen.
 // The video is full screen at 88% of the scroll, and the page lets go right after: it never stands on a finished picture.
 const ZOOM_END = 1;
+// a phone: how much larger the word is on each next sheet
+const STEP = 1.6;
+// There the block comes up with the word whole in the middle of it and nothing moving but the page. Once it stands, the word grows over GROWS of the way,
+// and the screen goes right into the stem of the R until there is nothing but the film.
+const GROWS = 0.74;
+const SOFT = 0.22; // of that way at either end: the word sets out and arrives gently, and in between it grows by the same share with every point of the page
+/** 0 to 1, gathering speed over `SOFT`, even after that, and slowing down over the last `SOFT`. */
+const evenly = (u: number) => {
+  const top = 1 / (1 - SOFT);
+  if (u < SOFT) return (top * u * u) / (2 * SOFT);
+  if (u > 1 - SOFT) return 1 - (top * (1 - u) * (1 - u)) / (2 * SOFT);
+  return top * (u - SOFT / 2);
+};
+// A finger moves the page in jerks. The word follows it as something with a weight would, on a spring that never swings over: a flick is played as one
+// movement. It never trails by more than the rest of the way after the zoom, so it is always through before the film leaves.
+const WEIGHT = 90; // ms
+// of each sheet's time, the last part in which the next one comes up over it: their edges are not equally sharp, and a cut from one to the other is seen
+const BLEND = 0.35;
+// The film has white pictures too, and a word cut out of white paper is not to be read on them: so it is darkened while the word is still a word.
+const DIMMED = 0.6;
+const CLEARS = 0.5;
 
 /**
  * Pinned reel. A huge "WORK" is a window onto the project video. As you scroll the word grows towards the stem of
@@ -24,22 +48,28 @@ const ZOOM_END = 1;
  */
 export function Reel() {
   const t = useT();
-  const small = useMedia('(max-width: 800px)');
+  const phone = usePhone();
+  const touch = useTouch();
+  const upright = useMedia('(max-width: 800px), (hover: none) and (max-width: 1100px) and (orientation: portrait)');
+  const chapters = phone ? REEL_CHAPTERS_TALL : REEL_CHAPTERS;
+  const [film, poster] = phone ? [SHOWREEL_TALL, 'showreel-poster-tall'] : upright ? [SHOWREEL_SMALL, 'showreel-poster-sm'] : [SHOWREEL, 'showreel-poster'];
   // its first picture is fetched once the opening is over, behind what is seen first
   const opened = useReady().ready;
   const ref = useRef<HTMLDivElement>(null);
   const zoomRef = useRef<SVGGElement>(null);
   const wordRef = useRef<SVGPathElement>(null);
   const sheet = useRef<SVGRectElement>(null);
+  const stack = useRef<HTMLDivElement>(null);
+  const dim = useRef<HTMLDivElement>(null);
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] });
   const videoRef = useRef<HTMLVideoElement>(null);
   const { projects } = useContent();
   // whose site is on the screen: the caption changes on the very cut
-  const [slug, setSlug] = useState(REEL_CHAPTERS[0][1]);
+  const [slug, setSlug] = useState(chapters[0][1]);
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
-    const tell = () => setSlug((REEL_CHAPTERS.filter(([from]) => v.currentTime >= from - 0.01).pop() ?? REEL_CHAPTERS[0])[1]);
+    const tell = () => setSlug((chapters.filter(([from]) => v.currentTime >= from - 0.01).pop() ?? chapters[0])[1]);
     if (!('requestVideoFrameCallback' in v)) {
       (v as HTMLVideoElement).addEventListener('timeupdate', tell);
       return () => (v as HTMLVideoElement).removeEventListener('timeupdate', tell);
@@ -51,7 +81,7 @@ export function Reel() {
     };
     id = v.requestVideoFrameCallback(next);
     return () => v.cancelVideoFrameCallback(id);
-  }, []);
+  }, [chapters]);
 
   // The film never runs behind the first screen. The first scroll fetches it, and it starts from its beginning when the word WORK, which
   // stands in the middle of the pinned screen, comes up over the lower edge of the window.
@@ -61,31 +91,90 @@ export function Reel() {
     if (!v || !box || wantsCalm()) return;
     const fetchIt = () => (v.preload = 'auto');
     window.addEventListener('scroll', fetchIt, { passive: true, once: true });
-    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? void v.play().catch(() => undefined) : v.pause()), { rootMargin: '-1px 0px -40% 0px' });
+    // (a phone starts it as soon as the word looks in: getting a film going costs it a few frames, and they must not be those of the zoom)
+    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? void v.play().catch(() => undefined) : v.pause()), { rootMargin: touch ? '-1px 0px -4% 0px' : '-1px 0px -40% 0px' });
     io.observe(box);
     return () => {
       io.disconnect();
       window.removeEventListener('scroll', fetchIt);
     };
-  }, []);
+  }, [touch]);
 
   useEffect(() => {
     // Geometry of the word in screen pixels: where the outline sits and where the R's stem is (the point to dive into).
-    let g = { r: 0.17, x0: 0, base: 0, cx: 0, cy: 0, max: 40 };
+    const paper = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim() || 'white';
+    let g = { r: 0.17, x0: 0, base: 0, cx: 0, cy: 0, mid: 0, max: 40 };
+    const word = new Path2D(WORK_PATH);
+    let sheets: HTMLCanvasElement[] = [];
+    let shown = -1;
+    let size = '';
+    // the header stands on the film: its name turns light (Header)
+    let under = false;
+    const tell = () => document.documentElement.toggleAttribute('data-film', !!stack.current && under && shown < 0);
     const apply = (v: number) => {
-      const zoom = zoomRef.current;
-      if (!zoom) return;
       // The stem reaches every screen edge at 88% of the zoom range, so the sheet is gone before the range ends.
-      const k = Math.min(Math.max(v / (ZOOM_END * 0.88), 0), 1);
+      const way = Math.min(Math.max(v / (touch ? GROWS : ZOOM_END * 0.88), 0), 1);
+      const k = touch ? evenly(way) : way;
       const s = Math.exp(k * Math.log(g.max));
-      zoom.setAttribute('transform', `translate(${g.cx} ${g.cy}) scale(${s}) translate(${-g.cx} ${-g.cy})`);
+      if (dim.current) dim.current.style.opacity = String(DIMMED * (1 - Math.min(Math.max(v / CLEARS, 0), 1)));
+      zoomRef.current?.setAttribute('transform', `translate(${g.cx} ${g.cy}) scale(${s}) translate(${-g.cx} ${-g.cy})`);
       if (sheet.current) sheet.current.style.display = k >= 1 ? 'none' : '';
+      // a phone: the sheet drawn for the nearest smaller size of the word, only enlarged from there, and over it, in time, the next one
+      const step = Math.log(s) / Math.log(STEP) + 1e-6;
+      const on = k >= 1 ? -1 : Math.min(sheets.length - 1, Math.floor(step));
+      const over = on < 0 || on + 1 >= sheets.length ? 0 : Math.max(0, (step - on - (1 - BLEND)) / BLEND);
+      // the stem is brought to the middle of the screen on the way in, as if one walked up to it
+      const aside = touch ? (g.mid - g.cx) * ((1 - 1 / s) / (1 - 1 / g.max)) : 0;
+      const lay = (n: number, opacity: number) => {
+        const sheetOf = sheets[n];
+        if (!sheetOf) return;
+        if (opacity) sheetOf.style.transform = `translate3d(${aside.toFixed(2)}px, 0, 0) scale(${(s / STEP ** n).toFixed(5)})`;
+        sheetOf.style.opacity = String(opacity);
+      };
+      if (on >= 0) {
+        lay(on, 1);
+        lay(on + 1, over);
+      }
+      if (on === shown) return;
+      sheets.forEach((_, n) => (on < 0 || n < on || n > on + 1) && lay(n, 0));
+      shown = on;
+      tell();
+    };
+    /** The sheet with the word cut out of it, for each size of the word once: scrolling then draws nothing, it only moves what is there. */
+    const draw = (vw: number, vh: number) => {
+      const box = stack.current;
+      if (!box) return;
+      const dpr = window.devicePixelRatio || 1;
+      sheets = Array.from({ length: Math.ceil(Math.log(g.max) / Math.log(STEP)) }, (_, i) => {
+        const c = document.createElement('canvas');
+        // the first one is looked at while it stands still
+        const d = i ? Math.min(dpr, 2) : dpr;
+        c.width = Math.round(vw * d);
+        c.height = Math.round(vh * d);
+        c.className = styles.leaf;
+        c.style.transformOrigin = `${g.cx}px ${g.cy}px`;
+        c.style.opacity = '0';
+        const pen = c.getContext('2d');
+        if (!pen) return c;
+        pen.fillStyle = paper;
+        pen.fillRect(0, 0, c.width, c.height);
+        pen.globalCompositeOperation = 'destination-out';
+        pen.scale(c.width / vw, c.height / vh);
+        pen.translate(g.cx, g.cy);
+        pen.scale(STEP ** i, STEP ** i);
+        pen.translate(g.x0 - g.cx, g.base - g.cy);
+        pen.scale(g.r, g.r);
+        pen.fill(word, 'evenodd');
+        return c;
+      });
+      shown = -1;
+      box.replaceChildren(...sheets);
     };
     const measure = () => {
-      const svg = sheet.current?.ownerSVGElement;
-      if (!svg) return;
-      const vw = svg.clientWidth;
-      const vh = svg.clientHeight;
+      const cover = stack.current ?? sheet.current?.ownerSVGElement;
+      if (!cover) return;
+      const vw = cover.clientWidth;
+      const vh = cover.clientHeight;
       // hidden behind another page it has no size: measured then, the word would be thrown into the corner
       if (!vw || !vh) return;
       // The same size the stylesheet gives the word: --fs-reel-word, resolved through a probe so the unit stays in one place.
@@ -100,20 +189,59 @@ export function Reel() {
       const cx = x0 + ((WORK_STEM.from + WORK_STEM.to) / 2) * r;
       const cy = base - WORK_CAP * r * 0.5;
       const half = ((WORK_STEM.to - WORK_STEM.from) / 2) * r;
-      g = { r, x0, base, cx, cy, max: (1.06 * Math.max(cx, vw - cx)) / half };
+      g = { r, x0, base, cx, cy, mid: vw / 2, max: (1.06 * (touch ? vw / 2 : Math.max(cx, vw - cx))) / half };
+      if (size !== `${vw}x${vh}`) draw(vw, vh);
+      size = `${vw}x${vh}`;
       wordRef.current?.setAttribute('transform', `translate(${x0} ${base}) scale(${r})`);
       apply(p.get());
     };
     measure();
     // also tells when the page comes back from behind another one
     const box = new ResizeObserver(measure);
-    if (sheet.current?.ownerSVGElement) box.observe(sheet.current.ownerSVGElement);
-    const off = p.on('change', apply);
+    const cover = stack.current ?? sheet.current?.ownerSVGElement;
+    if (cover) box.observe(cover);
+    let raf = 0;
+    let at = p.get();
+    let last = 0;
+    let speed = 0;
+    const follow = (now: number) => {
+      let dt = Math.min(now - last, 50);
+      last = now;
+      const to = p.get();
+      // in small steps, so that a frame that came late does not change the way it moves
+      for (; dt > 0; dt -= 4) {
+        const h = Math.min(dt, 4);
+        speed += ((to - at) / (WEIGHT * WEIGHT) - (2 * speed) / WEIGHT) * h;
+        at += speed * h;
+      }
+      if (to - at > 1 - GROWS) at = to - (1 - GROWS);
+      const done = Math.abs(to - at) < 0.0002 && Math.abs(speed) < 0.000004;
+      if (done) {
+        at = to;
+        speed = 0;
+      }
+      apply(at);
+      raf = done ? 0 : requestAnimationFrame(follow);
+    };
+    const off = p.on('change', (v) => {
+      if (!touch) return apply(v);
+      if (raf) return;
+      last = performance.now();
+      raf = requestAnimationFrame(follow);
+    });
+    const top = new IntersectionObserver((all) => {
+      under = all[all.length - 1].isIntersecting;
+      tell();
+    }, { rootMargin: '-36px 0px -90% 0px' });
+    if (ref.current) top.observe(ref.current);
     return () => {
       box.disconnect();
+      top.disconnect();
       off();
+      cancelAnimationFrame(raf);
+      document.documentElement.removeAttribute('data-film');
     };
-  }, [p]);
+  }, [p, touch]);
 
   const scale = useTransform(p, [0, ZOOM_END], [1.05, 1]);
   const capOpacity = useTransform(p, [0.78, 0.94], [0, 1]);
@@ -122,16 +250,18 @@ export function Reel() {
     <div ref={ref} className={styles.reel} data-reel>
       <div className={styles.pin}>
         <div className={styles.media}>
-          <motion.div className={styles.stack} style={{ scale }}>
-            <Film ref={videoRef} name={small ? SHOWREEL_SMALL : SHOWREEL} big className={styles.media2} preload="none" poster={opened ? asset(small ? '/img/shots/showreel-poster-sm.jpg' : '/img/shots/showreel-poster.jpg') : undefined} />
+          <motion.div className={styles.stack} style={touch ? undefined : { scale }}>
+            <Film ref={videoRef} name={film} big className={styles.media2} preload="none" poster={opened ? asset(`/img/shots/${poster}.jpg`) : undefined} />
           </motion.div>
+          {touch && <div ref={dim} className={styles.dim} />}
           <motion.p className={styles.caption} style={{ opacity: capOpacity }}>
             {projects.find((p) => p.slug === slug)?.title}
           </motion.p>
         </div>
 
-        {/* White sheet with the word cut out of it: the video shows through the letters. */}
-        <svg className={styles.cover} aria-hidden="true">
+        {/* White sheet with the word cut out of it: the video shows through the letters. A phone's browser draws a mask anew for the whole screen in
+            every frame, on the processor; there the same sheet lies ready in a few sizes (draw). */}
+        {touch ? <div ref={stack} className={styles.cover} aria-hidden="true" /> : <svg className={styles.cover} aria-hidden="true">
           <defs>
             <mask id="reel-word" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
               <rect width="100%" height="100%" fill="#fff" />
@@ -141,7 +271,7 @@ export function Reel() {
             </mask>
           </defs>
           <rect ref={sheet} className={styles.sheet} width="100%" height="100%" mask="url(#reel-word)" />
-        </svg>
+        </svg>}
         <h2 className="sr-only">{t('reel.selected')}</h2>
       </div>
     </div>

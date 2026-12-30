@@ -58,8 +58,10 @@ export function Gallery({ project, all }: { project: Project; all: boolean }) {
       document.documentElement.style.paddingRight = '';
     };
   }, [open]);
-  if (!items.length) return null;
   const go = (by: number) => setAt((n) => ((n ?? 0) + by + items.length) % items.length);
+  // a finger turns the pictures over as in any album
+  const from = useRef<{ x: number; y: number } | null>(null);
+  if (!items.length) return null;
   const item = at === null ? null : items[at];
   return (
     <section className={styles.gallery} aria-labelledby={`gallery-${project.slug}`}>
@@ -107,7 +109,19 @@ export function Gallery({ project, all }: { project: Project; all: boolean }) {
             if (e.key === 'ArrowLeft') go(-1);
           }}
         >
-          <figure className={styles.figure} data-kind={item.kind}>
+          <figure
+            className={styles.figure}
+            data-kind={item.kind}
+            onTouchStart={(e) => (from.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null)}
+            onTouchEnd={(e) => {
+              const start = from.current;
+              from.current = null;
+              // (on the film a finger pulls its own time bar)
+              if (!start || item.kind === 'film') return;
+              const x = e.changedTouches[0].clientX - start.x;
+              if (Math.abs(x) > 44 && Math.abs(x) > 1.5 * Math.abs(e.changedTouches[0].clientY - start.y)) go(x < 0 ? 1 : -1);
+            }}
+          >
             {item.kind === 'film' ? (
               <Film key={item.src} name={project.film as string} lite={!project.filmFull} big autoPlay controls loop={false} poster={asset(item.src)} aria-label={item.caption} />
             ) : (

@@ -48,6 +48,19 @@
   background: var(--dark-2);
   will-change: transform;
 
+  // on a phone: the site as a phone shows it
+  &[data-whole] {
+    width: var(--phone-w);
+    margin-inline: auto;
+    overflow: visible;
+    aspect-ratio: 424 / 894;
+    background: none;
+
+    &::after {
+      display: none;
+    }
+  }
+
   // room for a phone or a tablet standing upright, but never more than the window has under its header
   &[data-device='phone'],
   &[data-device='tablet'] {
@@ -329,6 +342,51 @@
     content: '';
     position: absolute;
     inset: -13px;
+  }
+}
+
+// it comes up once the picture is out of its way
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+// a phone, measured on the reference
+@media (max-width: 700px) {
+  .close {
+    animation: arrive 0.4s linear 0.5s backwards;
+  }
+
+  .title {
+    font-size: var(--fs-xl);
+  }
+
+  .grid:not([hidden]) {
+    gap: 64px;
+  }
+
+  .slot:has([data-phone]) {
+    justify-self: center;
+    width: var(--phone-w);
+
+    .hit,
+    .empty {
+      border-radius: calc(var(--phone-w) * 0.167);
+    }
+  }
+
+  .name {
+    margin-top: 24px;
+    font-size: var(--fs-project);
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .line {
+    margin-top: 12px;
+    font-size: var(--fs-sm);
+    line-height: 1.5;
   }
 }
 

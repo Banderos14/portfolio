@@ -3,10 +3,11 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/
 import { useLocation } from 'react-router-dom';
 import { fruits } from '@/theme/fruits';
 import { useFruit } from '@/theme/FruitContext';
-import { LANGS, useLang, type Lang } from '@/i18n';
+import { LANGS, useLang, useT, type Lang } from '@/i18n';
 import { CurrentFruit, FruitIcon } from './FruitIcon';
 import { expectWish } from '@/wish/warm';
 import { useNav } from './Juice';
+import { usePhone, useTouch } from './screens';
 import { useMedia } from './useMedia';
 import { WipeButton } from './WipeButton';
 import styles from './Header.module.scss';
@@ -66,12 +67,24 @@ const Filled = ({ children }: { children: ReactNode }) => (
   </>
 );
 
+const UNFOLDS = {
+  initial: { width: 0, opacity: 0 },
+  animate: { width: 'auto', opacity: 1, transition: { width: { duration: 0.8, ease: PANEL_EASE }, opacity: { duration: 0.6, delay: 0.1 } } },
+  exit: { width: 0, opacity: 0, transition: { width: { duration: 0.7, ease: PANEL_EASE }, opacity: { duration: 0.45 } } },
+};
+// Under a finger the choices come out from behind the button in one movement, whole, moved by the graphics card alone.
+const COMES_OUT = {
+  shut: { transform: 'translateX(101%)', transition: { duration: 0.28, ease: PANEL_EASE } },
+  open: { transform: 'translateX(0%)', transition: { duration: 0.46, ease: [0.22, 1, 0.36, 1] } },
+};
+
 /**
  * A square in the header with more choices folded away to its left: hover, a tap or the keyboard slides them out; choosing one,
  * Esc or a click anywhere else folds them back.
  */
 function SlideMenu({ id, label, trigger, plain, children }: { id: string; label: string; trigger: ReactNode; plain?: boolean; children: (close: () => void) => ReactNode }) {
   const [open, setOpen] = useState(false);
+  const touch = useTouch();
   const box = useRef<HTMLDivElement>(null);
   const close = () => setOpen(false);
 
@@ -106,11 +119,11 @@ function SlideMenu({ id, label, trigger, plain, children }: { id: string; label:
             className={styles.slide}
             role="group"
             aria-label={label}
-            initial={{ width: 0, opacity: 0 }}
-            animate={{ width: 'auto', opacity: 1, transition: { width: { duration: 0.8, ease: PANEL_EASE }, opacity: { duration: 0.6, delay: 0.1 } } }}
-            exit={{ width: 0, opacity: 0, transition: { width: { duration: 0.7, ease: PANEL_EASE }, opacity: { duration: 0.45 } } }}
+            {...(touch ? { initial: 'shut', animate: 'open', exit: 'shut' } : UNFOLDS)}
           >
-            <div className={styles.slideInner}>{children(close)}</div>
+            <motion.div className={styles.slideInner} variants={touch ? COMES_OUT : undefined}>
+              {children(close)}
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -189,6 +202,103 @@ export function LangSwitch() {
   );
 }
 
+/**
+ * The menu of a phone: one word in the corner, and behind it, in a panel under the header, everything that stands in a row on a wide screen,
+ * each choice as wide as a thumb needs. A choice, a tap outside it or Escape folds it away.
+ */
+function PhoneMenu({ onWork, onTerms }: { onWork: boolean; onTerms: boolean }) {
+  const nav = useNav();
+  const { t } = useLang();
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('pointerdown', away);
+    window.addEventListener('keydown', key);
+    return () => {
+      document.removeEventListener('pointerdown', away);
+      window.removeEventListener('keydown', key);
+    };
+  }, [open]);
+  const lead = (go: () => void) => () => {
+    setOpen(false);
+    go();
+  };
+  return (
+    <div ref={box} className={styles.phoneMenu}>
+      <div className={styles.switch} data-open={open || undefined}>
+        <button type="button" className={`${styles.trigger} ${styles.plain} ${styles.word2}`} aria-expanded={open} aria-controls="phone-menu" onClick={() => setOpen((v) => !v)}>
+          <Filled>
+            <span className={styles.turn} data-open={open || undefined}>
+              <span aria-hidden={open || undefined}>{t('nav.menu')}</span>
+              <span aria-hidden={!open || undefined}>{t('works.close')}</span>
+            </span>
+          </Filled>
+        </button>
+      </div>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.nav
+            id="phone-menu"
+            className={styles.sheet}
+            aria-label={t('nav.primary')}
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ type: 'spring', bounce: 0, duration: 0.5 }}
+          >
+            {(onWork || onTerms) && <WipeButton onClick={lead(() => nav.to('/'))}>{t('nav.home')}</WipeButton>}
+            {!onWork && <WipeButton onClick={lead(() => nav.to('/works'))}>{t('nav.work')}</WipeButton>}
+            <WipeButton onClick={lead(() => nav.section('services'))}>{t('sec.services')}</WipeButton>
+            <WipeButton onClick={lead(() => nav.section('about'))}>{t('sec.about')}</WipeButton>
+            <WipeButton onClick={lead(() => nav.section('ask'))}>{t('nav.ask')}</WipeButton>
+            <WipeButton arrow onClick={lead(() => nav.section('contact'))}>
+              {t('nav.start')}
+            </WipeButton>
+            <LangSwitch />
+          </motion.nav>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+const LOST_MS = 10000; // nobody has touched the Wish page for so long: perhaps the way back is being looked for
+const SAID_MS = 6000;
+
+/** The mark is the way back from the Wish page. To someone who has stopped, it says so: an arrow and a word slide out from behind it, and in again. */
+function BackHint() {
+  const t = useT();
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    let timer = 0;
+    const wait = () => {
+      window.clearTimeout(timer);
+      setOn(false);
+      timer = window.setTimeout(() => {
+        setOn(true);
+        timer = window.setTimeout(wait, SAID_MS);
+      }, LOST_MS);
+    };
+    wait();
+    window.addEventListener('pointerdown', wait, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('pointerdown', wait);
+    };
+  }, []);
+  return (
+    <span className={styles.back} data-on={on || undefined} aria-hidden="true">
+      <span>
+        <HomeArrow />
+        {t('nav.back')}
+      </span>
+    </span>
+  );
+}
+
 const HomeArrow = () => (
   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M19 12H5M11 6l-6 6 6 6" />
@@ -203,11 +313,13 @@ export function Header() {
   const { scrollY } = useScroll();
   const [scrolled, setScrolled] = useState(false);
   // between a phone and a laptop the full name does not fit beside the menu in every language
-  const narrow = useMedia('(max-width: 1060px)');
-  const phone = useMedia('(max-width: 700px)');
+  // (on a phone the menu is one word, and the name has room again)
+  const narrow = useMedia('(max-width: 339px), (min-width: 701px) and (max-width: 1060px)');
+  const phone = usePhone();
   const lastY = useRef(0);
   const onWish = pathname === '/wish';
   const onWork = pathname.startsWith('/works');
+  const onTerms = pathname === '/terms';
 
   useMotionValueEvent(scrollY, 'change', (v) => {
     // two thresholds, so a page resting near one of them does not type and delete the name in turn
@@ -216,7 +328,7 @@ export function Header() {
     const before = lastY.current;
     if (Math.abs(v - before) < 4) return;
     lastY.current = v;
-    document.documentElement.toggleAttribute('data-chrome-hidden', !onWish && v > before && v > 240);
+    document.documentElement.toggleAttribute('data-chrome-hidden', !onWish && !phone && v > before && v > 240);
   });
   useEffect(() => {
     document.documentElement.removeAttribute('data-chrome-hidden');
@@ -228,27 +340,37 @@ export function Header() {
       {/* Kept outside <header>: the menu leaves while the page is read, the logo always stays. */}
       <button type="button" className={styles.logo} data-chrome data-wish={onWish || undefined} data-short={scrolled || narrow || onWish} onClick={() => nav.to('/')} aria-label={t('nav.logo')}>
         <Logo short={scrolled || narrow || onWish} />
+        {onWish && phone && <BackHint />}
       </button>
       <header className={styles.header} data-chrome data-wish={onWish || undefined}>
         {onWish ? (
           <FruitSwitch />
+        ) : phone ? (
+          <div className={styles.nav}>
+            <span className={styles.tipped} onPointerEnter={() => expectWish(fruit)}>
+              <WipeButton onClick={() => nav.to('/wish')} label={`${t('nav.wish')}: ${t('wish.title')}`} icon={<CurrentFruit fruit={fruit} size={22} />} />
+              <span className={styles.tip} aria-hidden="true">
+                {t('wish.title')}
+              </span>
+            </span>
+            <PhoneMenu onWork={onWork} onTerms={onTerms} />
+          </div>
         ) : (
           <nav className={styles.nav} aria-label={t('nav.primary')}>
-            {onWork && (
+            {(onWork || onTerms) && (
               <WipeButton onClick={() => nav.to('/')} label={t('nav.logo')} iconMove="back" icon={<HomeArrow />}>
-                {!phone && t('nav.home')}
+                {t('nav.home')}
               </WipeButton>
             )}
-            {/* on a phone only its fruit is left, so that Work, the thing people come for, has room */}
             <span className={styles.tipped} onPointerEnter={() => expectWish(fruit)} onFocus={() => expectWish(fruit)}>
               <WipeButton onClick={() => nav.to('/wish')} label={`${t('nav.wish')}: ${t('wish.title')}`} icon={<CurrentFruit fruit={fruit} size={22} />}>
-                {!phone && t('nav.wish')}
+                {t('nav.wish')}
               </WipeButton>
               <span className={styles.tip} aria-hidden="true">
                 {t('wish.title')}
               </span>
             </span>
-            {!(onWork && phone) && <WipeButton onClick={() => nav.to('/works')}>{t('nav.work')}</WipeButton>}
+            <WipeButton onClick={() => nav.to('/works')}>{t('nav.work')}</WipeButton>
             <span className={styles.hideSm}>
               <WipeButton onClick={() => nav.section('ask')}>{t('nav.ask')}</WipeButton>
             </span>

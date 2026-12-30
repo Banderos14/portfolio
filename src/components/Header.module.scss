@@ -288,6 +288,16 @@
     }
   }
 
+  // a tap (press.ts); the button that opens a menu shows it by staying dark
+  &[data-lit]:not([aria-expanded]) {
+    color: var(--paper);
+
+    .wipe {
+      transform: none;
+      transition-duration: 0.42s;
+    }
+  }
+
   @media (hover: hover) {
     &:hover {
       border-color: var(--ink);
@@ -315,9 +325,161 @@
   z-index: 1;
 }
 
-@media (max-width: 600px) {
-  .nav {
-    gap: 0; // the buttons' own white plates keep them apart
+// a phone or a tablet: the name and the menu stand on the same lines as everything under them
+@media (hover: none) {
+  .header,
+  .logo {
+    --edge: var(--pad);
+  }
+
+  // Blending with the page, or looking through it, would have the phone put the whole page together anew in every frame of a scroll. Here the
+  // name simply is light over whatever is dark: the page (data-ground, PageStage) or the film (data-film, Reel).
+  .logo:not(:has([data-closed])) {
+    color: inherit;
+    mix-blend-mode: normal;
+  }
+
+  .logo {
+    transition: color 0.4s linear;
+
+    :global(:is([data-ground='dark'], [data-film])) & {
+      color: var(--paper);
+    }
+
+    &[data-wish] {
+      color: var(--ink);
+    }
+  }
+
+  // only as wide as its buttons: across the whole window Safari would take it for a bar and paint the strip over it white
+  .header {
+    left: auto;
+  }
+
+  .mark {
+    background: currentcolor;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+// clear of the worn frame round the Wish page, which is wider on a tablet
+@media (hover: none) and (min-width: 701px) {
+  .header[data-wish],
+  .logo[data-wish] {
+    --edge: 48px;
+  }
+}
+
+.nav:has([aria-expanded='true']) .tip {
+  opacity: 0;
+}
+
+@media (max-width: 700px) {
+  .logo {
+    top: 26px;
+    font-size: var(--fs-logo-phone);
+  }
+
+  .tip {
+    right: 0;
+    left: auto;
+    translate: none;
+  }
+}
+
+.phoneMenu {
+  position: static;
+}
+
+.word2 {
+  width: auto;
+  padding: 0 11px;
+  text-transform: uppercase;
+}
+
+// the two words stand in one place, so the button keeps its width: one leaves upwards, the other comes after it
+.turn {
+  display: grid;
+  overflow: hidden;
+  line-height: 20px;
+
+  > span {
+    grid-area: 1 / 1;
+    transition: transform 0.5s var(--ease-smooth);
+  }
+
+  > span:last-child {
+    transform: translateY(110%);
+  }
+
+  &[data-open] > span {
+    transform: none;
+
+    &:first-child {
+      transform: translateY(-110%);
+    }
+  }
+}
+
+// Open, the whole button is dark with a light outline, and the panel stands a little apart from it, as on the reference.
+.phoneMenu .switch {
+  transition: background-color 0.3s linear;
+
+  &[data-open] {
+    background: var(--ink);
+    transition-delay: 0.2s;
+
+    .trigger {
+      border-color: var(--paper);
+    }
+  }
+}
+
+.sheet {
+  position: absolute;
+  top: 64px;
+  right: var(--edge);
+  width: calc(100vw - 2 * var(--edge));
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+
+  // with the page: dark over the dark
+  :global(:is([data-ground='dark'], [data-film])) & {
+    border-color: var(--line-light);
+    background: var(--dark-2);
+    color: var(--paper);
+
+    .langBtn {
+      color: var(--ink-3);
+
+      &[aria-pressed='true'] {
+        border-color: var(--paper);
+        color: var(--paper);
+      }
+    }
+  }
+
+  .lang {
+    margin-left: 4px;
+  }
+
+  .langBtn {
+    position: relative;
+    min-width: 44px;
+
+    // as tall for the finger as the buttons over it
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -5px 0;
+    }
   }
 }
 
@@ -337,17 +499,79 @@
   }
 }
 
-@media (max-width: 380px) {
-  .header {
-    padding-right: 8px;
-  }
-}
-
 // a finger is wider than the mark
 @media (pointer: coarse) {
   .logo::after {
     content: '';
     position: absolute;
     inset: -13px;
+  }
+}
+
+// Under a finger the fruit button of the Wish page is built as on the landing page: a dark outline and the fruit in it, on nothing. So are the choices.
+@media (hover: none) {
+  .bare {
+    .trigger {
+      border: 1px solid var(--ink);
+      background: transparent;
+    }
+
+    .slide {
+      background: none;
+    }
+  }
+}
+
+// The Wish page on a phone: the mark is a little larger there, being the only way back. It stands as far from the side as from the top, so does the
+// fruit button across from it, and both have their middles on one line.
+@media (max-width: 700px) {
+  .logo[data-wish] {
+    top: 24px;
+    left: 26px;
+    font-size: var(--fs-logo-wish);
+  }
+
+  .header[data-wish] {
+    --edge: 17px;
+
+    padding-top: 17px;
+  }
+}
+
+// what slides out from behind the mark (BackHint)
+.back {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 8px);
+  width: max-content;
+  translate: 0 -50%;
+  overflow: hidden;
+  pointer-events: none;
+
+  > span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 4px;
+    white-space: nowrap;
+    font-family: var(--font-body);
+    font-size: var(--fs-btn);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transform: translateX(-101%);
+    transition: transform 0.7s var(--ease-soft), visibility 0s 0.7s;
+    visibility: hidden;
+  }
+
+  svg {
+    flex: none;
+  }
+
+  &[data-on] > span {
+    transform: none;
+    transition-delay: 0s;
+    visibility: visible;
   }
 }
