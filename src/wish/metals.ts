@@ -1,6 +1,6 @@
 import type { Recipe } from './recipes';
 
-// What a can turns into when its stickers are a secret recipe: copper for two of them, gold for three, a white diamond for four.
+// What a can turns into when its stickers are a secret recipe: bronze for two of them, silver for three, gold for four.
 // Everything that changes colour with it, on the can and in the rack, is taken from here.
 
 export interface Metal {
@@ -25,17 +25,17 @@ export interface Metal {
   glow: number;
 }
 
-const copper: Metal = {
-  top: '#d9794a',
-  bottom: '#9c4a26',
+const bronze: Metal = {
+  top: '#cf8148',
+  bottom: '#8f4f24',
   rays: ['rgba(255,214,186,0.3)'],
   band: '#6f2f16',
   rim: '#ffd9bf',
   line: '#8a3f1f',
   paper: '#efd3bb',
-  body: '#d98a63',
-  lid: '#cf8059',
-  tab: '#f3b795',
+  body: '#cd8a58',
+  lid: '#c28050',
+  tab: '#ecb98c',
   bore: '#8a4a2e',
   straw: ['#b45a30', '#ffd9c0'],
   light: '#ffab78',
@@ -59,11 +59,10 @@ const gold: Metal = {
   glow: 1,
 };
 
-const diamond: Metal = {
-  top: '#ffffff',
-  bottom: '#dfeaf4',
-  // cut like a stone: its faces catch white, ice blue and a breath of rose
-  rays: ['rgba(255,255,255,0.85)', 'rgba(150,196,232,0.34)', 'rgba(255,255,255,0.6)', 'rgba(226,190,222,0.3)'],
+const silver: Metal = {
+  top: '#f4f8fc',
+  bottom: '#c3d3e2',
+  rays: ['rgba(255,255,255,0.7)', 'rgba(150,180,206,0.3)'],
   band: '#8fa6bb',
   rim: '#ffffff',
   line: '#6f8aa3',
@@ -74,8 +73,8 @@ const diamond: Metal = {
   bore: '#9fb0c0',
   straw: ['#9db9d2', '#ffffff'],
   light: '#dcefff',
-  glow: 1.05,
+  glow: 0.75,
 };
 
-const METALS = [copper, gold, diamond];
+const METALS = [bronze, silver, gold];
 export const metalOf = (recipe: Recipe): Metal => METALS[recipe.no - 1] ?? gold;

@@ -14,7 +14,7 @@ import { strawPrint, strawShape } from './straw';
 
 // The can. It comes in as bare tin, gets a sleeve in the colour of the fruit, then the paper label with the wish, then the
 // visitor's stickers; it is filled and shut, and gets its straw. If the stickers are a secret recipe, only now does it show: the can
-// turns round once and is copper, gold or diamond all over ("gold" below stands for any of the three).
+// turns round once and is bronze, silver or gold all over ("gold" below stands for any of the three).
 
 export interface Drag {
   active: boolean;

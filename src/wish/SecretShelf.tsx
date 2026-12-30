@@ -13,7 +13,7 @@ import { rack } from './sceneText';
 import { stickerOf } from './stickerData';
 
 // The rack beside the can: three secret recipes, of two, three and four stickers. A can still to be found shows, like a tool board, the
-// outlines of the stickers it takes. Found, it turns round and is copper, gold or diamond, wearing the stickers themselves and its name, and only then
+// outlines of the stickers it takes. Found, it turns round and is bronze, silver or gold, wearing the stickers themselves and its name, and only then
 // does the plate count it.
 
 const SMALL = 0.42; // against the real can
