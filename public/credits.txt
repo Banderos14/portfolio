@@ -2,3 +2,8 @@
 - Orange by 1str.co: https://sketchfab.com/3d-models/orange-880d0b0a9b824f1c8a53de4b43fffee4
 - Watermelon by Lassi Kaukonen: https://sketchfab.com/3d-models/none-294b5774d94141358a7b6b1708860dde
 - Kiwi scan: author to be confirmed
+
+Fonts, on this server, under the SIL Open Font License 1.1 (https://openfontlicense.org):
+- Archivo: https://fonts.google.com/specimen/Archivo
+- Golos Text: https://fonts.google.com/specimen/Golos+Text
+- Schibsted Grotesk: https://fonts.google.com/specimen/Schibsted+Grotesk
