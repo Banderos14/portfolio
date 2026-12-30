@@ -1,9 +1,10 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
+import { forwardRef, useEffect, useId, useImperativeHandle, useRef } from 'react';
 import type { FruitId } from '@/theme/fruits';
-import { aheadOf, bitOf, blowBubbles, juiceFor, strewBits, surfaceAt, writeWord, type Juice } from './wipe/drips';
+import { aheadOf, bitOf, blowBubbles, juiceFor, shoreOf, strewBits, surfaceAt, wordOn, type Juice } from './wipe/drips';
 
 /**
  * The opening's juice, painted on a canvas because its surface is alive: it fills the screen like a glass and slides off the top.
+ * The words on it are not painted: they are letters (SVG), so they are as sharp as the screen they are on.
  * (The juice between two pages, with its drips, is JuicePass.)
  */
 export interface WipeHandle {
@@ -19,6 +20,9 @@ const easeSine = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * t); // the gentle
 
 export const JuiceWipe = forwardRef<WipeHandle, { fruit: FruitId; z?: number; label?: string; under?: string }>(function JuiceWipe({ fruit, z = 1000, label, under }, ref) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const words = useRef<SVGSVGElement>(null);
+  const size = useRef({ W: 0, H: 0 }); // what everything is measured in; the canvas has as many points as the screen
+  const clip = `juice${useId().replace(/\W/g, '')}`;
   const sheet = useRef<Juice | null>(null);
   const state = useRef({ bottom: 0, raf: 0, fruit, exit: false });
   state.current.fruit = fruit;
@@ -28,11 +32,12 @@ export const JuiceWipe = forwardRef<WipeHandle, { fruit: FruitId; z?: number; la
     const g = c?.getContext('2d');
     if (!c || !g) return;
     const { bottom: q, exit, fruit: of } = state.current;
-    const W = c.width;
-    const H = c.height;
+    const { W, H } = size.current;
+    g.setTransform(c.width / W, 0, 0, c.height / H, 0, 0);
     g.clearRect(0, 0, W, H);
     const nothing = q <= 0;
     c.style.visibility = nothing ? 'hidden' : 'visible';
+    if (words.current) words.current.style.visibility = c.style.visibility;
     if (nothing) return;
     const css = getComputedStyle(document.documentElement);
     const s = (sheet.current ??= juiceFor(W, H));
@@ -46,12 +51,18 @@ export const JuiceWipe = forwardRef<WipeHandle, { fruit: FruitId; z?: number; la
     }
     g.translate(0, q * s.reach - s.room);
     g.lineWidth = Math.max(2, H * 0.0024);
+    const shores: string[] = [];
+    let risen = 0;
     g.strokeStyle = light;
     s.layers.forEach((_, i) => {
       const last = i === s.layers.length - 1;
-      const { body, edge } = surfaceAt(s, i, q, W);
+      const { body, edge, heights } = surfaceAt(s, i, q, W);
+      const ahead = aheadOf(i, q, H) * 0.45;
+      const level = q * s.reach - s.room + ahead;
+      risen = Math.max(risen, level);
+      shores.push(shoreOf(heights, W, H, level));
       g.save();
-      g.translate(0, aheadOf(i, q, H) * 0.45);
+      g.translate(0, ahead);
       g.fillStyle = i === 0 ? back : front;
       g.fill(body);
       if (i === 1) {
@@ -71,17 +82,35 @@ export const JuiceWipe = forwardRef<WipeHandle, { fruit: FruitId; z?: number; la
     const at = exit ? 1 : q;
     strewBits(g, bitOf(of), W, H, at, gone);
     blowBubbles(g, W, H, at, gone, light);
-    if (label) writeWord(g, label, W, H * 0.76 + gone, css.getPropertyValue('--ink').trim() || '#141414', under, W / window.innerWidth);
+    const svg = words.current;
+    if (!svg) return;
+    svg.style.transform = exit ? `translate3d(0, ${((gone / H) * 100).toFixed(3)}%, 0)` : '';
+    // they show only where the juice has come, until it is over them
+    if (exit || risen > H * 0.36) svg.querySelector('g')?.removeAttribute('clip-path');
+    else svg.querySelectorAll('clipPath path').forEach((path, i) => path.setAttribute('d', shores[i]));
   };
 
   useEffect(() => {
     const c = canvas.current;
     if (!c) return;
     const fit = () => {
-      // no more points than it takes to look sharp in passing: a 4K screen has four times too many
-      const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.max(1, Math.sqrt(4e6 / (window.innerWidth * window.innerHeight))));
-      c.width = Math.round(window.innerWidth * dpr);
-      c.height = Math.round(window.innerHeight * dpr);
+      const [w, h] = [c.clientWidth, c.clientHeight];
+      const dpr = window.devicePixelRatio || 1;
+      const unit = Math.min(dpr, 2, Math.max(1, Math.sqrt(4e6 / (w * h))));
+      const { W, H } = (size.current = { W: Math.round(w * unit), H: Math.round(h * unit) });
+      c.width = Math.round(w * dpr);
+      c.height = Math.round(h * dpr);
+      const svg = words.current;
+      if (svg) {
+        svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+        const at = wordOn(W, H, unit);
+        svg.querySelectorAll('text').forEach((text, i) => {
+          text.setAttribute('x', String(W / 2));
+          text.setAttribute('y', String(at[i].y));
+          text.style.fontSize = `${at[i].size}px`;
+          text.style.letterSpacing = `${at[i].spacing}px`;
+        });
+      }
       sheet.current = null;
       draw();
     };
@@ -147,5 +176,23 @@ export const JuiceWipe = forwardRef<WipeHandle, { fruit: FruitId; z?: number; la
     };
   }, []);
 
-  return <canvas ref={canvas} aria-hidden="true" style={{ position: 'fixed', inset: 0, width: '100vw', height: '100vh', zIndex: z, pointerEvents: 'none' }} />;
+  const cover = { position: 'fixed', inset: 0, width: '100vw', height: '100vh', zIndex: z, pointerEvents: 'none' } as const;
+  return (
+    <>
+      <canvas ref={canvas} aria-hidden="true" style={cover} />
+      {label && (
+        <svg ref={words} aria-hidden="true" preserveAspectRatio="none" style={{ ...cover, visibility: 'hidden', willChange: 'transform' }}>
+          <clipPath id={clip}>
+            <path />
+            <path />
+            <path />
+          </clipPath>
+          <g clipPath={`url(#${clip})`} fill="var(--ink)" textAnchor="middle">
+            <text dominantBaseline="central" style={{ fontFamily: "Archivo, 'Arial Black', sans-serif", fontWeight: 700 }}>{label}</text>
+            {under && <text dominantBaseline="central" style={{ fontFamily: "'Schibsted Grotesk', 'Golos Text', Arial, sans-serif", fontWeight: 500 }}>{under}</text>}
+          </g>
+        </svg>
+      )}
+    </>
+  );
 });

@@ -265,11 +265,11 @@ export function bitOf(fruit: FruitId): HTMLCanvasElement {
   let c = pictures.get(fruit);
   if (!c) {
     c = document.createElement('canvas');
-    c.width = c.height = 240;
+    c.width = c.height = 480;
     const g = c.getContext('2d');
     if (g) {
-      g.translate(120, 120);
-      g.scale(40, 40);
+      g.translate(240, 240);
+      g.scale(80, 80);
       PAINT[fruit](g);
     }
     pictures.set(fruit, c);
@@ -277,21 +277,20 @@ export function bitOf(fruit: FruitId): HTMLCanvasElement {
   return c;
 }
 
-/** The word on the opening's juice: it shows only where the juice has risen. */
-export function writeWord(g: CanvasRenderingContext2D, label: string, W: number, y: number, ink: string, under = '', dpr = 1) {
-  g.save();
-  g.globalCompositeOperation = 'source-atop';
-  g.fillStyle = ink;
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.font = `700 ${Math.round(Math.min(W * 0.07, 170))}px Archivo, 'Arial Black', sans-serif`;
-  (g as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = `${-Math.round(W * 0.0026)}px`;
-  g.fillText(label, W / 2, y);
-  if (under) {
-    const size = Math.max(W * 0.0081, 14 * dpr);
-    g.font = `500 ${size}px 'Schibsted Grotesk', 'Golos Text', Arial, sans-serif`;
-    (g as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = `${size * 0.01}px`;
-    g.fillText(under, W / 2, y + Math.max(Math.min(W * 0.07, 170) * 0.78, size * 2.6));
-  }
-  g.restore();
+/** The opening's juice up to its surface, as the path of an SVG: `level` is how far it has risen. */
+export function shoreOf(heights: ArrayLike<number>, W: number, H: number, level: number) {
+  const n = heights.length - 1;
+  const top = Array.from(heights, (h, i) => `${((i / n) * W).toFixed(1)} ${(H - level - h).toFixed(1)}`);
+  return `M0 ${H}L${top.join('L')}L${W} ${H}Z`;
+}
+
+/** Where the word on the opening's juice stands, and the line under it: the middle of each, its size, and the space between its letters. */
+export function wordOn(W: number, H: number, unit: number) {
+  const word = Math.min(W * 0.07, 170);
+  const line = Math.max(W * 0.0081, 14 * unit);
+  const y = H * 0.76;
+  return [
+    { y, size: Math.round(word), spacing: -Math.round(W * 0.0026) },
+    { y: y + Math.max(word * 0.78, line * 2.6), size: line, spacing: line * 0.01 },
+  ];
 }
