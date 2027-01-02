@@ -2,15 +2,15 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSPro
 import { AnimatePresence, motion, type MotionStyle } from 'motion/react';
 import type { Texture } from 'three';
 import { useNav } from '@/components/Juice';
-import { Failed } from '@/components/Failed';
 import { Guard } from '@/components/Guard';
+import { again as askAgain, renewIfOutdated, useTries } from '@/components/recover';
 import { useTouch } from '@/components/screens';
 import { WipeButton } from '@/components/WipeButton';
 import { fruits, type FruitId } from '@/theme/fruits';
 import { useLang } from '@/i18n';
 import type { UiKey } from '@/i18n/ui';
 import { useFruit } from '@/theme/FruitContext';
-import FruitScene, { type SceneApi } from '@/wish/FruitScene';
+import FruitScene, { forgetFruitModel, type SceneApi } from '@/wish/FruitScene';
 import { Juicer } from '@/wish/Juicer';
 import type { FruitExport } from '@/wish/FruitScene';
 import { onRush, quietFor, rushed } from '@/wish/quiet';
@@ -23,6 +23,7 @@ import { stickerOf, stickers, type StickerId } from '@/wish/stickerData';
 import { loadAllStickerTextures } from '@/wish/stickers';
 import { signalWishReady } from '@/wish/warm';
 import { TouchSticker } from '@/wish/TouchSticker';
+import { WishWords } from '@/wish/WishWords';
 import { WornSheet } from '@/wish/WornSheet';
 import styles from './Wish.module.scss';
 
@@ -73,6 +74,13 @@ export default function Wish({ active = true }: { active?: boolean }) {
   const stage = useRef<HTMLDivElement>(null);
   const undoRelease = useRef<() => void>(() => undefined);
 
+  // The film, and the fruit on the page: whichever does not come in is asked for again, unseen. If the film never comes, the wish is told in words.
+  const filmTries = useTries(() => import('@/wish/JuiceScene').then((m) => m.forgetJuice(fruit)).catch(() => undefined));
+  const fruitTries = useTries(() => forgetFruitModel(fruit));
+  const inWords = released && filmTries.over;
+  const noFruit = fruitTries.over;
+  const plainWish = useMemo(() => wishOf([], fruit, lang), [fruit, lang]);
+
   /** Back to the page as it was before the button: the fruit in its place, no film. */
   const settle = () => {
     undoRelease.current();
@@ -81,6 +89,7 @@ export default function Wish({ active = true }: { active?: boolean }) {
     setReleased(false);
     setFruitGone(false);
     poise(false);
+    filmTries.calm();
   };
 
   // the site's header leaves with the rest of the page, at the moment the button is pressed
@@ -101,9 +110,11 @@ export default function Wish({ active = true }: { active?: boolean }) {
 
   useEffect(() => {
     let live = true;
-    loadAllStickerTextures().then((all) => {
-      if (live) setTextures(all);
-    });
+    askAgain(loadAllStickerTextures)
+      .then((all) => {
+        if (live) setTextures(all);
+      })
+      .catch(() => undefined);
     return () => {
       live = false;
     };
@@ -158,7 +169,23 @@ export default function Wish({ active = true }: { active?: boolean }) {
   useEffect(() => {
     setStuck([]);
     settle();
+    fruitTries.calm();
   }, [fruit]);
+
+  // A file is missing: perhaps a new version of the site has come out since this tab was opened. Nothing is lost yet, so the page may open afresh.
+  const missing = filmTries.n > 0 || filmTries.over;
+  useEffect(() => {
+    if (missing && active && !released && !count) void renewIfOutdated();
+    // (only as it turns out, not whenever the last sticker is taken off)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [missing, active]);
+  useEffect(() => {
+    if (inWords) stopFilmSound();
+  }, [inWords]);
+  // no 3D on this machine: there is nothing for the loading bar to wait for
+  useEffect(() => {
+    if (noFruit) signalWishReady();
+  }, [noFruit]);
 
   // The page stays built while hidden; leaving it, it goes back to a clean start, as if it were opened afresh.
   useEffect(() => {
@@ -228,6 +255,7 @@ export default function Wish({ active = true }: { active?: boolean }) {
     armFilmSound(fruit);
     undoRelease.current = startRelease(stage.current);
     setReleased(true);
+    filmTries.hurry();
   };
 
   // Another wish: back to the choice of fruit, with a clean fruit and no stickers, so the next one can be chosen and stuck from scratch.
@@ -244,13 +272,15 @@ export default function Wish({ active = true }: { active?: boolean }) {
   };
 
   // the film is a large thing to go through: a sticker more on the fruit is no reason to
+  const failed = filmTries.fail;
+  const tryNo = filmTries.n;
   const act = useRef({ settle, again, send });
   act.current = { settle, again, send };
   const juicer = useMemo(
     () =>
       film && (
         // a part of the film that did not come in takes nothing away from the page itself
-        <Guard resetKey={film.fruit} fallback={released ? <Failed text="failed.wish" /> : null}>
+        <Guard resetKey={`${film.fruit}-${tryNo}`} onError={failed}>
           <Juicer
             go={released}
             fruit={film.fruit}
@@ -265,7 +295,7 @@ export default function Wish({ active = true }: { active?: boolean }) {
           />
         </Guard>
       ),
-    [film, released, fruitName],
+    [film, released, fruitName, tryNo, failed],
   );
 
   // What was pressed is often gone after the press: the keyboard goes on from the page's title, or in the film from its first button, and not from nowhere.
@@ -289,8 +319,16 @@ export default function Wish({ active = true }: { active?: boolean }) {
     <main ref={page} className={styles.wish}>
       <WornSheet />
       {/* never set to 'visible': that would show the fruit through the hidden, prebuilt page, on top of another one */}
-      <div ref={stage} className={styles.stage} style={fruitGone ? { visibility: 'hidden' } : undefined}>
-        <FruitScene fruit={fruit} apiRef={apiRef} onSticker={peel} active={active && !fruitGone} />
+      <div ref={stage} className={styles.stage} style={fruitGone || inWords ? { visibility: 'hidden' } : undefined}>
+        <Guard
+          resetKey={`${fruit}-${fruitTries.n}`}
+          onError={(error) => {
+            setStuck([]);
+            fruitTries.fail(error);
+          }}
+        >
+          <FruitScene fruit={fruit} apiRef={apiRef} onSticker={peel} active={active && !fruitGone} />
+        </Guard>
       </div>
 
       <div className={styles.layer} data-released={released || undefined} data-poised={poised || undefined} {...(released ? { inert: '' } : {})}>
@@ -298,7 +336,7 @@ export default function Wish({ active = true }: { active?: boolean }) {
         {t('wish.title')}
       </h1>
 
-      {stickers.map((s, i) => {
+      {!noFruit && stickers.map((s, i) => {
         const spot = spotFor(i);
         const label = t('wish.stickLabel', { label: features[lang][s.id], fruit: the });
         if (touch) return <TouchSticker key={s.id} sticker={s} className={styles.sticker} style={{ ...spot, '--i': i, '--k': s.scale } as CSSProperties} label={label} onDrop={(x, y) => stick(s.id, x, y)} onTap={() => stickNearMiddle(s.id)} />;
@@ -335,7 +373,7 @@ export default function Wish({ active = true }: { active?: boolean }) {
         );
       })}
 
-      {count === 0 && (
+      {count === 0 && !noFruit && (
         <p className={styles.hint} aria-live="polite">
           {t('wish.dragHint', { fruit: the })}
         </p>
@@ -384,6 +422,8 @@ export default function Wish({ active = true }: { active?: boolean }) {
       </div>
 
       {juicer}
+      {inWords && film && <WishWords wish={film.gold?.wish[lang] ?? film.wish} onBack={settle} onContact={send} />}
+      {noFruit && !released && <WishWords wish={plainWish} onContact={send} />}
     </main>
   );
 }

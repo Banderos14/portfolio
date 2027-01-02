@@ -70,7 +70,7 @@ import { cloneModel, crateParts, useFlatShadow, useFootShadow } from './kit';
 import { Labels } from './Labels';
 import type { Lang } from '@/i18n';
 import { SecretShelf } from './SecretShelf';
-import { bake, FallingFruit, Pieces, preloadWedges, useCut } from './Wedges';
+import { bake, FallingFruit, Pieces, forgetWedges, preloadWedges, useCut } from './Wedges';
 import { cutShort, endFilmSound, followFilm, playGold, playTap, prepareFilmSound } from './sound';
 import { createFarFocus, type FarFocus } from './farFocus';
 
@@ -2244,12 +2244,20 @@ function Film({ fruit, lang, data, wish, gold, shelf, picked, onPick, tagRef, ac
   );
 }
 
+// (the fruit itself is the page's to fetch: asked for here as well, one broken download would be remembered as broken for good)
+const MODELS = [asset('models/juice/board.glb'), asset('models/juice/ice.glb'), asset('models/juice/blender.glb'), asset('models/can.glb'), asset('models/juice/jar3d.glb'), asset('models/juice/bottle.glb'), JAM_JAR, asset('models/juice/crate.glb')];
+
 /** Fetch the film's models ahead of time, while the visitor is still putting stickers on, so the fall starts the moment the button is pressed. */
 export function preloadJuice(fruit: FruitId) {
-  // (the fruit itself is the page's to fetch: asked for here as well, one broken download would be remembered as broken for good)
-  [asset('models/juice/board.glb'), asset('models/juice/ice.glb'), asset('models/juice/blender.glb'), asset('models/can.glb'), asset('models/juice/jar3d.glb'), asset('models/juice/bottle.glb'), JAM_JAR, asset('models/juice/crate.glb')].forEach((u) => useLoader.preload(GLTFLoader, u));
+  MODELS.forEach((u) => useLoader.preload(GLTFLoader, u));
   preloadWedges(fruit);
   prepareFilmSound(fruit);
+}
+
+/** A download that broke is remembered as broken: forgotten, it is fetched again with the next try. */
+export function forgetJuice(fruit: FruitId) {
+  MODELS.forEach((u) => useLoader.clear(GLTFLoader, u));
+  forgetWedges(fruit);
 }
 
 // while developing: the physics can be run again from the console

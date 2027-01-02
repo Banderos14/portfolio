@@ -5,6 +5,7 @@ interface Props {
   fallback?: ReactNode;
   /** When this changes, the part is given another try. */
   resetKey?: string;
+  onError?: (error: unknown) => void;
   children: ReactNode;
 }
 
@@ -18,6 +19,7 @@ export class Guard extends Component<Props, { failed: boolean }> {
 
   componentDidCatch(error: unknown) {
     console.error(error);
+    this.props.onError?.(error);
   }
 
   componentDidUpdate(before: Props) {

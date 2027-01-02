@@ -265,7 +265,6 @@ export const ui = {
 
   // when something did not load
   'failed.page': { en: 'This page didn’t load.', fr: 'Cette page n’a pas pu se charger.', ru: 'Страница не загрузилась.' },
-  'failed.wish': { en: 'The 3D fruit can’t be shown in this browser.', fr: 'Le fruit en 3D ne peut pas s’afficher dans ce navigateur.', ru: 'Этот браузер не смог показать 3D-фрукт.' },
   'failed.retry': { en: 'Try again', fr: 'Réessayer', ru: 'Попробовать ещё раз' },
 
   // misc
