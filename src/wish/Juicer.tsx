@@ -10,8 +10,6 @@ import { countFound, found as foundBefore, recipes, type Recipe } from './recipe
 import { setSceneLang } from './sceneText';
 import styles from './Juicer.module.scss';
 
-const JuiceScene = lazy(() => import('./JuiceScene'));
-
 interface Props {
   fruit: FruitId;
   fruitName: string;
@@ -48,6 +46,8 @@ export function Juicer({ fruit, fruitName, data, wish, gold, onBack, onAgain, on
   // the words painted in the 3D scene are read from here when it builds its textures, so the language is set before it mounts
   setSceneLang(lang);
   const api = useRef<JuiceApi | null>(null);
+  // asked for anew with every try: code that did not come in once would be remembered as missing
+  const [JuiceScene] = useState(() => lazy(() => import('./JuiceScene')));
   const [done, setDone] = useState(false);
   const [found, setFound] = useState(0);
   // the small can being looked at: in the rack with the pointer, or by its number below

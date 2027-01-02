@@ -22,6 +22,7 @@ import { modelUrl, prepareFruit, restRotation } from './fruits/build';
 import { keepShaders, trustShaders } from './renderer';
 import { signalOthersReady } from './filmReady';
 import { wantsCalm } from '@/components/calm';
+import { Guard } from '@/components/Guard';
 import { quickLine, quietFor, rushed } from './quiet';
 import { PAGE, sharpness } from './sharpness';
 import { fadeShadow, isReleased } from './release';
@@ -458,6 +459,9 @@ export function preloadFruitModels(ids: FruitId[]) {
   ids.forEach((id) => useLoader.preload(GLTFLoader, modelUrl(id)));
 }
 
+/** A fruit that did not come in is remembered as broken: forgotten, it is fetched again with the next try. */
+export const forgetFruitModel = (id: FruitId) => useLoader.clear(GLTFLoader, modelUrl(id));
+
 export default function FruitScene({ fruit, apiRef, onSticker, active = true }: Props) {
   const [dpr, setDpr] = useState(() => sharpness(window.innerWidth, window.innerHeight, PAGE));
   useEffect(() => {
@@ -533,9 +537,12 @@ export default function FruitScene({ fruit, apiRef, onSticker, active = true }: 
       <StickersReady />
       {settled &&
         fruits.map(({ id }) => (
-          <Suspense key={id} fallback={null}>
-            <FruitReady id={id} onDrawn={drawn.current} />
-          </Suspense>
+          // (one that did not come in takes nothing away from the fruit on screen)
+          <Guard key={id}>
+            <Suspense fallback={null}>
+              <FruitReady id={id} onDrawn={drawn.current} />
+            </Suspense>
+          </Guard>
         ))}
     </Canvas>
     </div>

@@ -9,6 +9,7 @@ import { centre, JuiceProvider, type Passed } from '@/components/Juice';
 import { answerPresses } from '@/components/press';
 import { Preloader } from '@/components/Preloader';
 import { ReadyProvider, useReady } from '@/components/Ready';
+import { again } from '@/components/recover';
 import { LangProvider, useT } from '@/i18n';
 import { useContent } from '@/i18n/content';
 import { FruitProvider } from '@/theme/FruitContext';
@@ -16,9 +17,9 @@ import { onWishWanted, wishWanted } from '@/wish/warm';
 import Home from '@/pages/Home';
 
 // Three.js is only needed on the Wish page, so it loads on demand.
-const Works = lazy(() => import('@/pages/Works'));
-const Wish = lazy(() => import('@/pages/Wish'));
-const Terms = lazy(() => import('@/pages/Terms'));
+const Works = lazy(() => again(() => import('@/pages/Works')));
+const Wish = lazy(() => again(() => import('@/pages/Wish')));
+const Terms = lazy(() => again(() => import('@/pages/Terms')));
 
 /**
  * The pages share one window scroll, so each visit's place is remembered here: a new page opens at its top, Back and Forward
@@ -113,7 +114,7 @@ function Pages() {
       </div>
       {worksBuilt && (
         <div {...hide(!onWorks)}>
-          <Guard fallback={<Failed text="failed.page" />} resetKey={pathname}>
+          <Guard fallback={onWorks ? <Failed /> : null} resetKey={pathname}>
             <Suspense fallback={null}>
               <Works />
             </Suspense>
@@ -121,7 +122,7 @@ function Pages() {
         </div>
       )}
       {onTerms && (
-        <Guard fallback={<Failed text="failed.page" />} resetKey={pathname}>
+        <Guard fallback={<Failed />} resetKey={pathname}>
           <Suspense fallback={null}>
             <Terms />
           </Suspense>
@@ -129,7 +130,7 @@ function Pages() {
       )}
       {wishBuilt && (
         <div {...(onWish ? {} : { style: { position: 'fixed', inset: 0, visibility: 'hidden', pointerEvents: 'none' } as const, 'aria-hidden': true })}>
-          <Guard fallback={<Failed text="failed.wish" />} resetKey={pathname}>
+          <Guard fallback={onWish ? <Failed /> : null} resetKey={pathname}>
             <Suspense fallback={null}>
               <Wish active={onWish} />
             </Suspense>
@@ -144,7 +145,8 @@ export default function App() {
   return (
     <FruitProvider>
       <LangProvider>
-      <BrowserRouter>
+      {/* a new address is shown at once: put off as a transition, it would come late under the juice */}
+      <BrowserRouter useTransitions={false}>
         <MotionConfig reducedMotion="user">
         <ReadyProvider>
           <JuiceProvider>

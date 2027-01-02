@@ -42,6 +42,11 @@ export function preloadWedges(fruit: FruitId) {
   useLoader.preload(FileLoader, jugUrl(fruit), asBytes);
   useLoader.preload(TextureLoader, fleshUrl(fruit));
 }
+export function forgetWedges(fruit: FruitId) {
+  useLoader.clear(FileLoader, wedgesUrl(fruit));
+  useLoader.clear(FileLoader, jugUrl(fruit));
+  useLoader.clear(TextureLoader, fleshUrl(fruit));
+}
 
 // ───────────────────────────── the cut fruit ─────────────────────────────
 /** How the fruit is turned as it lands: nearly upright. */
